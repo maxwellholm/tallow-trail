@@ -456,6 +456,88 @@ page(vp,
      [("Home", "/"), ("How we verify", vp)], extra_html=verify_body)
 urls.append((vp, "0.5"))
 
+# ---------- guides (evergreen explainers; no medical claims, no statistics) ----------
+GUIDES = [
+ ("what-are-seed-oils", "What Are Seed Oils? A Plain-English Guide for Eating Out",
+  "Which oils people mean by 'seed oils', where they show up in restaurant kitchens, and how to ask about them without being awkward.",
+  "What Are Seed Oils?",
+  "A plain-English guide to the oils people mean by 'seed oils' and why restaurants are the hard place to avoid them.",
+  """<section class="info-section"><h2>The short version</h2>
+<p>When people say <strong>seed oils</strong>, they usually mean oils pressed from seeds and refined at scale: canola (rapeseed), soybean, sunflower, safflower, corn, cottonseed and grapeseed. Some lists add rice bran oil. These are the default fryer and sauté oils in a lot of commercial kitchens because they are inexpensive and stable at high heat.</p>
+<p>People who avoid them usually cook with fats like beef tallow, butter, ghee, olive oil, avocado oil, coconut oil or lard instead. Whether to avoid seed oils is a personal choice, and the science is debated, so SeedOilFree does not make health claims. We help you find out what a kitchen actually uses.</p></section>
+<section class="info-section"><h2>Why eating out is the hard part</h2>
+<p>At home you read the label. At a restaurant the oil is rarely on the menu. The same kitchen may use one fat for the fryer, another for the flat top, and a third in dressings and sauces. A dish that sounds simple, like a steak, can be seared in one oil and finished in another.</p></section>
+<section class="info-section"><h2>Why "vegetable oil" tells you little</h2>
+<p>On a label or a kitchen's answer, "vegetable oil" is a generic term. It can be a single oil or a blend, and it is not a promise of any one ingredient. If a restaurant says it uses vegetable oil, ask which one.</p></section>
+<section class="info-section"><h2>How SeedOilFree helps</h2>
+<p>Every NYC listing is labeled by how much we know: <a href="/how-we-verify/">verified in person, confirmed with the restaurant, or reported</a>. Start with the <a href="/nyc/upper-east-side/">Upper East Side</a>, <a href="/nyc/west-village/">West Village</a> or <a href="/nyc/manhattan/">all of Manhattan</a>, and see the <a href="/guides/questions-to-ask-restaurants/">questions to ask</a> before you order.</p></section>""",
+  [("What counts as a seed oil?", "People usually mean canola (rapeseed), soybean, sunflower, safflower, corn, cottonseed and grapeseed oil, and sometimes rice bran oil."),
+   ("Is 'vegetable oil' a seed oil?", "It can be. 'Vegetable oil' is a generic label that may be a single oil or a blend, so ask the kitchen which oil it is."),
+   ("What do people cook with instead?", "Common choices are beef tallow, butter, ghee, olive oil, avocado oil, coconut oil and lard."),
+   ("Does SeedOilFree make health claims?", "No. Whether to avoid seed oils is a personal choice and the research is debated. We focus on labeling what each restaurant tells us or what we verify.")]),
+ ("questions-to-ask-restaurants", "Questions to Ask Before You Order If You Avoid Seed Oils",
+  "Seven questions to ask a restaurant about cooking oils, in the order that gets you a clear answer, plus how to word an email or DM.",
+  "Questions to Ask a Restaurant About Cooking Oils",
+  "Seven short questions that get a clear answer from a kitchen, and an easy way to word them.",
+  """<section class="info-section"><h2>Ask these, in this order</h2>
+<ol>
+<li><strong>What do you cook with in the fryer?</strong> Fryers are where the most oil is used, and many kitchens use a single oil for everything fried.</li>
+<li><strong>Is the fryer shared?</strong> Fries cooked in tallow can share a basket or oil with items cooked in something else.</li>
+<li><strong>What do you sear or sauté with?</strong> Steaks, burgers and vegetables are often cooked on a flat top or in a pan with a different fat than the fryer.</li>
+<li><strong>What is in the dressings, aioli and sauces?</strong> House sauces and mayo-based items are commonly made with a neutral oil.</li>
+<li><strong>Is the olive oil 100% olive oil?</strong> Some "olive oil" is a blend. Ask whether it is pure olive oil, not a mix.</li>
+<li><strong>What about the bread, buns and marinades?</strong> Oils can show up in dough, glazes and marinades.</li>
+<li><strong>Can the kitchen cook my dish in butter or olive oil instead?</strong> Many will, and it is a normal request.</li>
+</ol></section>
+<section class="info-section"><h2>How to ask by email or DM</h2>
+<p>Keep it short and friendly. For example: <em>"Hi! I'm planning to come in. I avoid seed oils like canola and vegetable oil. Do you use either in the fryer, sauté or generally with your dishes?"</em> One clear question usually gets a clear answer.</p></section>
+<section class="info-section"><h2>Remember that answers change</h2>
+<p>Kitchens change suppliers and recipes. An answer is a snapshot, which is why we label <a href="/how-we-verify/">what we confirmed and when</a>. If you are avoiding an oil for a medical reason, confirm directly with the restaurant on the day.</p>
+<p>New to this? Read <a href="/guides/what-are-seed-oils/">what seed oils are</a>, or see <a href="/guides/where-seed-oils-hide-in-restaurants/">where they hide</a>.</p></section>""",
+  [("What is the best question to ask a restaurant about oils?", "Ask what they use in the fryer and for searing, whether the fryer is shared, and what is in the sauces and dressings."),
+   ("Why ask about the fryer separately?", "Fryers use a lot of oil and are often shared between items, so the fryer oil can differ from what a dish is cooked in elsewhere in the kitchen."),
+   ("Is it rude to ask a kitchen what oil they use?", "No. Short, friendly questions are common and many kitchens answer them directly."),
+   ("Will the answer stay true?", "Not necessarily. Kitchens change suppliers and recipes, so confirm again if it matters to you.")]),
+ ("where-seed-oils-hide-in-restaurants", "Where Seed Oils Hide in Restaurant Food",
+  "The places seed oils commonly show up in restaurant cooking: fryers, flat tops, dressings, aioli, marinades, bread and 'olive oil' blends.",
+  "Where Seed Oils Hide in Restaurant Food",
+  "A dish can look simple and still involve several fats. These are the usual places to ask about.",
+  """<section class="info-section"><h2>Common places to check</h2>
+<ul>
+<li><strong>Fryers.</strong> The default fry oil in many commercial kitchens is a neutral seed oil. Fries, wings, chicken and anything breaded are often cooked in it.</li>
+<li><strong>Flat tops and sauté pans.</strong> Cooks often wipe a griddle or coat a pan with a neutral oil before searing, even when the menu highlights butter or olive oil.</li>
+<li><strong>Dressings and aioli.</strong> House vinaigrettes and mayo-style sauces are frequently made with a neutral oil, sometimes mixed with olive oil.</li>
+<li><strong>"Olive oil" blends.</strong> Ask whether a restaurant's olive oil is pure or a blend.</li>
+<li><strong>Marinades and glazes.</strong> Oil is a common ingredient in marinades for meat and vegetables.</li>
+<li><strong>Bread and buns.</strong> Some doughs and toppings contain oil.</li>
+<li><strong>Pre-made sauces and sides.</strong> Items that arrive prepared from a supplier can list oils on the ingredient label even when the kitchen finishes them in butter.</li>
+</ul></section>
+<section class="info-section"><h2>What this means for ordering</h2>
+<p>You do not have to avoid a place just because one item uses a seed oil. Our <a href="/how-we-verify/">CLEAN, PARTIAL and HACK ONLY labels</a> show when a restaurant cooks without seed oils, when part of the menu does not, and when you can order around them. See the <a href="/guides/questions-to-ask-restaurants/">questions to ask</a> for what to say.</p></section>""",
+  [("Where do seed oils usually hide in restaurants?", "Most often in fryers, on flat tops and sauté pans, in dressings and aioli, in 'olive oil' blends, in marinades, and in bread and pre-made sauces."),
+   ("Can a restaurant that uses butter or tallow still use a seed oil?", "Yes. A kitchen may fry in one fat, sear in another, and make sauces with a third, so ask about each."),
+   ("What do PARTIAL and HACK ONLY mean on SeedOilFree?", "PARTIAL means some items or the fryer still use seed oil. HACK ONLY means the restaurant uses seed oils, but you can order around them.")]),
+]
+guide_links = []
+for slug, title, desc, h1, intro, body_html, faqs in GUIDES:
+    gp = f"/guides/{slug}/"
+    page(gp, title + " | SeedOilFree", desc, h1, intro, "",
+         [{"@type": "Article", "headline": title, "url": SITE + gp, "dateModified": TODAY,
+           "author": {"@type": "Organization", "name": "SeedOilFree"}, "publisher": {"@type": "Organization", "name": "SeedOilFree"}}],
+         [("Home", "/"), ("Guides", "/guides/"), (h1, gp)], extra_faq=faqs, extra_html=body_html)
+    urls.append((gp, "0.7"))
+    guide_links.append((gp, h1, intro))
+gi = "/guides/"
+page(gi, "Seed Oil Free Eating Guides | SeedOilFree",
+     "Plain-English guides for eating out without seed oils in NYC: what they are, where they hide, and what to ask a restaurant.",
+     "Seed Oil Free Eating Guides",
+     "Short guides for finding restaurants that cook without seed oils.",
+     "", [{"@type": "CollectionPage", "name": "SeedOilFree guides", "url": SITE + gi}],
+     [("Home", "/"), ("Guides", gi)],
+     extra_html='<section class="info-section"><h2>Guides</h2>' + "".join(
+         f'<h3><a href="{u}">{e(t)}</a></h3><p>{e(i)}</p>' for u, t, i in guide_links) + "</section>")
+urls.append((gi, "0.6"))
+
 # ---------- newsletter + post archive ----------
 IG_PROFILE = "https://www.instagram.com/seedoilfree.io/"
 nl_path = "/newsletter/"
@@ -520,7 +602,7 @@ for b, label in BOROUGHS.items():
 blk.append("</p><p class=\"navlinks\">")
 for h in sorted(hood_pages):
     blk.append(f'<a href="/nyc/{slugify(h)}/">{e(h)}</a>')
-blk.append('</p><p class="navlinks"><a href="/chains/">Chain restaurant guides</a> <a href="/how-we-verify/">How we verify</a> <a href="/newsletter/">Newsletter</a></p></section>')
+blk.append('</p><p class="navlinks"><a href="/chains/">Chain restaurant guides</a> <a href="/guides/">Guides</a> <a href="/how-we-verify/">How we verify</a> <a href="/newsletter/">Newsletter</a></p></section>')
 blk.append(B)
 block = "\n".join(blk)
 if A in src:
