@@ -489,8 +489,18 @@ GUIDES = [
 <li><strong>What about the bread, buns and marinades?</strong> Oils can show up in dough, glazes and marinades.</li>
 <li><strong>Can the kitchen cook my dish in butter or olive oil instead?</strong> Many will, and it is a normal request.</li>
 </ol></section>
-<section class="info-section"><h2>How to ask by email or DM</h2>
-<p>Keep it short and friendly. For example: <em>"Hi! I'm planning to come in. I avoid seed oils like canola and vegetable oil. Do you use either in the fryer, sauté or generally with your dishes?"</em> One clear question usually gets a clear answer.</p></section>
+<section class="info-section"><h2>Copy and paste: email or DM</h2>
+<p>Keep it short and friendly. One clear question usually gets a clear answer. Tap to copy, then paste it into an email or Instagram DM.</p>
+<h3>Email (subject: <em>Cooking oil question</em>)</h3>
+<blockquote id="ask-email" style="margin:8px 0;padding:12px 14px;border-left:3px solid var(--sage);background:var(--bg-alt);border-radius:8px">Hi!<br><br>I'm planning to come in and I avoid seed oils like canola and vegetable oil. Do you use either in the fryer, saut&eacute;, or generally with your dishes? Is the fryer shared?<br><br>Thanks so much!</blockquote>
+<button type="button" class="copy-btn" data-target="ask-email" style="padding:8px 14px;border:1px solid var(--sage);background:var(--sage);color:#fff;border-radius:10px;font:inherit;font-weight:600;cursor:pointer">Copy email</button>
+<h3 style="margin-top:20px">Instagram DM</h3>
+<blockquote id="ask-dm" style="margin:8px 0;padding:12px 14px;border-left:3px solid var(--sage);background:var(--bg-alt);border-radius:8px">Hi! Quick question before I come in: do you cook with canola or vegetable oil in the fryer or with your dishes? Thank you!</blockquote>
+<button type="button" class="copy-btn" data-target="ask-dm" style="padding:8px 14px;border:1px solid var(--sage);background:var(--sage);color:#fff;border-radius:10px;font:inherit;font-weight:600;cursor:pointer">Copy DM</button>
+<script>document.querySelectorAll('.copy-btn').forEach(function(b){b.addEventListener('click',function(){var t=document.getElementById(b.dataset.target).innerText.trim();var o=b.textContent;function done(){b.textContent='Copied \u2713';setTimeout(function(){b.textContent=o},1800)}if(navigator.clipboard){navigator.clipboard.writeText(t).then(done,function(){})}if(window.gtag)gtag('event','copy_ask_script',{script:b.dataset.target})})})</script>
+</section>
+<section class="info-section"><h2>Heard back? Tell us.</h2>
+<p>When a restaurant answers, reply to us with what they said and we will check it and add it to the directory with the date. We also email what we confirm each week in <a href="https://seedoilfreenyc.substack.com/subscribe">The Oil Report</a>, which is free.</p></section>
 <section class="info-section"><h2>Remember that answers change</h2>
 <p>Kitchens change suppliers and recipes. An answer is a snapshot, which is why we label <a href="/how-we-verify/">what we confirmed and when</a>. If you are avoiding an oil for a medical reason, confirm directly with the restaurant on the day.</p>
 <p>New to this? Read <a href="/guides/what-are-seed-oils/">what seed oils are</a>, or see <a href="/guides/where-seed-oils-hide-in-restaurants/">where they hide</a>.</p></section>""",
