@@ -68,7 +68,7 @@
       "isPartOf": {
         "@id": "https://www.seedoilfree.io/#website"
       },
-      "dateModified": "2026-10-03",
+      "dateModified": "2026-11-29",
       "inLanguage": "en-US"
     },
     {
@@ -1167,10 +1167,76 @@
   .row-dist { display: inline-block; font-size: 12px; color: var(--muted, #6b6b5f); margin-left: 6px; }
 </style>
 <style>
-  .start-here { margin: 0 0 14px; font-size: 14px; color: var(--ink-soft); line-height: 1.5; }
-  .start-here p { margin: 0 0 8px; }
-  .start-here .navlinks { display: flex; flex-wrap: wrap; gap: 6px 12px; }
-  .start-here .navlinks a { font-weight: 600; }
+  /* ui-refresh: cleaner homepage on desktop and mobile */
+  .page { max-width: 1040px; padding: 26px 20px 80px; }
+  header { padding-bottom: 6px; align-items: center; }
+  .header-right { flex-direction: row; align-items: center; gap: 10px; }
+  .tagline { display: none; }
+  .top-submit-link { text-decoration: none; background: var(--sage-soft); color: var(--sage); border-radius: 8px; padding: 8px 12px; font-family: 'Inter', sans-serif; font-size: 13px; }
+  .page-title { font-size: clamp(26px, 5.2vw, 38px); margin: 18px 0 0; letter-spacing: -0.02em; }
+  .sub { font-size: 16px; max-width: 62ch; margin: 10px 0 0; }
+  .start-here { margin: 18px 0 16px; }
+  .start-here .key { display: flex; flex-wrap: wrap; gap: 6px 16px; list-style: none; margin: 0 0 12px; padding: 0; font-size: 13px; color: var(--ink-soft); }
+  .start-here .key li { display: flex; align-items: center; gap: 6px; }
+  .start-here .key a { color: var(--sage); font-weight: 600; text-decoration: none; }
+  .start-here .key a:hover { text-decoration: underline; }
+  .start-here .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .start-here .dot.ok { background: var(--sage); }
+  .start-here .dot.conf { background: var(--sage); opacity: .55; }
+  .start-here .dot.rep { background: var(--amber); }
+  .start-here .chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 6px; margin: 0 -20px; padding-left: 20px; padding-right: 20px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .start-here .chips::-webkit-scrollbar { display: none; }
+  .start-here .chips a { flex: 0 0 auto; white-space: nowrap; font-size: 13.5px; font-weight: 600; color: var(--ink); background: var(--bg-alt); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; text-decoration: none; }
+  .start-here .chips a:hover { border-color: var(--sage); color: var(--sage); }
+  .start-here .chips a.alt { background: var(--sage-soft); color: var(--sage); border-color: transparent; }
+  .nl-top { margin: 0 0 16px; padding: 10px 12px; }
+  .nl-top .nl-top-label { flex: 1 1 100%; font-weight: 600; }
+  @media (min-width: 700px) { .nl-top { flex-wrap: nowrap; } .nl-top .nl-top-label { flex: 0 1 auto; margin-right: 6px; white-space: nowrap; } }
+  .filters { position: static; display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 6px; padding: 12px; border-radius: 14px; }
+  .filters .search-input { order: 1; flex: 1 1 100%; }
+  .filters #areaFilter { order: 2; flex: 1 1 calc(50% - 5px); }
+  .filters #statusFilter { order: 3; flex: 1 1 calc(50% - 5px); }
+  .filters .near-btn { order: 4; flex: 1 1 calc(50% - 5px); }
+  .filters .more-btn { order: 5; flex: 1 1 calc(50% - 5px); font: inherit; font-size: 14px; font-weight: 600; color: var(--ink-soft); background: transparent; border: 1px dashed var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; }
+  .filters #stateFilter, .filters #typeFilter { order: 6; flex: 1 1 calc(50% - 5px); display: none; }
+  .filters.open #stateFilter, .filters.open #typeFilter { display: block; }
+  .filters select { width: 100%; }
+  @media (min-width: 760px) {
+    .filters { position: sticky; top: 8px; flex-wrap: nowrap; box-shadow: 0 6px 18px rgba(0,0,0,.06); }
+    .filters .search-input { flex: 1 1 260px; min-width: 200px; }
+    .filters #areaFilter, .filters #statusFilter { flex: 0 0 auto; width: auto; }
+    .filters .near-btn, .filters .more-btn { flex: 0 0 auto; }
+    .filters.open { flex-wrap: wrap; }
+    .filters.open #stateFilter, .filters.open #typeFilter { flex: 0 0 auto; width: auto; }
+  }
+  .meta-row { margin: 12px 2px 10px; }
+  .meta-row .stamp a { color: var(--ink-soft); }
+  .rows { gap: 10px; }
+  .row { padding: 15px 16px; gap: 2px 14px; border: 1px solid transparent; }
+  .row:hover { transform: none; border-color: var(--line); }
+  .row-icon { font-size: 22px; width: 28px; }
+  .row-name { font-size: 16.5px; }
+  .row-note { max-width: none; font-size: 13.5px; }
+  .row-fat { margin-top: 4px; }
+  .pill { font-size: 11px; padding: 4px 10px; }
+  @media (min-width: 900px) { .rows { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } }
+  @media (max-width: 560px) {
+    header { flex-wrap: nowrap; gap: 8px; }
+    .brand { gap: 8px; min-width: 0; }
+    .header-right { gap: 6px; flex-shrink: 0; }
+    .header-right-top { flex-wrap: nowrap; }
+    .hide-sm, .meta-row .stamp { display: none; }
+    .page { padding: 16px 16px 70px; }
+    .wordmark { font-size: 25px; }
+    .logo-mark { width: 36px; height: 36px; }
+    .share-btn { padding: 7px 12px; }
+    .top-submit-link { padding: 7px 10px; font-size: 12.5px; }
+    .start-here .chips { margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
+    .row { padding: 14px; position: relative; }
+    .row .pill { position: absolute; top: 12px; right: 12px; grid-column: auto; margin: 0; }
+    .row-main { padding-right: 76px; }
+    .row-main .row-note, .row-main .row-fat, .row-main .ig-link { padding-right: 0; }
+  }
 </style>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -1191,16 +1257,30 @@
         <div class="tagline">NYC · hand-verified</div>
         <button class="share-btn" onclick="shareSite()" id="shareBtn">Share ↗</button>
       </div>
-      <a class="top-submit-link" href="https://docs.google.com/forms/d/e/1FAIpQLScsp772u4Dn8vuZAyEnDB0y6Jvti7MJqHUeB5YC0RHwp_Le4Q/viewform?usp=sharing" target="_blank">Restaurant Submission Form</a>
+      <a class="top-submit-link" href="https://docs.google.com/forms/d/e/1FAIpQLScsp772u4Dn8vuZAyEnDB0y6Jvti7MJqHUeB5YC0RHwp_Le4Q/viewform?usp=sharing" target="_blank" rel="noopener">Suggest<span class="hide-sm"> a spot</span></a>
     </div>
   </header>
   <main>
   <h1 class="page-title">Seed Oil Free Restaurants in NYC</h1>
-  <p class="sub">A hand-verified guide to finding seed oil free restaurants near you in NYC: places that cook with tallow, butter, olive oil, and other traditional fats — plus how to order clean at the national chains, wherever you are.</p>
+  <p class="sub">Hand-checked NYC restaurants that cook with tallow, butter or olive oil instead of seed oils, plus how to order clean at the national chains.</p>
 
   <nav class="start-here" aria-label="Start here">
-    <p><strong>New here?</strong> Every listing carries a label: <em>verified in person</em> (we visited), <em>confirmed</em> (the restaurant told us), or <em>reported</em> (public sources). <a href="/how-we-verify/">How we verify</a>.</p>
-    <p class="navlinks"><a href="/nyc/upper-east-side/">Upper East Side</a><a href="/nyc/midtown/">Midtown</a><a href="/nyc/east-village/">East Village</a><a href="/nyc/west-village/">West Village</a><a href="/nyc/flatiron/">Flatiron</a><a href="/nyc/astoria/">Astoria</a><a href="/chains/">Chains</a><a href="/guides/questions-to-ask-restaurants/">What to ask a restaurant</a></p>
+    <ul class="key">
+      <li><span class="dot ok"></span>Verified in person</li>
+      <li><span class="dot conf"></span>Confirmed with the restaurant</li>
+      <li><span class="dot rep"></span>Reported</li>
+      <li><a href="/how-we-verify/">What these mean</a></li>
+    </ul>
+    <div class="chips">
+      <a href="/nyc/upper-east-side/">Upper East Side</a>
+      <a href="/nyc/midtown/">Midtown</a>
+      <a href="/nyc/east-village/">East Village</a>
+      <a href="/nyc/west-village/">West Village</a>
+      <a href="/nyc/flatiron/">Flatiron</a>
+      <a href="/nyc/astoria/">Astoria</a>
+      <a href="/chains/" class="alt">Chains</a>
+      <a href="/guides/questions-to-ask-restaurants/" class="alt">What to ask a restaurant</a>
+    </div>
   </nav>
 
   <!-- nl-top:start -->
@@ -1213,7 +1293,7 @@
 
   <h2 class="sr-only">Restaurant listings</h2>
   <div class="filters">
-    <input type="search" id="searchBox" class="search-input" placeholder="Search restaurants (try Lucali, tallow, or East Village)" aria-label="Search restaurants by name, neighborhood, or oil" autocomplete="off" enterkeyhint="search" oninput="applyFilters()">
+    <input type="search" id="searchBox" class="search-input" placeholder="Search name, area or oil" aria-label="Search restaurants by name, neighborhood, or oil" autocomplete="off" enterkeyhint="search" oninput="applyFilters()">
     <select id="stateFilter" aria-label="Filter by state" onchange="applyFilters()">
       <option value="all">All states</option>
       <option value="AL">Alabama</option>
@@ -1285,12 +1365,13 @@
       <option value="chain">National chain</option>
     </select>
     <button type="button" id="nearBtn" class="near-btn" onclick="nearMe()">📍 Near me</button>
+    <button type="button" class="more-btn" aria-expanded="false" onclick="var f=this.closest('.filters');var o=f.classList.toggle('open');this.setAttribute('aria-expanded',o);this.textContent=o?'Fewer filters':'More filters'">More filters</button>
   </div>
   <p class="near-msg" id="nearMsg" role="status" aria-live="polite"></p>
 
   <div class="meta-row">
     <span id="count"></span>
-    <span>Last updated <time datetime="2026-10-03">Oct 3, 2026</time> · updated by hand, not by algorithm</span>
+    <span class="stamp">Checked by hand, not by algorithm · <a href="/how-we-verify/">how we verify</a></span>
   </div>
 
   <div class="rows" id="rows">
