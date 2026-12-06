@@ -1143,6 +1143,9 @@
   .nl-top .nl-top-label { flex: 1 1 100%; font-size: 13px; font-weight: 700; color: var(--ink); }
   .nl-top input[type=email] { flex: 1 1 180px; min-width: 0; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 15px; background: var(--bg); color: var(--ink); }
   .nl-top button { padding: 9px 16px; border: 0; border-radius: 10px; font: inherit; font-weight: 700; background: var(--ink); color: var(--bg); cursor: pointer; }
+  .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .row-actions .act { font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 999px; text-decoration: none; border: 1px solid var(--sage); color: var(--sage); background: transparent; }
+  .row-actions .act.order { background: var(--sage); color: var(--bg); }
 </style>
 <style>
   /* near-me */
@@ -1224,6 +1227,40 @@
     .row-main .row-note, .row-main .row-fat, .row-main .ig-link { padding-right: 0; }
   }
 </style>
+<style>
+/* proactive: craving picks and recent changes */
+.craving { margin: 18px 0 10px; }
+.craving h2 { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 19px; margin: 0 0 8px; }
+.crave-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.crave-chips button { font: inherit; font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg-alt); color: var(--ink); cursor: pointer; }
+.crave-chips button:hover, .crave-chips button[aria-pressed="true"] { border-color: var(--sage); color: var(--sage); }
+.crave-chips button[aria-pressed="true"] { background: var(--sage-soft); }
+.picks { margin-top: 12px; }
+.picks[hidden] { display: none; }
+.picks-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.pick { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--bg-alt); }
+.pick .pk-top { display: flex; justify-content: space-between; gap: 8px; align-items: flex-start; }
+.pick .pk-name { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 16px; color: var(--ink); text-decoration: none; }
+.pick .pk-name:hover { color: var(--sage); }
+.pick .pk-loc { font-size: 12.5px; color: var(--ink-soft); margin: 2px 0 6px; }
+.pick .pk-fat { font-size: 13px; color: var(--ink); }
+.pick .pill { flex: 0 0 auto; }
+.picks-foot { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: 10px; font-size: 13px; color: var(--ink-soft); }
+.picks-foot button { font: inherit; font-size: 13px; font-weight: 700; color: var(--sage); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+.crave-on { display: none; margin: 0 0 10px; font-size: 13.5px; color: var(--ink); background: var(--sage-soft); border-radius: 10px; padding: 8px 12px; }
+.crave-on.on { display: block; }
+.crave-on button { font: inherit; font-weight: 700; color: var(--sage); background: none; border: 0; cursor: pointer; text-decoration: underline; padding: 0 0 0 6px; }
+.recent { margin: 6px 0 16px; }
+.recent h2 { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 16px; margin: 0 0 2px; }
+.recent .rc-sub { font-size: 13px; color: var(--ink-soft); margin: 0 0 8px; }
+.recent ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.recent li { font-size: 13.5px; line-height: 1.45; display: flex; gap: 10px; }
+.recent li .rc-date { flex: 0 0 52px; font-weight: 700; color: var(--sage); }
+.recent li a { color: var(--ink); font-weight: 600; }
+.order-note { font-size: 12.5px; color: var(--ink-soft); margin: -4px 0 10px; }
+@keyframes flashrow { from { background: var(--sage-soft); } to { background: transparent; } }
+.row.flash { animation: flashrow 1.6s ease-out; }
+</style>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
@@ -1250,6 +1287,12 @@
   <h1 class="page-title">Seed Oil Free Restaurants in NYC</h1>
   <p class="sub">Hand-checked NYC restaurants that cook with tallow, butter or olive oil instead of seed oils, plus how to order clean at the national chains.</p>
 
+  <section class="craving" aria-labelledby="crave-h">
+    <h2 id="crave-h">What are you craving?</h2>
+    <div class="crave-chips" id="craveChips" role="group" aria-label="Pick a craving"></div>
+    <div class="picks" id="picks" hidden aria-live="polite"></div>
+  </section>
+
   <nav class="start-here" aria-label="Start here">
     <ul class="key">
       <li><span class="dot ok"></span>Verified in person</li>
@@ -1268,6 +1311,12 @@
       <a href="/guides/questions-to-ask-restaurants/" class="alt">What to ask a restaurant</a>
     </div>
   </nav>
+
+  <section class="recent" id="recent" aria-labelledby="recent-h" hidden>
+    <h2 id="recent-h">New and corrected</h2>
+    <p class="rc-sub">We update listings when restaurants tell us more, and we fix mistakes in public.</p>
+    <ul id="recentList"></ul>
+  </section>
 
   <!-- nl-top:start -->
   <form class="nl-top" action="https://seedoilfreenyc.substack.com/api/v1/free?nojs=true" method="post" target="_blank" onsubmit="if(window.gtag)gtag('event','newsletter_signup',{location:'home-top'})">
@@ -1355,10 +1404,12 @@
   </div>
   <p class="near-msg" id="nearMsg" role="status" aria-live="polite"></p>
 
+  <div class="crave-on" id="craveOn" role="status"></div>
   <div class="meta-row">
     <span id="count"></span>
     <span class="stamp">Checked by hand, not by algorithm · <a href="/how-we-verify/">how we verify</a></span>
   </div>
+  <p class="order-note">Order and Call buttons go straight to the restaurant. We earn nothing from them.</p>
 
   <div class="rows" id="rows">
 
@@ -1369,6 +1420,7 @@
         <div class="row-loc">Hell's Kitchen, NY · Independent · <span class="verified-tag">✓ verified in person</span></div>
         <div class="row-note">Verified in person — fully seed-oil-free. Modern Israeli/Middle Eastern spot with a wood-fired taboon oven for fresh bread.</div>
         <div class="row-fat">Fully seed-oil-free</div>
+        <div class="row-actions"><a class="act order" href="https://www.toasttab.com/local/order/frena" target="_blank" rel="noopener">Order online</a></div>
         <a class="ig-link" href="https://www.instagram.com/frenanyc/" target="_blank" rel="noopener">📷 @frenanyc</a>
       </div>
       <div class="pill clean">CLEAN</div>
@@ -1381,6 +1433,7 @@
         <div class="row-loc">Midtown, NY · Independent · <span class="verified-tag">✓ verified in person</span></div>
         <div class="row-note">Verified — fully seed-oil-free. Build-your-own bowl concept, popular for office lunch delivery.</div>
         <div class="row-fat">Fully seed-oil-free</div>
+        <div class="row-actions"><a class="act order" href="https://toast.app/r/blue-park-third-llc-666-third-avenue/order" target="_blank" rel="noopener">Order online</a></div>
         <a class="ig-link" href="https://www.instagram.com/blueparkkitchen/" target="_blank" rel="noopener">📷 @blueparkkitchen</a>
       </div>
       <div class="pill clean">CLEAN</div>
@@ -1405,6 +1458,7 @@
         <div class="row-loc">Flatiron, NY · Independent · <span class="verified-tag">✓ verified in person</span></div>
         <div class="row-note">Verified — fully seed-oil-free. Mediterranean/Israeli spot, popular for hummus and shakshuka.</div>
         <div class="row-fat">Fully seed-oil-free</div>
+        <div class="row-actions"><a class="act call" href="tel:+16466638374">Call</a></div>
         <a class="ig-link" href="https://www.instagram.com/motekcafe/" target="_blank" rel="noopener">📷 @motekcafe</a>
       </div>
       <div class="pill clean">CLEAN</div>
@@ -1440,6 +1494,7 @@
         <div class="row-loc">East Village, NY · Independent · <span class="verified-tag">✓ verified in person</span></div>
         <div class="row-note">Verified in person. Full kitchen runs on traditional fats.</div>
         <div class="row-fat">Tallow, butter, ghee, pork lard</div>
+        <div class="row-actions"><a class="act call" href="tel:+16466021300">Call</a></div>
         <a class="ig-link" href="https://www.instagram.com/restauranthearth/" target="_blank" rel="noopener">📷 @restauranthearth</a>
       </div>
       <div class="pill clean">CLEAN</div>
@@ -1512,6 +1567,7 @@
         <div class="row-loc">West Village, NY · Independent · reported, unverified</div>
         <div class="row-note">Multiple reviews cite tallow fries and a seed-oil-free approach. Reported — not yet visited.</div>
         <div class="row-fat">Beef tallow (fries, burgers)</div>
+        <div class="row-actions"><a class="act order" href="https://www.toasttab.com/local/order/burgerhead-6th-ave" target="_blank" rel="noopener">Order online</a></div>
       </div>
       <div class="pill reported">REPORTED</div>
     </div>
@@ -1523,6 +1579,7 @@
         <div class="row-loc">West Village, NY · Independent · <span class="verified-tag">✓ verified in person</span></div>
         <div class="row-note">Verified in person. Listed on LocalFats.com as beef tallow, butter, ghee, and pork lard. Notoriously hard reservation.</div>
         <div class="row-fat">Beef tallow, butter, ghee, pork lard</div>
+        <div class="row-actions"><a class="act call" href="tel:+12125615992">Call</a></div>
       </div>
       <div class="pill clean">CLEAN</div>
     </div>
@@ -1534,6 +1591,7 @@
         <div class="row-loc">Flatiron, NY · Independent · <span class="verified-tag">✓ verified in person</span></div>
         <div class="row-note">Verified in person. Listed on LocalFats.com as butter and ghee. High-end Korean steakhouse.</div>
         <div class="row-fat">Butter, ghee</div>
+        <div class="row-actions"><a class="act call" href="tel:+12124017986">Call</a></div>
       </div>
       <div class="pill clean">CLEAN</div>
     </div>
@@ -1545,6 +1603,7 @@
         <div class="row-loc">Astoria, NY · Independent · reported, unverified</div>
         <div class="row-note">Listed on LocalFats.com as beef tallow, butter, olive oil, and avocado oil. Reported — not yet visited.</div>
         <div class="row-fat">Beef tallow, butter, olive oil, avocado oil</div>
+        <div class="row-actions"><a class="act call" href="tel:+17182556310">Call</a></div>
       </div>
       <div class="pill reported">REPORTED</div>
     </div>
@@ -1567,6 +1626,7 @@
         <div class="row-loc">Long Island City, NY · Independent · reported, unverified</div>
         <div class="row-note">The restaurant's online menu labels its fries as seed oil free and cooked in beef tallow. Reported — not yet visited.</div>
         <div class="row-fat">Beef tallow fries</div>
+        <div class="row-actions"><a class="act order" href="https://www.toasttab.com/local/order/smasha-43-40-12th-street" target="_blank" rel="noopener">Order online</a></div>
       </div>
       <div class="pill reported">REPORTED</div>
     </div>
@@ -1589,6 +1649,7 @@
         <div class="row-loc">Upper East Side, NY · Independent · <span class="verified-tag">✓ verified in person</span></div>
         <div class="row-note">Verified in person. Vegan, no refined sugar, reported as fully seed-oil-free certified.</div>
         <div class="row-fat">Reported fully seed-oil-free</div>
+        <div class="row-actions"><a class="act order" href="https://order.toasttab.com/online/goodsugar" target="_blank" rel="noopener">Order online</a></div>
       </div>
       <div class="pill clean">CLEAN</div>
     </div>
@@ -1622,6 +1683,7 @@
         <div class="row-loc">Upper East Side, NY · Independent · <span class="verified-tag">✓ verified in person</span></div>
         <div class="row-note">Verified in person. Farm-to-table cafe and market on Third Avenue in Lenox Hill.</div>
         <div class="row-fat">Verified seed-oil-free</div>
+        <div class="row-actions"><a class="act order" href="https://www.toasttab.com/local/order/isleofus" target="_blank" rel="noopener">Order online</a></div>
         <a class="ig-link" href="https://www.instagram.com/isleofus/" target="_blank" rel="noopener">📷 @isleofus</a>
       </div>
       <div class="pill clean">CLEAN</div>
@@ -2234,6 +2296,7 @@ function trackSearch(q) {
 }
 
 function resetFilters() {
+  window._crave = null; if (window.syncCrave) syncCrave();
   ['stateFilter', 'areaFilter', 'statusFilter', 'typeFilter'].forEach(id => {
     document.getElementById(id).value = 'all';
   });
@@ -2255,7 +2318,8 @@ function applyFilters() {
     const matchesArea = areaF === 'all' || row.dataset.area === areaF;
     const matchesStatus = statusF === 'all' || row.dataset.status === statusF;
     const matchesType = typeF === 'all' || row.dataset.type === typeF;
-    const show = matchesState && matchesArea && matchesStatus && matchesType && matchesQuery(row, q);
+    const matchesCrave = !window._crave || window._crave.has(row.id);
+    const show = matchesState && matchesArea && matchesStatus && matchesType && matchesCrave && matchesQuery(row, q);
     row.classList.toggle('hidden', !show);
     if (show) visibleCount++;
   });
@@ -2298,6 +2362,7 @@ function miles(a, b) {
 function clearNear() {
   const arr = Array.from(rows).sort((x, y) => x._i - y._i);
   arr.forEach(r => { rowsBox.appendChild(r); const d = r.querySelector('.row-dist'); if (d) d.remove(); });
+  if (window.renderPicks) renderPicks();
 }
 
 function nearMe() {
@@ -2328,6 +2393,7 @@ function nearMe() {
     rest.forEach(r => rowsBox.appendChild(r));
     btn.dataset.on = '1'; btn.textContent = '\u2715 Clear near me';
     msg.textContent = 'Sorted by distance to each neighborhood\u2019s center (approximate). Your location stays in your browser.';
+    if (window.renderPicks) renderPicks();
     if (typeof gtag === 'function') gtag('event', 'near_me', { results: withD.length });
     window.scrollTo({ top: document.querySelector('.filters').offsetTop - 12, behavior: 'smooth' });
   }, () => {
@@ -2336,6 +2402,96 @@ function nearMe() {
 }
 
 applyFilters();
+</script>
+<script>
+(function () {
+  var CRAVE = {
+    steak: ['4-charles-prime-rib', 'cote-korean-steakhouse', 'wolfgangs-steakhouse-park-ave', 'hawksmoor-nyc'],
+    burgers: ['burgerhead', 'smasha', 'nadc-burger', 'pubkey', '7th-street-burger'],
+    pizza: ['ecce', 'lucali', 'juliana-s', 'daddies', 'lil-frankie-s', 'hearth'],
+    med: ['frena', 'motek', 'loi-estiatorio', 'king-souvlaki'],
+    bowls: ['blue-park-kitchen', 'matter', 'rooted', 'springbone-kitchen', 'impact-kitchen', 'isle-of-us', 'daily-sprouts-cafe'],
+    cafe: ['goodsugar', 'crema-gourmet', 'isle-of-us', 'daily-sprouts-cafe']
+  };
+  var NAMES = { steak: '\ud83e\udd69 Steak', burgers: '\ud83c\udf54 Burgers', pizza: '\ud83c\udf55 Pizza & Italian', med: '\ud83e\uded3 Mediterranean', bowls: '\ud83e\udd57 Bowls & healthy', cafe: '\u2615 Caf\u00e9 & sweets' };
+  var TIER = { CLEAN: 0, CONFIRMED: 1, REPORTED: 2, PARTIAL: 3 };
+  var CHANGES = [
+    { d: '2026-11-30', id: 'wolfgangs-steakhouse-park-ave', t: 'Wolfgang\u2019s Steakhouse (Park Ave) added as PARTIAL. Olive oil in the kitchen, vegetable oil in the fryer.' },
+    { d: '2026-11-29', id: '7th-street-burger', t: '7th Street Burger corrected. The fries are cooked in canola oil, so it is now PARTIAL.' },
+    { d: '2026-11-29', id: 'coqodaq', t: 'COQODAQ is now PARTIAL. The fryer uses fera fruit oil and a few dishes contain seed oil.' },
+    { d: '2026-11-29', id: null, t: 'Alba\u2019s Pizza (Astoria) removed after the restaurant told us it uses vegetable oil.' },
+    { d: '2026-11-28', id: 'loi-estiatorio', t: 'Loi Estiatorio (Midtown) added. Olive oil only, no frying, confirmed with the restaurant.' }
+  ];
+  var byId = {}; rows.forEach(function (r) { byId[r.id] = r; });
+  function el(tag, cls, text) { var x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; }
+  function info(r) {
+    var pill = r.querySelector('.pill');
+    var label = pill ? pill.textContent.trim().toUpperCase() : 'REPORTED';
+    var nm = r.querySelector('.row-name').childNodes[0].textContent.trim();
+    var hood = (r.querySelector('.row-loc').textContent.split(',')[0] || '').trim();
+    var dEl = r.querySelector('.row-dist');
+    var dist = dEl ? parseFloat(dEl.textContent.replace(/[^0-9.]/g, '')) : null;
+    return { r: r, id: r.id, name: nm, hood: hood, label: label, pillCls: pill ? pill.className : 'pill', fat: (r.querySelector('.row-fat') || {}).textContent || '', dist: dist, tier: TIER[label] != null ? TIER[label] : 2 };
+  }
+  var active = null;
+  function chips() {
+    var box = document.getElementById('craveChips'); box.textContent = '';
+    Object.keys(NAMES).forEach(function (k) {
+      var b = el('button', null, NAMES[k]); b.type = 'button'; b.setAttribute('aria-pressed', active === k ? 'true' : 'false');
+      b.onclick = function () { active = (active === k) ? null : k; window._crave = null; syncCrave(); if (active && typeof gtag === 'function') gtag('event', 'craving', { craving: k }); };
+      box.appendChild(b);
+    });
+  }
+  window.renderPicks = function () {
+    var box = document.getElementById('picks'); box.textContent = '';
+    if (!active) { box.hidden = true; return; }
+    var list = CRAVE[active].map(function (id) { return byId[id]; }).filter(Boolean).map(info);
+    var solid = list.filter(function (x) { return x.tier < 3; });
+    var pool = solid.length >= 3 ? solid : solid.concat(list.filter(function (x) { return x.tier === 3; }));
+    pool.sort(function (a, b) { return a.tier - b.tier || ((a.dist != null && b.dist != null) ? a.dist - b.dist : 0); });
+    var top = pool.slice(0, 3);
+    var grid = el('div', 'picks-grid');
+    top.forEach(function (x) {
+      var c = el('div', 'pick'), t = el('div', 'pk-top');
+      var a = el('a', 'pk-name', x.name); a.href = '/restaurants/' + x.id + '/';
+      t.appendChild(a); t.appendChild(el('div', x.pillCls, x.label)); c.appendChild(t);
+      c.appendChild(el('div', 'pk-loc', x.hood + (x.dist != null ? ' \u00b7 about ' + x.dist.toFixed(1) + ' mi' : '')));
+      c.appendChild(el('div', 'pk-fat', x.fat));
+      var acts = x.r.querySelector('.row-actions'); if (acts) c.appendChild(acts.cloneNode(true));
+      grid.appendChild(c);
+    });
+    box.appendChild(grid);
+    var foot = el('div', 'picks-foot');
+    foot.appendChild(el('span', null, 'Ranked by how well we have checked each place, not by anyone paying us.'));
+    var all = el('button', null, 'Show all ' + list.length + ' in the list'); all.type = 'button';
+    all.onclick = function () { window._crave = new Set(CRAVE[active]); syncCrave(); document.querySelector('.filters').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+    foot.appendChild(all);
+    box.appendChild(foot);
+    box.hidden = false;
+  };
+  window.syncCrave = function () {
+    chips(); renderPicks();
+    var on = document.getElementById('craveOn');
+    if (window._crave) {
+      on.textContent = 'Showing: ' + NAMES[active] + '.'; var b = el('button', null, 'Clear'); b.type = 'button';
+      b.onclick = function () { window._crave = null; syncCrave(); }; on.appendChild(b); on.classList.add('on');
+    } else { on.textContent = ''; on.classList.remove('on'); }
+    applyFilters();
+  };
+  // recent changes: show items from the last 21 days
+  (function () {
+    var now = Date.now(), ul = document.getElementById('recentList'), n = 0;
+    CHANGES.forEach(function (c) {
+      var t = Date.parse(c.d + 'T12:00:00-05:00'); if (isNaN(t) || now - t > 21 * 864e5) return;
+      var li = el('li'); var dt = new Date(t);
+      li.appendChild(el('span', 'rc-date', dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' })));
+      var body = el('span'); if (c.id && byId[c.id]) { var a = el('a', null, c.t); a.href = '/restaurants/' + c.id + '/'; body.appendChild(a); } else { body.textContent = c.t; }
+      li.appendChild(body); ul.appendChild(li); n++;
+    });
+    if (n) document.getElementById('recent').hidden = false;
+  })();
+  chips();
+})();
 </script>
 </body>
 </html>

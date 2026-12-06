@@ -60,12 +60,13 @@ for m in pat.finditer(src):
     loc = strip_tags(loc_raw)
     ig = re.search(r'class="ig-link" href="([^"]+)"[^>]*>.*?(@[\w.]+)', body, re.S)
     icon = strip_tags(g("row-icon"))
+    act = re.search(r'<div class="row-actions">(.*?)</div>', body, re.S)
     hood = loc.split(",")[0].strip() if state == "NY" and typ == "independent" else None
     rows.append(dict(
         id=rid, state=state, status=status, type=typ, area=area, name=name, loc=loc,
         verified="verified in person" in loc_raw, note=strip_tags(g("row-note")),
         fat=strip_tags(g("row-fat")), ig_url=ig.group(1) if ig else None,
-        ig_handle=ig.group(2) if ig else None, icon=icon, hood=hood))
+        ig_handle=ig.group(2) if ig else None, icon=icon, hood=hood, actions=act.group(1) if act else ""))
 
 for r in rows:  # confirmed with the restaurant (phone/email) but not visited
     r["confirmed"] = (r["status"] == "clean" and not r["verified"] and r["type"] == "independent"
@@ -100,6 +101,7 @@ def card(r, link=True):
     href = url_for("chains", r["id"]) if r["type"] == "chain" else url_for("restaurants", r["id"])
     name = f'<a href="{href}">{e(r["name"])}</a>' if link else e(r["name"])
     ig = f'<a class="ig-link" href="{e(r["ig_url"])}" target="_blank" rel="noopener">📷 {e(r["ig_handle"])}</a>' if r["ig_url"] else ""
+    actions_html = f'<div class="row-actions">{r["actions"]}</div>' if r.get("actions") else ""
     ver = ' · <span class="verified-tag">✓ verified in person</span>' if r["verified"] else ""
     loc = e(r["loc"].replace("✓ verified in person", "").rstrip(" ·"))
     # a "clean" listing nobody has verified in person is shown as REPORTED, not CLEAN
@@ -115,6 +117,7 @@ def card(r, link=True):
     <div class="row-note">{e(r["note"])}</div>
     <div class="row-fat">{e(r["fat"])}</div>
     {ig}
+    {actions_html}
   </div>
   <div class="pill {pill_cls}">{pill_txt}</div>
 </div>'''
