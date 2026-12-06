@@ -239,6 +239,7 @@ def page(path, title, desc, h1, intro, body, ld, crumb_items, extra_faq=None, ex
   <p><a href="/">← All seed oil free restaurants in NYC</a></p>
   </main>
 </div>
+<script defer src="/proactive.js"></script>
 </body>
 </html>
 '''
