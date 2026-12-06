@@ -599,6 +599,46 @@ page(nl_path,
      extra_html=nl_body, nl=False)
 urls.append((nl_path, "0.7"))
 
+# ---------- cuisine pages (match how people search: "seed oil free steakhouse nyc") ----------
+CATEGORIES = [
+    ("steakhouses", "Steakhouses", "steakhouse",
+     ["4-charles-prime-rib", "cote-korean-steakhouse", "wolfgangs-steakhouse-park-ave", "hawksmoor-nyc"]),
+    ("burgers", "Burgers", "burger",
+     ["burgerhead", "smasha", "nadc-burger", "pubkey", "7th-street-burger"]),
+    ("pizza-and-italian", "Pizza and Italian", "pizza or Italian restaurant",
+     ["ecce", "lucali", "juliana-s", "daddies", "lil-frankie-s", "hearth", "savo"]),
+    ("mediterranean", "Mediterranean and Greek", "Mediterranean or Greek restaurant",
+     ["frena", "motek", "loi-estiatorio", "king-souvlaki"]),
+    ("healthy-bowls", "Bowls and Healthy", "healthy bowl spot",
+     ["blue-park-kitchen", "matter", "rooted", "springbone-kitchen", "impact-kitchen", "isle-of-us", "daily-sprouts-cafe"]),
+    ("cafes-and-sweets", "Cafes and Sweets", "cafe or sweets shop",
+     ["goodsugar", "crema-gourmet", "isle-of-us", "daily-sprouts-cafe"]),
+]
+cat_links = []
+by_id = {r["id"]: r for r in nyc}
+for slug, title, noun, ids in CATEGORIES:
+    items = [by_id[i] for i in ids if i in by_id]
+    if len(items) < 3:
+        continue
+    ver = sum(r["verified"] for r in items)
+    path = f"/nyc/{slug}/"
+    cat_links.append((slug, title))
+    page(path,
+         f"Seed Oil Free {title} in NYC ({len(items)} listings) | SeedOilFree",
+         f"{len(items)} NYC {noun}s listed with what each cooks in. Every one is labeled verified in person, confirmed by the restaurant, or reported. Updated {TODAY}.",
+         f"Seed Oil Free {title} in NYC",
+         f"{len(items)} NYC {noun}s and what they cook in: {sum(r['status']=='clean' for r in items)} listed as seed-oil-free and {sum(r['status']!='clean' for r in items)} partial (some items or the fryer use seed oil). Each is labeled by how we know. Last updated {TODAY}.",
+         "\n".join(card(r) for r in sorted(items, key=lambda r: (not r["verified"], r["name"]))),
+         [{"@type": "ItemList", "name": f"Seed oil free {title.lower()} in NYC",
+           "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": rest_ld(r)} for i, r in enumerate(items)]}],
+         [("Home", "/"), (f"{title} in NYC", path)],
+         [(f"Where can I find a seed oil free {noun} in NYC?",
+           f"SeedOilFree lists {len(items)}: " + ", ".join(r["name"] for r in items) + ". Each listing shows the cooking fat and whether we verified it in person, confirmed it with the restaurant, or only have a report."),
+          ("How do you know what they cook with?",
+           "Each listing carries a label. Verified in person means we visited. Confirmed by the restaurant means they told us directly. Reported means other sources say so and we have not confirmed it yet.")],
+         extra_html=glance_html(items, title) + labels_html() + '<p><a href="/nyc/manhattan/">Manhattan</a> · <a href="/nyc/brooklyn/">Brooklyn</a> · <a href="/nyc/queens/">Queens</a> · <a href="/how-we-verify/">How we verify</a></p>')
+    urls.append((path, "0.8"))
+
 # ---------- sitemap ----------
 sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
 for p, pr in urls:
@@ -615,7 +655,7 @@ for b, label in BOROUGHS.items():
 blk.append("</p><p class=\"navlinks\">")
 for h in sorted(hood_pages):
     blk.append(f'<a href="/nyc/{slugify(h)}/">{e(h)}</a>')
-blk.append('</p><p class="navlinks"><a href="/chains/">Chain restaurant guides</a> <a href="/guides/">Guides</a> <a href="/how-we-verify/">How we verify</a> <a href="/newsletter/">Newsletter</a></p></section>')
+blk.append('</p><p class="navlinks">' + ''.join(f'<a href="/nyc/{sl}/">{e(t)}</a>' for sl, t in cat_links) + '</p><p class="navlinks"><a href="/chains/">Chain restaurant guides</a> <a href="/guides/">Guides</a> <a href="/how-we-verify/">How we verify</a> <a href="/newsletter/">Newsletter</a></p></section>')
 blk.append(B)
 block = "\n".join(blk)
 if A in src:
