@@ -23,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 SITE = "https://www.seedoilfree.io"
-TODAY = "2026-11-16"
+TODAY = "2026-12-07"
 FORM = "https://docs.google.com/forms/d/e/1FAIpQLScsp772u4Dn8vuZAyEnDB0y6Jvti7MJqHUeB5YC0RHwp_Le4Q/viewform?usp=sharing"
 # Newsletter: set NEWSLETTER_URL to the publication's base URL (e.g. "https://seedoilfree.substack.com")
 # once the Substack exists. While empty, the form falls back to a mailto so nothing is silently lost.
