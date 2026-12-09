@@ -531,6 +531,28 @@ GUIDES = [
   [("Where do seed oils usually hide in restaurants?", "Most often in fryers, on flat tops and sauté pans, in dressings and aioli, in 'olive oil' blends, in marinades, and in bread and pre-made sauces."),
    ("Can a restaurant that uses butter or tallow still use a seed oil?", "Yes. A kitchen may fry in one fat, sear in another, and make sauces with a third, so ask about each."),
    ("What do PARTIAL and HACK ONLY mean on SeedOilFree?", "PARTIAL means some items or the fryer still use seed oil. HACK ONLY means the restaurant uses seed oils, but you can order around them.")]),
+ ("steakhouse-seed-oils", "Do Steakhouses Cook With Seed Oils? What to Ask Before You Order",
+  "A steak can be seared in butter, tallow, olive oil or a neutral seed oil. Here is what to ask a steakhouse about the sear, the sides and the sauces.",
+  "Do Steakhouses Cook With Seed Oils?",
+  "A steakhouse menu says little about cooking fat. These are the questions that get a clear answer.",
+  """<section class="info-section"><h2>The steak is only part of the plate</h2>
+<p>Steakhouses are a popular place to look for seed-oil-free food, but there is no single rule. Some finish steaks in butter or sear them in tallow. Others use a neutral oil on a hot flat top and add butter at the end. Both can be called "butter-basted" on a menu. The only reliable way to know is to ask.</p></section>
+<section class="info-section"><h2>Four things to ask</h2>
+<ol>
+<li><strong>What is the steak seared in?</strong> Butter, tallow, olive oil or a neutral oil.</li>
+<li><strong>What is in the fryer?</strong> Fries, onion rings and tempura-style sides are often fried in a different oil than the one used for steak.</li>
+<li><strong>Is the fryer shared?</strong> If several items go in one fryer, ask what the oil is and whether it is the same for all of them.</li>
+<li><strong>What is in the dressings, sauces and sides?</strong> Caesar dressing, b&eacute;arnaise, creamed spinach and house steak sauces can all be made with different fats.</li>
+</ol></section>
+<section class="info-section"><h2>Simple orders that make it easier</h2>
+<p>Ask for the steak cooked in butter if the kitchen can do that, and choose sides that are baked, steamed or roasted rather than fried. Oil and vinegar on the side is easier to check than a house dressing. Kitchens can say no, and an honest "we use canola" is useful information too.</p>
+<p>Not sure how to word it? Copy the scripts in our <a href="/guides/questions-to-ask-restaurants/">questions to ask guide</a>, or browse <a href="/nyc/manhattan/">Manhattan listings</a> and see <a href="/how-we-verify/">how we label what we know</a>.</p></section>
+<section class="info-section"><h2>Answers change</h2>
+<p>Kitchens switch suppliers and recipes, and one location of a group can differ from another. If you avoid an oil for a medical reason, confirm directly with the restaurant on the day.</p></section>""",
+  [("Do steakhouses use seed oils?", "Some do and some do not. The sear, the fryer, the dressings and the sides can each use a different fat, so ask about each one."),
+   ("Is a butter-basted steak seed oil free?", "Not always. A steak can be seared in a neutral oil and finished with butter, so ask what it is seared in."),
+   ("What should I order at a steakhouse to avoid seed oils?", "Ask for the steak cooked in butter if possible, choose baked, steamed or roasted sides, and ask what is in the fryer and sauces."),
+   ("Is the fryer at a steakhouse shared?", "It often is. Ask what oil is in the fryer and which items share it.")]),
 ]
 guide_links = []
 for slug, title, desc, h1, intro, body_html, faqs in GUIDES:
