@@ -2419,6 +2419,7 @@ applyFilters();
   var NAMES = { steak: '\ud83e\udd69 Steak', burgers: '\ud83c\udf54 Burgers', pizza: '\ud83c\udf55 Pizza & Italian', med: '\ud83e\uded3 Mediterranean', bowls: '\ud83e\udd57 Bowls & healthy', cafe: '\u2615 Caf\u00e9 & sweets' };
   var TIER = { CLEAN: 0, CONFIRMED: 1, REPORTED: 2, PARTIAL: 3 };
   var CHANGES = [
+    { d: '2026-12-07', id: null, href: '/newsletter/', t: 'New issue of The Oil Report: what NYC kitchens told us about their fryers. Read it on the newsletter page.' },
     { d: '2026-11-30', id: 'wolfgangs-steakhouse-park-ave', t: 'Wolfgang\u2019s Steakhouse (Park Ave) added as PARTIAL. Olive oil in the kitchen, vegetable oil in the fryer.' },
     { d: '2026-11-29', id: '7th-street-burger', t: '7th Street Burger corrected. The fries are cooked in canola oil, so it is now PARTIAL.' },
     { d: '2026-11-29', id: 'coqodaq', t: 'COQODAQ is now PARTIAL. The fryer uses fera fruit oil and a few dishes contain seed oil.' },
@@ -2488,7 +2489,7 @@ applyFilters();
       var t = Date.parse(c.d + 'T12:00:00-05:00'); if (isNaN(t) || now - t > 21 * 864e5) return;
       var li = el('li'); var dt = new Date(t);
       li.appendChild(el('span', 'rc-date', dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' })));
-      var body = el('span'); if (c.id && byId[c.id]) { var a = el('a', null, c.t); a.href = '/restaurants/' + c.id + '/'; body.appendChild(a); } else { body.textContent = c.t; }
+      var body = el('span'); if (c.href) { var a0 = el('a', null, c.t); a0.href = c.href; body.appendChild(a0); } else if (c.id && byId[c.id]) { var a = el('a', null, c.t); a.href = '/restaurants/' + c.id + '/'; body.appendChild(a); } else { body.textContent = c.t; }
       li.appendChild(body); ul.appendChild(li); n++;
     });
     if (n) document.getElementById('recent').hidden = false;
