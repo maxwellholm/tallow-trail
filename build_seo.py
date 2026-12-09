@@ -154,6 +154,7 @@ def newsletter_box(where="site"):
     return f"""<section class="nl-box" id="newsletter-signup" aria-labelledby="nl-title-{where}">
   <div class="title" id="nl-title-{where}">The Oil Report: new seed-oil-free NYC spots, weekly</div>
   <p>One short email a week: a restaurant we checked, one question to ask the kitchen, and a place to double-check. Every listing carries its label: verified in person, confirmed by the restaurant, or reported.</p>
+  <p class="nl-fine">New: the free <a href="/free-guide/">eat-out cheat sheet</a> (one printable page).</p>
   <form class="nl-form" {attrs} onsubmit="if(window.gtag)gtag('event','newsletter_signup',{{location:'{where}'}})">
     <input type="email" name="email" required autocomplete="email" placeholder="you@email.com" aria-label="Email address">
     <button type="submit">Subscribe</button>
@@ -621,6 +622,26 @@ page(nl_path,
       ("How do you decide which restaurants to feature?", "Each pick comes from the directory and carries its label: verified in person, confirmed by the restaurant, or reported.")],
      extra_html=nl_body, nl=False)
 urls.append((nl_path, "0.7"))
+
+# ---------- free cheat sheet (lead magnet) ----------
+fg_path = "/free-guide/"
+fg_body = """<section class="info-section"><h2>Download the one-page cheat sheet</h2>
+<p>Four questions to ask the kitchen, a line you can use, how to read the answer, and how we label every listing. Free, one page, easy to keep on your phone.</p>
+<p><a class="btn" href="/assets/guides/nyc-eat-out-cheat-sheet.pdf" download onclick="if(window.gtag)gtag('event','cheat_sheet_download')">Download the PDF</a></p>
+<p><img src="/assets/guides/nyc-eat-out-cheat-sheet.png" width="408" height="528" loading="lazy" alt="The Eat-Out Cheat Sheet: four questions to ask a NYC kitchen about cooking oil" style="max-width:100%;height:auto;border:1px solid #d9d4c2;border-radius:8px"></p></section>
+<section class="info-section"><h2>Want new spots in your inbox?</h2>
+<p>The Oil Report is one short email a week with a restaurant we checked and one question to ask. Join below, or <a href="/guides/questions-to-ask-restaurants/">read the full list of questions</a> and <a href="/nyc/manhattan/">browse the Manhattan listings</a>.</p></section>"""
+page(fg_path,
+     "Free NYC Eat-Out Cheat Sheet: Questions to Ask About Cooking Oil | SeedOilFree",
+     "A free one-page cheat sheet with four questions to ask a NYC kitchen about the fryer, sauces and olive oil, plus how we label every listing.",
+     "The Eat-Out Cheat Sheet",
+     "Four questions to ask the kitchen before you order, in one printable page.",
+     "", [{"@type": "WebPage", "name": "The Eat-Out Cheat Sheet", "url": SITE + fg_path}],
+     [("Home", "/"), ("Free cheat sheet", fg_path)],
+     [("What is in the cheat sheet?", "Four questions to ask a restaurant kitchen about the fryer, grill, sauces and olive oil, a line to use, how to read the answer, and how SeedOilFree labels listings."),
+      ("Is it free?", "Yes. You can download the PDF without signing up. The newsletter is optional.")],
+     extra_html=fg_body)
+urls.append((fg_path, "0.7"))
 
 # ---------- cuisine pages (match how people search: "seed oil free steakhouse nyc") ----------
 CATEGORIES = [
