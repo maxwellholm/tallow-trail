@@ -649,6 +649,8 @@ CATEGORIES = [
      ["4-charles-prime-rib", "cote-korean-steakhouse", "wolfgangs-steakhouse-park-ave", "hawksmoor-nyc"]),
     ("burgers", "Burgers", "burger",
      ["burgerhead", "smasha", "nadc-burger", "pubkey", "7th-street-burger"]),
+    ("tallow-and-duck-fat-fries", "Beef Tallow and Duck Fat Fries", "beef tallow or duck fat fries spot",
+     ["burgerhead", "nadc-burger", "dynamo-room", "raouls", "berks-bar", "balthazar"]),
     ("pizza-and-italian", "Pizza and Italian", "pizza or Italian restaurant",
      ["ecce", "lucali", "juliana-s", "daddies", "lil-frankie-s", "hearth", "savo"]),
     ("mediterranean", "Mediterranean and Greek", "Mediterranean or Greek restaurant",
