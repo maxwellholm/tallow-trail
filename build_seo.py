@@ -404,7 +404,10 @@ for r in nyc:
          [rest_ld(r)],
          [("Home", "/"), (BOROUGHS.get(b, "NYC"), f"/nyc/{b}/"), (r["name"], path)],
          [(f"What oil does {r['name']} cook with?", f"{r['fat']}. {status_line}"),
-          (f"Is {r['name']} seed oil free?", f"{r['note']}")])
+          (f"Is {r['name']} seed oil free?", f"{r['note']}"),
+          (f"Does {r['name']} use peanut oil?",
+           (f"The oil on record for {r['name']} is: {r['fat']}. " if "peanut" in r["fat"].lower()
+            else f"Our listing for {r['name']} does not mention peanut oil. The oil on record is: {r['fat']}. ") + status_line)])
     urls.append((path, "0.6"))
     n_rest += 1
 
