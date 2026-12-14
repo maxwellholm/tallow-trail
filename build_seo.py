@@ -185,7 +185,7 @@ def explore_block():
              ("/nyc/steakhouses/", "Steakhouses"), ("/nyc/tallow-and-duck-fat-fries/", "Tallow and duck fat fries"),
              ("/chains/", "Chain restaurant guides"), ("/free-guide/", "Free eat-out cheat sheet"),
              ("/guides/where-seed-oils-hide-in-restaurants/", "Where seed oils hide"),
-             ("/newsletter/", "The Oil Report")]
+             ("/newsletter/", "The Oil Report"), ("/for-restaurants/", "For restaurants")]
     return '<section class="explore"><h2>Keep exploring</h2><p>' + "".join(f'<a href="{u}">{t}</a>' for u, t in links) + "</p></section>"
 
 
@@ -768,6 +768,33 @@ page(path,
      extra_html=labels_html() + '<p><a href="/nyc/no-seed-oil-restaurants/">See the full list of no seed oil restaurants →</a></p>')
 urls.append((path, "0.9"))
 cat_links.append(("seed-oil-free-food-near-me", "Seed oil free food near me"))
+
+# ---------- for restaurants (free badge and sticker) ----------
+path = "/for-restaurants/"
+fr_body = """<section class="info-section"><h2>Free, and it never changes your label</h2>
+<p>If your restaurant is listed on SeedOilFree.io, you are welcome to show it. There is no cost, no sign-up and no paid placement. Showing the badge does not change how we label you: the label stays verified in person, confirmed by the restaurant, or reported, and it follows what the kitchen actually cooks in.</p>
+<p>The badge is meant for restaurants whose listing you are happy with. If anything on your listing is out of date, tell us and we will correct it with the date.</p></section>
+<section class="info-section"><h2>Window sticker with a QR code</h2>
+<p>Print it at about 4 by 4 inches. The QR code opens SeedOilFree.io so guests can see how each NYC restaurant is labeled.</p>
+<p><a href="/assets/badge/seedoilfree-window-sticker.png" download>Download the window sticker (PNG)</a></p>
+<p><img src="/assets/badge/seedoilfree-window-sticker.png" alt="Listed on SeedOilFree.io window sticker with QR code" width="240" height="240" loading="lazy"></p></section>
+<section class="info-section"><h2>Badge for your website</h2>
+<p><img src="/assets/badge/seedoilfree-listed-badge.png" alt="Listed on SeedOilFree.io" width="300" height="80" loading="lazy"></p>
+<p>Copy this into your site, and swap in your listing page:</p>
+<p><code>&lt;a href="https://seedoilfree.io/"&gt;&lt;img src="https://seedoilfree.io/assets/badge/seedoilfree-listed-badge.png" alt="Listed on SeedOilFree.io" width="300"&gt;&lt;/a&gt;</code></p></section>
+<section class="info-section"><h2>Not listed yet, or want a correction?</h2>
+<p>Send us the restaurant name, neighborhood and what the kitchen cooks in through the <a href="%s" target="_blank" rel="noopener">submission form</a>. We label every listing by how we know, and we list restaurants that use some seed oil too, with exactly what they told us.</p></section>""" % FORM
+page(path,
+     "For Restaurants: Free Listed on SeedOilFree.io Badge and Sticker",
+     "Free window sticker with a QR code and a website badge for restaurants listed on SeedOilFree.io. No cost, no paid placement, labels never change.",
+     "For Restaurants Listed on SeedOilFree.io",
+     "A free window sticker and website badge for listed restaurants. No cost and no paid placement, and your label stays based on what your kitchen cooks in.",
+     fr_body, [], [("Home", "/"), ("For restaurants", path)],
+     [("Does the badge cost anything?", "No. The sticker and badge are free, and SeedOilFree.io has no paid placement."),
+      ("Does showing the badge change our label?", "No. Labels depend only on what the kitchen cooks in and how we know: verified in person, confirmed by the restaurant, or reported.")],
+     nl=False)
+urls.append((path, "0.5"))
+cat_links.append(("../for-restaurants", "For restaurants"))
 
 # ---------- sitemap ----------
 sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
