@@ -124,6 +124,14 @@ def card(r, link=True):
 
 
 NL_CSS = """
+.nl-top { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; background: var(--sage-soft); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 0 0 16px; }
+.nl-top .nl-top-label { flex: 1 1 100%; font-size: 13px; font-weight: 700; color: var(--ink); }
+.nl-top input[type=email] { flex: 1 1 180px; min-width: 0; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 15px; background: var(--bg); color: var(--ink); }
+.nl-top button { padding: 9px 16px; border: 0; border-radius: 10px; font: inherit; font-weight: 700; background: var(--ink); color: var(--bg); cursor: pointer; }
+.explore { margin: 28px 0 8px; }
+.explore h2 { font-size: 18px; margin: 0 0 8px; }
+.explore a { display: inline-block; margin: 0 12px 8px 0; }
+
   .nl-box { background: var(--sage-soft); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; margin: 28px 0; }
   .nl-box .title { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 18px; margin: 0 0 6px; }
   .nl-box p { font-size: 13.5px; color: var(--ink-soft); margin: 0 0 12px; line-height: 1.5; }
@@ -161,6 +169,24 @@ def newsletter_box(where="site"):
   </form>
   <p class="nl-fine">Free. No spam. Unsubscribe anytime. <a href="/newsletter/">See what you'll get</a></p>
 </section>"""
+
+
+def top_signup():
+    return ("""<form class="nl-top" action="https://seedoilfreenyc.substack.com/api/v1/free?nojs=true" method="post" target="_blank" onsubmit="if(window.gtag)gtag('event','newsletter_signup',{location:'page-top'})">
+    <span class="nl-top-label">The Oil Report: new seed-oil-free NYC spots, weekly</span>
+    <input type="email" name="email" required autocomplete="email" placeholder="you@email.com" aria-label="Email address">
+    <button type="submit">Subscribe</button>
+  </form>""")
+
+
+def explore_block():
+    links = [("/nyc/manhattan/", "Manhattan restaurants"), ("/nyc/upper-east-side/", "Upper East Side"),
+             ("/nyc/west-village/", "West Village"), ("/nyc/midtown/", "Midtown"),
+             ("/nyc/steakhouses/", "Steakhouses"), ("/nyc/tallow-and-duck-fat-fries/", "Tallow and duck fat fries"),
+             ("/chains/", "Chain restaurant guides"), ("/free-guide/", "Free eat-out cheat sheet"),
+             ("/guides/where-seed-oils-hide-in-restaurants/", "Where seed oils hide"),
+             ("/newsletter/", "The Oil Report")]
+    return '<section class="explore"><h2>Keep exploring</h2><p>' + "".join(f'<a href="{u}">{t}</a>' for u, t in links) + "</p></section>"
 
 
 def crumbs(items):
@@ -227,11 +253,13 @@ def page(path, title, desc, h1, intro, body, ld, crumb_items, extra_faq=None, ex
   <p class="crumbs">{crumb_html}</p>
   <h1 class="page-title">{e(h1)}</h1>
   <p class="sub">{intro}</p>
+  {top_signup() if nl else ""}
   <div class="rows">
 {body}
   </div>{extra_block}
   {faq_html}
   {newsletter_box("page") if nl else ""}
+  {explore_block() if nl else ""}
   <section class="submit-box">
     <div class="title">Know a spot that's missing?</div>
     <p>Tell us the name, neighborhood, and what oil they cook with. We label every listing so you know whether we have verified it in person.</p>
