@@ -23,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 SITE = "https://www.seedoilfree.io"
-TODAY = "2026-12-12"
+TODAY = "2026-12-14"
 FORM = "https://docs.google.com/forms/d/e/1FAIpQLScsp772u4Dn8vuZAyEnDB0y6Jvti7MJqHUeB5YC0RHwp_Le4Q/viewform?usp=sharing"
 # Newsletter: set NEWSLETTER_URL to the publication's base URL (e.g. "https://seedoilfree.substack.com")
 # once the Substack exists. While empty, the form falls back to a mailto so nothing is silently lost.
@@ -715,6 +715,59 @@ for slug, title, noun, ids in CATEGORIES:
            "Each listing carries a label. Verified in person means we visited. Confirmed by the restaurant means they told us directly. Reported means other sources say so and we have not confirmed it yet.")],
          extra_html=glance_html(items, title) + labels_html() + '<p><a href="/nyc/manhattan/">Manhattan</a> · <a href="/nyc/brooklyn/">Brooklyn</a> · <a href="/nyc/queens/">Queens</a> · <a href="/how-we-verify/">How we verify</a></p>')
     urls.append((path, "0.8"))
+
+# ---------- high-intent search pages ----------
+clean_nyc = [r for r in nyc if r["status"] == "clean"]
+part_nyc = [r for r in nyc if r["status"] == "partial"]
+n_ver = sum(r["verified"] for r in clean_nyc)
+n_conf = sum(r["confirmed"] and not r["verified"] for r in clean_nyc)
+def label_of(r):
+    return "verified in person" if r["verified"] else "confirmed by the restaurant" if r["confirmed"] else "reported, not yet verified"
+names_ver = ", ".join(r["name"] for r in clean_nyc if r["verified"])
+
+path = "/nyc/no-seed-oil-restaurants/"
+page(path,
+     f"No Seed Oil Restaurants in NYC: Full List ({len(clean_nyc)} Spots) | SeedOilFree",
+     f"{len(clean_nyc)} NYC restaurants listed as cooking with no seed oils, {n_ver} verified in person. Tallow, butter, olive oil. Each labeled by how we know. Updated {TODAY}.",
+     "No Seed Oil Restaurants in NYC",
+     f"{len(clean_nyc)} NYC restaurants are listed as cooking with no seed oils: {n_ver} verified in person, {n_conf} confirmed by the restaurant and {len(clean_nyc) - n_ver - n_conf} reported. Another {len(part_nyc)} are partial, meaning the fryer or some dishes use seed oil. Last updated {TODAY}.",
+     "\n".join(card(r) for r in sorted(clean_nyc, key=lambda r: (not r["verified"], not r["confirmed"], r["name"]))),
+     [{"@type": "ItemList", "name": "No seed oil restaurants in NYC",
+       "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": rest_ld(r)} for i, r in enumerate(clean_nyc)]}],
+     [("Home", "/"), ("No seed oil restaurants in NYC", path)],
+     [("Which NYC restaurants have no seed oils?",
+       f"We have verified these in person: {names_ver}. The full list above also includes places confirmed by the restaurant and places that are reported but not yet verified."),
+      ("What does no seed oil mean here?",
+       "The restaurant cooks and fries in fats like beef tallow, butter, olive oil or duck fat instead of canola, soybean, sunflower or other seed oils. Sauces and dressings can differ, so ask the kitchen."),
+      ("How do you check?",
+       "Each listing is labeled. Verified in person means we visited and asked. Confirmed by the restaurant means they told us directly. Reported means other sources say so and we have not confirmed it yet.")],
+     extra_html=labels_html() + '<p><a href="/nyc/seed-oil-free-food-near-me/">Find seed oil free food near you, by neighborhood →</a></p>')
+urls.append((path, "0.9"))
+cat_links.append(("no-seed-oil-restaurants", "No seed oil restaurants"))
+
+path = "/nyc/seed-oil-free-food-near-me/"
+hood_secs = []
+for h in sorted(by_hood):
+    its = [r for r in by_hood[h] if r["status"] == "clean"]
+    if not its:
+        continue
+    li = "".join(f'<li><a href="{url_for("restaurants", r["id"])}">{e(r["name"])}</a>: {e(r["fat"])} ({label_of(r)})</li>' for r in sorted(its, key=lambda r: (not r["verified"], r["name"])))
+    hood_secs.append(f'<section class="info-section"><h2>Seed oil free food in {e(h)}</h2><ul>{li}</ul>'
+                     + (f'<p><a href="/nyc/{slugify(h)}/">All {e(h)} listings →</a></p>' if h in hood_pages else "") + "</section>")
+page(path,
+     "Seed Oil Free Food Near Me in NYC: By Neighborhood | SeedOilFree",
+     f"Find seed oil free food near you in NYC. {len(clean_nyc)} restaurants by neighborhood, each labeled verified, confirmed or reported. Use Near me on the home page to sort by distance.",
+     "Seed Oil Free Food Near Me in NYC",
+     f"Looking for seed oil free food near you? Pick your neighborhood below, or tap <a href=\"/\">Near me on the home page</a> to sort every listing by distance. {len(clean_nyc)} restaurants are listed as seed-oil-free, each labeled by how we know. Last updated {TODAY}.",
+     "\n".join(hood_secs),
+     [], [("Home", "/"), ("Seed oil free food near me", path)],
+     [("How do I find seed oil free food near me?",
+       "Open the home page and tap Near me to sort the listings by distance, or choose your neighborhood on this page. Each listing shows the cooking fat and how we know."),
+      ("Can I trust the listings?",
+       "Every listing is labeled verified in person, confirmed by the restaurant, or reported. Reported means we have not confirmed it yet, so ask the kitchen when you order.")],
+     extra_html=labels_html() + '<p><a href="/nyc/no-seed-oil-restaurants/">See the full list of no seed oil restaurants →</a></p>')
+urls.append((path, "0.9"))
+cat_links.append(("seed-oil-free-food-near-me", "Seed oil free food near me"))
 
 # ---------- sitemap ----------
 sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
