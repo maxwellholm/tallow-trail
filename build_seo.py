@@ -23,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 SITE = "https://www.seedoilfree.io"
-TODAY = "2026-12-14"
+TODAY = "2026-12-15"
 FORM = "https://docs.google.com/forms/d/e/1FAIpQLScsp772u4Dn8vuZAyEnDB0y6Jvti7MJqHUeB5YC0RHwp_Le4Q/viewform?usp=sharing"
 # Newsletter: set NEWSLETTER_URL to the publication's base URL (e.g. "https://seedoilfree.substack.com")
 # once the Substack exists. While empty, the form falls back to a mailto so nothing is silently lost.
@@ -768,6 +768,31 @@ page(path,
      extra_html=labels_html() + '<p><a href="/nyc/no-seed-oil-restaurants/">See the full list of no seed oil restaurants →</a></p>')
 urls.append((path, "0.9"))
 cat_links.append(("seed-oil-free-food-near-me", "Seed oil free food near me"))
+
+# ---------- Midtown steakhouses (what each restaurant told us) ----------
+path = "/nyc/midtown-steakhouses/"
+ms = [by_id[i] for i in ["wolfgangs-steakhouse-park-ave", "keens-steakhouse", "bobby-vans"] if i in by_id]
+if len(ms) >= 3:
+    page(path,
+         f"Midtown Steakhouses and Seed Oils: What {len(ms)} Told Us | SeedOilFree",
+         f"What Wolfgang's, Keens and Bobby Van's told us about seed oils in their kitchens. Each is labeled by how we know. Updated {TODAY}.",
+         "Midtown Steakhouses and Seed Oils",
+         f"We asked Midtown steakhouses what they cook with. All {len(ms)} listed here use some seed oil, so none is listed as seed-oil-free. Each answer is shown as the restaurant gave it, so you can decide what to order. Last updated {TODAY}.",
+         "\n".join(card(r) for r in ms),
+         [{"@type": "ItemList", "name": "Midtown steakhouses and seed oils",
+           "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": rest_ld(r)} for i, r in enumerate(ms)]}],
+         [("Home", "/"), ("Midtown steakhouses", path)],
+         [("Do Midtown steakhouses use seed oils?",
+           "The three we have listed all do, in some form. Wolfgang's Steakhouse (Park Ave) told us vegetable oil is used only in the fryer and olive oil for everything else. Keens told us they use canola oil. Bobby Van's told us some items can be cooked in butter on request, but fried items are not adjustable."),
+          ("Does Keens Steakhouse use canola oil?",
+           "They told us by email (Nov 2026) that they use canola oil. They did not say which dishes or whether they can adjust, so ask before you order. We have not verified it in person."),
+          ("Which Midtown steakhouse said its kitchen cooks in olive oil?",
+           "Wolfgang's Steakhouse (Park Ave) told us by email (Nov 2026) that the fryer uses vegetable oil and everything else uses olive oil. Avoid the fried items. We have not verified it in person."),
+          ("How do you know what they cook with?",
+           "Each listing carries a label. Verified in person means we visited. Confirmed means the restaurant told us directly. Reported means other sources say so and we have not confirmed it. These three are confirmed with the restaurant, not verified in person.")],
+         extra_html=labels_html() + '<p><a href="/nyc/steakhouses/">Seed oil free steakhouses in NYC</a> · <a href="/nyc/midtown/">All Midtown listings</a> · <a href="/guides/steakhouse-seed-oils/">What to ask a steakhouse</a> · <a href="/how-we-verify/">How we verify</a></p>')
+    urls.append((path, "0.8"))
+    cat_links.append(("midtown-steakhouses", "Midtown steakhouses"))
 
 # ---------- for restaurants (free badge and sticker) ----------
 path = "/for-restaurants/"
