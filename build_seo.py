@@ -185,7 +185,8 @@ def explore_block():
              ("/nyc/steakhouses/", "Steakhouses"), ("/nyc/tallow-and-duck-fat-fries/", "Tallow and duck fat fries"),
              ("/chains/", "Chain restaurant guides"), ("/free-guide/", "Free eat-out cheat sheet"),
              ("/guides/where-seed-oils-hide-in-restaurants/", "Where seed oils hide"),
-             ("/newsletter/", "The Oil Report"), ("/for-restaurants/", "For restaurants")]
+             ("/newsletter/", "The Oil Report"), ("/for-restaurants/", "For restaurants"),
+             ("/press/", "Press")]
     return '<section class="explore"><h2>Keep exploring</h2><p>' + "".join(f'<a href="{u}">{t}</a>' for u, t in links) + "</p></section>"
 
 
@@ -847,6 +848,48 @@ page(path,
      nl=False)
 urls.append((path, "0.5"))
 cat_links.append(("../for-restaurants", "For restaurants"))
+
+# ---------- press ----------
+path = "/press/"
+n_ver = sum(1 for r in nyc if r["verified"])
+n_conf = sum(1 for r in nyc if r["confirmed"])
+n_rep = len(nyc) - n_ver - n_conf
+# Email outreach counts: counted from Gmail on 2026-12-16 (threads with subject "allergy to oils", restaurants only).
+EM_KITCHENS = 44      # distinct kitchen addresses emailed (a non-restaurant test thread excluded)
+EM_BOUNCED = 2        # delivery failures
+EM_REPLIED = 19       # replied with an answer about their oils
+EM_CLEAN = 2          # Pil Pil, Loi
+EM_NOT_CLEAN = EM_REPLIED - EM_CLEAN
+def _ex(rid):
+    r = next((x for x in nyc if x["id"] == rid), None)
+    return f'<li><strong>{e(r["name"])}</strong>: {e(r["fat"])}. <a href="{url_for("restaurants", r["id"])}">Listing</a></li>' if r else ""
+press_body = f"""<section class="info-section"><h2>What SeedOilFree.io is</h2>
+<p>SeedOilFree.io is a free directory of New York City restaurants and what they cook in. There is no paid placement and no sponsored listings, and money never touches a label. Every listing says how we know what it says.</p></section>
+<section class="info-section"><h2>How the labels work</h2>
+<p><strong>Verified in person</strong>: we visited and checked. <strong>Confirmed by the restaurant</strong>: the restaurant told us directly by phone or email, and we have not visited. <strong>Reported</strong>: public sources say so and we have not confirmed it yet. Listings also carry CLEAN, PARTIAL or HACK ONLY, and restaurants that use seed oil are listed with exactly what they told us. <a href="/how-we-verify/">How we verify</a></p></section>
+<section class="info-section"><h2>The numbers</h2>
+<p>As of {TODAY}, the directory lists {len(nyc)} independent NYC restaurants: {n_ver} verified in person, {n_conf} confirmed by the restaurant, and {n_rep} reported. It also has {len(chains)} chain restaurant guides.</p></section>
+<section class="info-section"><h2>The headline finding: we asked NYC kitchens what is in the fryer</h2>
+<p>We emailed more than 40 NYC kitchens ({EM_KITCHENS} addresses, {EM_BOUNCED} of which bounced) with the same short note: we have an allergy to seed oils like canola and vegetable oil, and do you use them in the fryer, sauté or with your dishes? Counted from our sent mail on {TODAY}, {EM_REPLIED} gave an answer about their oils, a little under half. One more replied that it was checking with the kitchen.</p>
+<p>Of the {EM_REPLIED} that answered, {EM_CLEAN} (Pil Pil and Loi) cook without seed oils and {EM_NOT_CLEAN} were not clean: seed oil in the fryer or in some dishes, or cross-contamination they could not rule out. Replies we list appear with the kitchen's own wording, including the ones that use seed oil. The takeaway for diners: ask before you book, because the answer varies by kitchen.</p></section>
+<section class="info-section"><h2>Examples of how replies appear on listings</h2>
+<p>These lines are our summaries of what each kitchen told us, not direct quotes.</p>
+<ul>{_ex("cookshop")}{_ex("wolfgangs-steakhouse-park-ave")}{_ex("boucherie-west-village")}</ul></section>
+<section class="info-section"><h2>Contact</h2>
+<p>Press and corrections: <a href="mailto:maxholm21@gmail.com">maxholm21@gmail.com</a>. Restaurants can ask for a correction with the date, or see <a href="/for-restaurants/">the free badge and sticker</a>.</p></section>
+<section class="info-section"><h2>Links</h2>
+<p class="navlinks"><a href="/">All NYC listings</a> <a href="/how-we-verify/">How we verify</a> <a href="/nyc/no-seed-oil-restaurants/">No seed oil restaurants in NYC</a> <a href="/free-guide/">Free eat-out cheat sheet</a> <a href="/newsletter/">The Oil Report</a> <a href="/for-restaurants/">For restaurants</a></p></section>"""
+page(path,
+     "Press: SeedOilFree.io, the Free NYC Seed Oil Free Restaurant Directory",
+     f"Press facts for SeedOilFree.io: free directory, no paid placement, how labels work, {len(nyc)} NYC listings and what we found when we emailed NYC kitchens about their oils.",
+     "Press",
+     "Facts and numbers for journalists and bloggers covering SeedOilFree.io, a free NYC directory with no paid placement.",
+     press_body, [], [("Home", "/"), ("Press", path)],
+     [("Is SeedOilFree.io free?", "Yes. The directory is free and has no paid placement. Money never affects a label."),
+      ("How do you label restaurants?", "Verified in person, confirmed by the restaurant, or reported. Each listing shows which one applies."),
+      ("How do I contact SeedOilFree.io?", "Email maxholm21@gmail.com.")])
+urls.append((path, "0.5"))
+cat_links.append(("../press", "Press"))
 
 # ---------- sitemap ----------
 sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
