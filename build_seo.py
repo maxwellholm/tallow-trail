@@ -23,7 +23,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 SITE = "https://www.seedoilfree.io"
-TODAY = "2026-12-15"
+TODAY = "2026-12-16"
 FORM = "https://docs.google.com/forms/d/e/1FAIpQLScsp772u4Dn8vuZAyEnDB0y6Jvti7MJqHUeB5YC0RHwp_Le4Q/viewform?usp=sharing"
 # Newsletter: set NEWSLETTER_URL to the publication's base URL (e.g. "https://seedoilfree.substack.com")
 # once the Substack exists. While empty, the form falls back to a mailto so nothing is silently lost.
@@ -793,6 +793,33 @@ if len(ms) >= 3:
          extra_html=labels_html() + '<p><a href="/nyc/steakhouses/">Seed oil free steakhouses in NYC</a> · <a href="/nyc/midtown/">All Midtown listings</a> · <a href="/guides/steakhouse-seed-oils/">What to ask a steakhouse</a> · <a href="/how-we-verify/">How we verify</a></p>')
     urls.append((path, "0.8"))
     cat_links.append(("midtown-steakhouses", "Midtown steakhouses"))
+
+# ---------- Upper East Side cafes and sweets (neighborhood x cuisine) ----------
+path = "/nyc/upper-east-side-cafes-and-sweets/"
+uc = [by_id[i] for i in ["goodsugar", "isle-of-us", "daily-sprouts-cafe"] if i in by_id]
+if len(uc) >= 3:
+    page(path,
+         f"Seed Oil Free Cafes and Sweets on the Upper East Side ({len(uc)} Listings) | SeedOilFree",
+         f"goodsugar, Isle of Us and Daily Sprouts Cafe: Upper East Side cafes and sweets listed as seed-oil-free, each labeled by how we know. Updated {TODAY}.",
+         "Seed Oil Free Cafes and Sweets on the Upper East Side",
+         f"{len(uc)} Upper East Side cafes and sweets are listed as seed-oil-free. Two were verified in person, goodsugar and Isle of Us, and Daily Sprouts Cafe was confirmed by phone but not yet visited. Each label is shown on its listing. Last updated {TODAY}.",
+         "\n".join(card(r) for r in sorted(uc, key=lambda r: (not r["verified"], r["name"]))),
+         [{"@type": "ItemList", "name": "Seed oil free cafes and sweets on the Upper East Side",
+           "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": rest_ld(r)} for i, r in enumerate(uc)]}],
+         [("Home", "/"), ("Upper East Side", "/nyc/upper-east-side/"), ("Cafes and sweets", path)],
+         [("Where can I find a seed oil free cafe on the Upper East Side?",
+           "SeedOilFree lists three: goodsugar and Isle of Us, both verified in person, and Daily Sprouts Cafe, which we confirmed by phone but have not yet verified in person."),
+          ("Which Upper East Side sweets spot is listed as seed-oil-free?",
+           "goodsugar. Our listing says it is vegan with no refined sugar and reported as fully seed-oil-free certified, and that we verified it in person."),
+          ("Where is Daily Sprouts Cafe?",
+           "On East 92nd Street in Carnegie Hill. It is a health-focused coffee shop and bakery that bakes with sprouted grains. We confirmed by phone that it is seed-oil-free and have not yet verified it in person."),
+          ("What is Isle of Us?",
+           "A farm-to-table cafe and market on Third Avenue in Lenox Hill. We verified in person that it is seed-oil-free."),
+          ("How do you know what they cook with?",
+           "Each listing carries a label. Verified in person means we visited. Confirmed means the restaurant told us directly. Reported means other sources say so and we have not confirmed it.")],
+         extra_html=labels_html() + '<p><a href="/nyc/upper-east-side/">All Upper East Side listings</a> · <a href="/nyc/cafes-and-sweets/">Cafes and sweets across NYC</a> · <a href="/nyc/healthy-bowls/">Bowls and healthy</a> · <a href="/how-we-verify/">How we verify</a></p>')
+    urls.append((path, "0.8"))
+    cat_links.append(("upper-east-side-cafes-and-sweets", "Upper East Side cafes and sweets"))
 
 # ---------- for restaurants (free badge and sticker) ----------
 path = "/for-restaurants/"
