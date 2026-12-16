@@ -18,10 +18,14 @@ Only facts already in index.html are used. Nothing is invented.
 import html as H
 import json
 import re
+import shutil
 from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).parent
+# pages link /favicon.svg; the repo only holds a copy named "favicon (1).svg", so publish it under the linked name
+if not (ROOT / "favicon.svg").exists() and (ROOT / "favicon (1).svg").exists():
+    shutil.copyfile(ROOT / "favicon (1).svg", ROOT / "favicon.svg")
 SITE = "https://www.seedoilfree.io"
 TODAY = "2026-12-16"
 FORM = "https://docs.google.com/forms/d/e/1FAIpQLScsp772u4Dn8vuZAyEnDB0y6Jvti7MJqHUeB5YC0RHwp_Le4Q/viewform?usp=sharing"
@@ -201,8 +205,28 @@ def faq_ld(qas):
         {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qas]}
 
 
+def fit_title(t):
+    """Keep <title> near 60 chars: drop the brand suffix when the title is long."""
+    suf = " | SeedOilFree"
+    if len(H.unescape(t)) > 62 and t.endswith(suf):
+        t = t[:-len(suf)]
+    return t
+
+
+def fit_desc(d, limit=160):
+    """Keep meta descriptions under ~160 chars, cutting at a sentence end if possible, else a word."""
+    if len(H.unescape(d)) <= limit:
+        return d
+    cut = d[:limit]
+    i = max(cut.rfind(". "), cut.rfind("? "), cut.rfind("! "))
+    if i >= 80:
+        return cut[:i + 1]
+    return cut[:cut.rfind(" ")].rstrip(",;:-") + "…"
+
+
 def page(path, title, desc, h1, intro, body, ld, crumb_items, extra_faq=None, extra_html="", nl=True):
     canon = SITE + path
+    title, desc = fit_title(title), fit_desc(desc)
     graph = [crumbs(crumb_items)] + ld
     if extra_faq:
         graph.append(faq_ld(extra_faq))
@@ -652,7 +676,7 @@ page(nl_path,
      [("Home", "/"), ("Newsletter", nl_path)],
      [("What is The Oil Report?", "A free weekly email from SeedOilFree with a NYC restaurant we checked, one question to ask the kitchen, and a place to double-check."),
       ("How do you decide which restaurants to feature?", "Each pick comes from the directory and carries its label: verified in person, confirmed by the restaurant, or reported.")],
-     extra_html=nl_body, nl=False)
+     extra_html=nl_body + explore_block(), nl=False)
 urls.append((nl_path, "0.7"))
 
 # ---------- free cheat sheet (lead magnet) ----------
@@ -955,6 +979,12 @@ if ".nl-top {" not in src:
   .nl-top input[type=email] { flex: 1 1 180px; min-width: 0; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 15px; background: var(--bg); color: var(--ink); }
   .nl-top button { padding: 9px 16px; border: 0; border-radius: 10px; font: inherit; font-weight: 700; background: var(--ink); color: var(--bg); cursor: pointer; }
 </style>""", 1)
+# homepage title/description: keep the listing count current and within length limits
+_n = len(re.findall(r'<div class="row" id="[^"]+" data-state="NY" data-status="[a-z]+" data-type="independent"', src))
+src = re.sub(r"<title>Seed Oil Free Restaurants Near Me in NYC:.*?</title>",
+             f"<title>Seed Oil Free Restaurants Near Me in NYC: {_n} Spots | SeedOilFree</title>", src, count=1)
+src = re.sub(r'<meta name="description" content="Find seed oil free restaurants near you in NYC\..*?">',
+             f'<meta name="description" content="Find seed oil free restaurants near you in NYC. {_n} independent spots, each labeled verified in person, confirmed by the restaurant or reported. Sort by Near me.">', src, count=1)
 (ROOT / "index.html").write_text(src, encoding="utf-8")
 
 print(f"{len(rows)} listings -> {len(urls)} URLs "
