@@ -27,7 +27,7 @@ ROOT = Path(__file__).parent
 if not (ROOT / "favicon.svg").exists() and (ROOT / "favicon (1).svg").exists():
     shutil.copyfile(ROOT / "favicon (1).svg", ROOT / "favicon.svg")
 SITE = "https://www.seedoilfree.io"
-TODAY = "2026-12-16"
+TODAY = "2026-12-17"
 FORM = "https://docs.google.com/forms/d/e/1FAIpQLScsp772u4Dn8vuZAyEnDB0y6Jvti7MJqHUeB5YC0RHwp_Le4Q/viewform?usp=sharing"
 # Newsletter: set NEWSLETTER_URL to the publication's base URL (e.g. "https://seedoilfree.substack.com")
 # once the Substack exists. While empty, the form falls back to a mailto so nothing is silently lost.
@@ -845,6 +845,38 @@ if len(uc) >= 3:
          extra_html=labels_html() + '<p><a href="/nyc/upper-east-side/">All Upper East Side listings</a> · <a href="/nyc/cafes-and-sweets/">Cafes and sweets across NYC</a> · <a href="/nyc/healthy-bowls/">Bowls and healthy</a> · <a href="/how-we-verify/">How we verify</a></p>')
     urls.append((path, "0.8"))
     cat_links.append(("upper-east-side-cafes-and-sweets", "Upper East Side cafes and sweets"))
+
+# ---------- NYC restaurants that told us they use canola oil (what each kitchen said) ----------
+path = "/nyc/restaurants-that-use-canola-oil/"
+cn_ids = ["cookshop", "estela", "red-rooster-harlem", "boucherie-west-village", "olio-e-piu", "keens-steakhouse", "russ-and-daughters-cafe"]
+cn = [by_id[i] for i in cn_ids if i in by_id]
+if len(cn) >= 3:
+    # keep the homepage's own badge wording (USES SEED OIL) where the listing carries it
+    uses_badge = set(re.findall(r'id="([^"]+)"[^>]*>(?:(?!\n    </div>\n).)*?<div class="pill partial">USES SEED OIL</div>', src, re.S))
+    def cn_card(r):
+        h = card(r)
+        return h.replace('<div class="pill partial">PARTIAL</div>', '<div class="pill partial">USES SEED OIL</div>') if r["id"] in uses_badge else h
+    cn_names = ", ".join(r["name"] for r in cn)
+    page(path,
+         f"NYC Restaurants That Told Us They Use Canola Oil ({len(cn)}) | SeedOilFree",
+         f"{len(cn)} NYC restaurants told us by email that they use canola oil, with what each said about the fryer and accommodations. Updated {TODAY}.",
+         "NYC Restaurants That Told Us They Use Canola Oil",
+         f"We emailed NYC kitchens to ask what they cook with. These {len(cn)} told us they use canola oil. None is listed as seed-oil-free. Each answer is shown as the restaurant gave it, so you can decide what to order. All are confirmed by the restaurant, and none is verified in person. Last updated {TODAY}.",
+         "\n".join(cn_card(r) for r in cn),
+         [{"@type": "ItemList", "name": "NYC restaurants that told us they use canola oil",
+           "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": rest_ld(r)} for i, r in enumerate(cn)]}],
+         [("Home", "/"), ("Restaurants that use canola oil", path)],
+         [("Which NYC restaurants use canola oil?",
+           f"These {len(cn)} told us by email that they use it: {cn_names}. None is listed as seed-oil-free. Estela also named sunflower oil, and Boucherie and Russ & Daughters Cafe said they use other oils or blends as well."),
+          ("Which of them use canola oil in the fryer?",
+           "Cookshop, Olio e Più and Russ & Daughters Cafe told us canola oil is used in the fryer. Russ & Daughters Cafe also said it uses olive and canola oil blends in many dishes. Olio e Più said it uses olive oil elsewhere in the kitchen."),
+          ("Can these restaurants cook a dish without seed oils?",
+           "Their answers differ. Cookshop said it is still possible to have a meal there without seed oils and to ask your server which dishes can be cooked another way. Estela said it can omit these oils from most dishes but not all, and cannot guarantee zero cross-contamination because seed oils are used in the pans. Red Rooster Harlem asked that you tell your server about your allergy when you arrive. Boucherie said it could not safely accommodate a seed oil allergy. Russ & Daughters Cafe said it has no alternative oil to substitute. Keens and Olio e Più did not say whether dishes can be adjusted."),
+          ("Have you verified these in person?",
+           "No. Every answer here came from the restaurant by email in November or December 2026, so each is labeled confirmed by the restaurant, not verified in person. Listings can change, so ask the kitchen when you order.")],
+         extra_html=labels_html() + '<p><a href="/nyc/no-seed-oil-restaurants/">NYC restaurants listed as seed-oil-free</a> · <a href="/nyc/midtown-steakhouses/">Midtown steakhouses</a> · <a href="/guides/questions-to-ask-restaurants/">Questions to ask a restaurant</a> · <a href="/how-we-verify/">How we verify</a></p>')
+    urls.append((path, "0.8"))
+    cat_links.append(("restaurants-that-use-canola-oil", "Restaurants that use canola oil"))
 
 # ---------- for restaurants (free badge and sticker) ----------
 path = "/for-restaurants/"
