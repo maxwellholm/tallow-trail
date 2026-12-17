@@ -2276,6 +2276,17 @@
       <div class="pill partial">UNCONFIRMED</div>
     </div>
 
+    <div class="row" id="shake-shack" data-state="ALL" data-status="hack" data-type="chain" data-area="ALL">
+      <div class="row-icon">🍔</div>
+      <div class="row-main">
+        <h3 class="row-name">Shake Shack <span class="new-badge">NEW</span></h3>
+        <div class="row-loc">Nationwide · National chain (founded in NYC)</div>
+        <div class="row-note">Reported by the chain, never verified by us. Shake Shack's own blog (post dated Sept 18, 2023) says two NYC Shacks, Hudson Yards and Battery Park City, started frying Crinkle Cut Fries, 'Shroom Burger, Shack Stack, Veggie Shack, Chicken Shack and Chicken Bites in Zero Acre oil (sugarcane) "instead of soybean oil." That implies soybean oil is the standard fryer oil elsewhere. The post does not say whether the test is still running, and Shake Shack's allergen PDF names no cooking oil. Ask your Shack what the fryer uses before you order.</div>
+        <div class="row-fat">Soybean oil (standard fryer, implied); Zero Acre sugarcane oil at 2 NYC Shacks as of Sept 2023. Source: shakeshack.com/blog/our-food/zero-acre-oil-test-at-select-nyc-shacks</div>
+      </div>
+      <div class="pill hack">HACK ONLY</div>
+    </div>
+
     <div class="row" id="five-guys" data-state="ALL" data-status="hack" data-type="chain" data-area="ALL">
       <div class="row-icon">🥜</div>
       <div class="row-main">
@@ -2627,6 +2638,7 @@ applyFilters();
   var NAMES = { steak: '\ud83e\udd69 Steak', burgers: '\ud83c\udf54 Burgers', pizza: '\ud83c\udf55 Pizza & Italian', med: '\ud83e\uded3 Mediterranean', bowls: '\ud83e\udd57 Bowls & healthy', cafe: '\u2615 Caf\u00e9 & sweets' };
   var TIER = { CLEAN: 0, CONFIRMED: 1, REPORTED: 2, PARTIAL: 3 };
   var CHANGES = [
+    { d: '2026-12-17', id: 'shake-shack', t: 'Shake Shack chain guide added as HACK ONLY, reported by the chain (its own blog, Sept 2023), never verified by us: soybean oil, with a Zero Acre oil test at two NYC Shacks.' },
     { d: '2026-12-16', id: 'win-son', t: 'Win Son (Brooklyn) added as USES SEED OIL, in the restaurant\u2019s own words: predominantly soybean oil for frying and cooking.' },
     { d: '2026-12-14', id: 'lincontro-by-rocco', t: 'L\u2019incontro by Rocco (Upper East Side) added as PARTIAL. Vegetable oil in the fryer; the restaurant can accommodate other dishes.' },
     { d: '2026-12-14', id: null, t: 'Added with what each restaurant told us: Boucherie, Olio e Pi\u00f9, Keens, Russ & Daughters Cafe and Bobby Van\u2019s all use canola or other seed oils. Check each note for what can be adjusted.' },
