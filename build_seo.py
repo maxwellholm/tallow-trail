@@ -70,7 +70,7 @@ for m in pat.finditer(src):
         id=rid, state=state, status=status, type=typ, area=area, name=name, loc=loc,
         verified="verified in person" in loc_raw, note=strip_tags(g("row-note")),
         fat=strip_tags(g("row-fat")), ig_url=ig.group(1) if ig else None,
-        ig_handle=ig.group(2) if ig else None, icon=icon, hood=hood, actions=act.group(1) if act else ""))
+        ig_handle=ig.group(2) if ig else None, uses_seed_oil="USES SEED OIL" in body, icon=icon, hood=hood, actions=act.group(1) if act else ""))
 
 for r in rows:  # confirmed with the restaurant (phone/email) but not visited
     r["confirmed"] = (r["status"] == "clean" and not r["verified"] and r["type"] == "independent"
@@ -82,7 +82,8 @@ by_borough = defaultdict(list)
 for r in nyc:
     by_hood[r["hood"]].append(r)
     by_borough[r["area"]].append(r)
-hood_pages = {h: v for h, v in by_hood.items() if len(v) >= 2}
+# a neighborhood page is titled "seed oil free", so skip it when every listing there says USES SEED OIL
+hood_pages = {h: v for h, v in by_hood.items() if len(v) >= 2 and not all(r["uses_seed_oil"] for r in v)}
 # hood -> borough (first listing wins)
 hood_borough = {h: v[0]["area"] for h, v in by_hood.items()}
 PILL = {"clean": "CLEAN", "partial": "PARTIAL", "hack": "HACK ONLY"}
