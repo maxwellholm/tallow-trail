@@ -27,7 +27,7 @@ ROOT = Path(__file__).parent
 if not (ROOT / "favicon.svg").exists() and (ROOT / "favicon (1).svg").exists():
     shutil.copyfile(ROOT / "favicon (1).svg", ROOT / "favicon.svg")
 SITE = "https://www.seedoilfree.io"
-TODAY = "2026-12-17"
+TODAY = "2026-12-18"
 FORM = "https://docs.google.com/forms/d/e/1FAIpQLScsp772u4Dn8vuZAyEnDB0y6Jvti7MJqHUeB5YC0RHwp_Le4Q/viewform?usp=sharing"
 # Newsletter: set NEWSLETTER_URL to the publication's base URL (e.g. "https://seedoilfree.substack.com")
 # once the Substack exists. While empty, the form falls back to a mailto so nothing is silently lost.
@@ -878,6 +878,33 @@ if len(cn) >= 3:
          extra_html=labels_html() + '<p><a href="/nyc/no-seed-oil-restaurants/">NYC restaurants listed as seed-oil-free</a> · <a href="/nyc/midtown-steakhouses/">Midtown steakhouses</a> · <a href="/guides/questions-to-ask-restaurants/">Questions to ask a restaurant</a> · <a href="/how-we-verify/">How we verify</a></p>')
     urls.append((path, "0.8"))
     cat_links.append(("restaurants-that-use-canola-oil", "Restaurants that use canola oil"))
+
+# ---------- West Village beef tallow (neighborhood x ingredient, from listing data) ----------
+path = "/nyc/west-village-beef-tallow/"
+wt = [by_id[i] for i in ["4-charles-prime-rib", "daddies", "burgerhead", "pubkey"] if i in by_id]
+if len(wt) >= 3:
+    wt_names = ", ".join(r["name"] for r in wt)
+    wt_ver = [r for r in wt if r["verified"]]
+    page(path,
+         f"Beef Tallow Restaurants in the West Village ({len(wt)} Listings) | SeedOilFree",
+         f"{len(wt)} West Village spots whose listings name beef tallow: {wt_names}. Each is labeled by how we know. Updated {TODAY}.",
+         "Beef Tallow Restaurants in the West Village",
+         f"{len(wt)} West Village listings name beef tallow as a cooking fat. {len(wt_ver)} were verified in person (4 Charles Prime Rib and Daddies). Burgerhead and Pubkey are reported by reviews and not yet visited, and Pubkey is listed as partial because it is a bar menu where other items likely vary. Last updated {TODAY}.",
+         "\n".join(card(r) for r in sorted(wt, key=lambda r: (not r["verified"], r["name"]))),
+         [{"@type": "ItemList", "name": "Beef tallow restaurants in the West Village",
+           "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": rest_ld(r)} for i, r in enumerate(wt)]}],
+         [("Home", "/"), ("West Village", "/nyc/west-village/"), ("Beef tallow", path)],
+         [("Where can I find beef tallow in the West Village?",
+           f"SeedOilFree lists {len(wt)} West Village spots that name beef tallow: {wt_names}. 4 Charles Prime Rib and Daddies were verified in person. Burgerhead and Pubkey are reported by reviews and we have not visited."),
+          ("Which West Village tallow spots are verified in person?",
+           "4 Charles Prime Rib (beef tallow, butter, ghee and pork lard) and Daddies (beef tallow and olive oil)."),
+          ("What do Burgerhead and Pubkey cook in?",
+           "Our listings say reviews cite beef tallow for the fries and burgers at both. We have not visited either. Pubkey is listed as partial because it is a bar menu, so other items likely vary."),
+          ("How do you know what they cook with?",
+           "Each listing carries a label. Verified in person means we visited. Confirmed means the restaurant told us directly. Reported means other sources say so and we have not confirmed it. Ask the kitchen before you order.")],
+         extra_html=glance_html(wt, "the West Village") + labels_html() + '<p><a href="/nyc/west-village/">All West Village listings</a> · <a href="/nyc/tallow-and-duck-fat-fries/">Tallow and duck fat fries</a> · <a href="/nyc/burgers/">Burgers</a> · <a href="/how-we-verify/">How we verify</a></p>')
+    urls.append((path, "0.8"))
+    cat_links.append(("west-village-beef-tallow", "West Village beef tallow"))
 
 # ---------- for restaurants (free badge and sticker) ----------
 path = "/for-restaurants/"
