@@ -27,7 +27,7 @@ ROOT = Path(__file__).parent
 if not (ROOT / "favicon.svg").exists() and (ROOT / "favicon (1).svg").exists():
     shutil.copyfile(ROOT / "favicon (1).svg", ROOT / "favicon.svg")
 SITE = "https://www.seedoilfree.io"
-TODAY = "2026-12-18"
+TODAY = "2026-12-19"
 FORM = "https://docs.google.com/forms/d/e/1FAIpQLScsp772u4Dn8vuZAyEnDB0y6Jvti7MJqHUeB5YC0RHwp_Le4Q/viewform?usp=sharing"
 # Newsletter: set NEWSLETTER_URL to the publication's base URL (e.g. "https://seedoilfree.substack.com")
 # once the Substack exists. While empty, the form falls back to a mailto so nothing is silently lost.
@@ -905,6 +905,33 @@ if len(wt) >= 3:
          extra_html=glance_html(wt, "the West Village") + labels_html() + '<p><a href="/nyc/west-village/">All West Village listings</a> · <a href="/nyc/tallow-and-duck-fat-fries/">Tallow and duck fat fries</a> · <a href="/nyc/burgers/">Burgers</a> · <a href="/how-we-verify/">How we verify</a></p>')
     urls.append((path, "0.8"))
     cat_links.append(("west-village-beef-tallow", "West Village beef tallow"))
+
+# ---------- restaurants whose listings say they will work with a seed oil allergy (from listing data) ----------
+path = "/nyc/restaurants-that-accommodate-seed-oil-allergy/"
+ac_ids = ["cookshop", "estela", "red-rooster-harlem", "olea", "lincontro-by-rocco", "levanto"]
+ac = [by_id[i] for i in ac_ids if i in by_id]
+if len(ac) >= 3:
+    ac_names = ", ".join(r["name"] for r in ac)
+    page(path,
+         f"NYC Restaurants That Work With a Seed Oil Allergy ({len(ac)}) | SeedOilFree",
+         f"{len(ac)} NYC restaurants told us they can work with a seed oil allergy: {ac_names}. Each is partial, with exactly what they said. Updated {TODAY}.",
+         "NYC Restaurants That Said They Can Work With a Seed Oil Allergy",
+         f"These {len(ac)} NYC restaurants told us they can adjust at least some dishes for a seed oil allergy. None is listed as seed-oil-free: every one is labeled PARTIAL because the fryer or some dishes still use seed oil. Each answer is shown as the restaurant gave it, and none is verified in the kitchen. Last updated {TODAY}.",
+         "\n".join(card(r) for r in ac),
+         [{"@type": "ItemList", "name": "NYC restaurants that said they can work with a seed oil allergy",
+           "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": rest_ld(r)} for i, r in enumerate(ac)]}],
+         [("Home", "/"), ("Restaurants that work with a seed oil allergy", path)],
+         [("Which NYC restaurants said they can work with a seed oil allergy?",
+           f"{ac_names}. Each is labeled PARTIAL, not seed-oil-free, because the fryer or some dishes still use seed oil."),
+          ("What did each restaurant say?",
+           "Cookshop said the fryer uses canola oil but a meal without seed oils is still possible, so ask your server which dishes can be cooked another way. Estela said it can omit canola and sunflower oils from most dishes but not all, and cannot guarantee zero cross-contamination because seed oils are used in the pans. Red Rooster Harlem asked that you tell your server about your allergy when you arrive. Olea said a few items can be made with only olive oil on request, such as the branzino or sauteed Arctic char, and warned the selection is limited. Levanto said it barely uses seed oils and will use clean tools to avoid cross-contamination, without saying which dishes. L'incontro by Rocco told a diner in person that it can accommodate a seed oil allergy even though the fryer uses vegetable oil."),
+          ("Which of these have a seed oil fryer?",
+           "Cookshop (canola), Olea (pure canola) and L'incontro by Rocco (vegetable oil) told us about their fryers. Skip fried items at those three. The other listings did not name a fryer oil."),
+          ("Are any of these verified in person?",
+           "No. Five were confirmed with the restaurant by email, and L'incontro by Rocco was confirmed in person by a diner. None is verified in the kitchen. Listings can change, so tell the staff about your allergy when you order.")],
+         extra_html=labels_html() + '<p><a href="/nyc/restaurants-that-use-canola-oil/">Restaurants that use canola oil</a> · <a href="/nyc/no-seed-oil-restaurants/">NYC restaurants listed as seed-oil-free</a> · <a href="/guides/questions-to-ask-restaurants/">Questions to ask a restaurant</a> · <a href="/how-we-verify/">How we verify</a></p>')
+    urls.append((path, "0.8"))
+    cat_links.append(("restaurants-that-accommodate-seed-oil-allergy", "Restaurants that work with a seed oil allergy"))
 
 # ---------- for restaurants (free badge and sticker) ----------
 path = "/for-restaurants/"
