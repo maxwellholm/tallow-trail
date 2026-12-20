@@ -27,7 +27,7 @@ ROOT = Path(__file__).parent
 if not (ROOT / "favicon.svg").exists() and (ROOT / "favicon (1).svg").exists():
     shutil.copyfile(ROOT / "favicon (1).svg", ROOT / "favicon.svg")
 SITE = "https://www.seedoilfree.io"
-TODAY = "2026-12-19"
+TODAY = "2026-12-20"
 FORM = "https://docs.google.com/forms/d/e/1FAIpQLScsp772u4Dn8vuZAyEnDB0y6Jvti7MJqHUeB5YC0RHwp_Le4Q/viewform?usp=sharing"
 # Newsletter: set NEWSLETTER_URL to the publication's base URL (e.g. "https://seedoilfree.substack.com")
 # once the Substack exists. While empty, the form falls back to a mailto so nothing is silently lost.
@@ -905,6 +905,38 @@ if len(wt) >= 3:
          extra_html=glance_html(wt, "the West Village") + labels_html() + '<p><a href="/nyc/west-village/">All West Village listings</a> · <a href="/nyc/tallow-and-duck-fat-fries/">Tallow and duck fat fries</a> · <a href="/nyc/burgers/">Burgers</a> · <a href="/how-we-verify/">How we verify</a></p>')
     urls.append((path, "0.8"))
     cat_links.append(("west-village-beef-tallow", "West Village beef tallow"))
+
+# ---------- beef tallow restaurants citywide (from listing data) ----------
+path = "/nyc/beef-tallow-restaurants/"
+bt_ids = ["4-charles-prime-rib", "daddies", "hearth", "burgerhead", "saffron-indian-cuisine", "massis", "smasha", "nadc-burger",
+          "pubkey", "dynamo-room", "balthazar", "popeyes-upper-east-side", "the-binc"]
+bt = [by_id[i] for i in bt_ids if i in by_id]
+if len(bt) >= 3:
+    bt_ver = [r for r in bt if r["verified"]]
+    bt_clean = [r for r in bt if r["status"] == "clean"]
+    bt_part = [r for r in bt if r["status"] == "partial"]
+    bt_ver_names = ", ".join(r["name"] for r in bt_ver)
+    bt_fries = [r for r in bt if "fries" in r["fat"].lower() or "steak frites" in r["fat"].lower()]
+    page(path,
+         f"Beef Tallow Restaurants in NYC ({len(bt)} Listings) | SeedOilFree",
+         f"{len(bt)} NYC listings that name beef tallow as a cooking fat, from the West Village to Astoria. Each is labeled by how we know. Updated {TODAY}.",
+         "Beef Tallow Restaurants in NYC",
+         f"{len(bt)} NYC listings name beef tallow (Dynamo Room says beef fat) as a cooking fat. {len(bt_ver)} were verified in person ({bt_ver_names}). {len(bt_clean) - len(bt_ver)} more are reported and not yet visited, and {len(bt_part)} are listed as partial, meaning the listing covers only the fries, the fryer or part of the menu. Last updated {TODAY}.",
+         "\n".join(card(r) for r in sorted(bt, key=lambda r: (r["status"] != "clean", not r["verified"], r["name"]))),
+         [{"@type": "ItemList", "name": "Beef tallow restaurants in NYC",
+           "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": rest_ld(r)} for i, r in enumerate(bt)]}],
+         [("Home", "/"), ("Beef tallow restaurants in NYC", path)],
+         [("Which NYC restaurants cook in beef tallow?",
+           f"SeedOilFree lists {len(bt)} whose listings name beef tallow: " + ", ".join(r["name"] for r in bt) + ". Each carries its own label, so check how we know before you go."),
+          ("Which beef tallow spots are verified in person?",
+           f"{bt_ver_names}. The others are reported by reviews, menus or press, or told to us by phone, and we have not visited them."),
+          ("Is tallow used for everything at these places?",
+           "Not always. The Binc, Dynamo Room and Balthazar are listed for their fries only. Pubkey is a bar menu, so other items likely vary. Popeyes (Upper East Side) told us by phone that its fryer is beef tallow, but we did not ask about sauces, biscuits or other items. Those five are partial, so ask what the kitchen cooks everything else in."),
+          ("How do you know what they cook with?",
+           "Each listing carries a label. Verified in person means we visited. Confirmed means the restaurant told us directly. Reported means other sources say so and we have not confirmed it. Ask the kitchen before you order.")],
+         extra_html=glance_html(bt, "this list") + labels_html() + '<p><a href="/nyc/west-village-beef-tallow/">West Village beef tallow</a> · <a href="/nyc/tallow-and-duck-fat-fries/">Tallow and duck fat fries</a> · <a href="/nyc/burgers/">Burgers</a> · <a href="/nyc/no-seed-oil-restaurants/">No seed oil restaurants</a> · <a href="/how-we-verify/">How we verify</a></p>')
+    urls.append((path, "0.8"))
+    cat_links.append(("beef-tallow-restaurants", "Beef tallow restaurants"))
 
 # ---------- restaurants whose listings say they will work with a seed oil allergy (from listing data) ----------
 path = "/nyc/restaurants-that-accommodate-seed-oil-allergy/"
