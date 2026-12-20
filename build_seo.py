@@ -131,7 +131,7 @@ def card(r, link=True):
 NL_CSS = """
 .nl-top { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; background: var(--sage-soft); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 0 0 16px; }
 .nl-top .nl-top-label { flex: 1 1 100%; font-size: 13px; font-weight: 700; color: var(--ink); }
-.nl-top input[type=email] { flex: 1 1 180px; min-width: 0; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 15px; background: var(--bg); color: var(--ink); }
+.nl-top input[type=email] { flex: 1 1 180px; min-width: 0; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 16px; background: var(--bg); color: var(--ink); }
 .nl-top button { padding: 9px 16px; border: 0; border-radius: 10px; font: inherit; font-weight: 700; background: var(--ink); color: var(--bg); cursor: pointer; }
 .explore { margin: 28px 0 8px; }
 .explore h2 { font-size: 18px; margin: 0 0 8px; }
@@ -141,7 +141,7 @@ NL_CSS = """
   .nl-box .title { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 18px; margin: 0 0 6px; }
   .nl-box p { font-size: 13.5px; color: var(--ink-soft); margin: 0 0 12px; line-height: 1.5; }
   .nl-form { display: flex; gap: 8px; flex-wrap: wrap; }
-  .nl-form input[type=email] { flex: 1 1 220px; min-width: 0; padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 15px; background: var(--bg); color: var(--ink); }
+  .nl-form input[type=email] { flex: 1 1 220px; min-width: 0; padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 16px; background: var(--bg); color: var(--ink); }
   .nl-form button { padding: 11px 18px; border: 0; border-radius: 10px; background: var(--sage); color: #fff; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; }
   .nl-fine { font-size: 12px !important; margin: 10px 0 0 !important; }
   .nl-fine a { color: var(--sage); font-weight: 600; }
@@ -266,6 +266,15 @@ def page(path, title, desc, h1, intro, body, ld, crumb_items, extra_faq=None, ex
   .pill.reported {{ background: var(--amber-soft); color: var(--amber); }}
   .pill.confirmed {{ background: var(--sage-soft); color: var(--sage); }}
   .navlinks a {{ display: inline-block; margin: 0 10px 8px 0; }}
+  html {{ -webkit-text-size-adjust: 100%; }}
+  a, button {{ touch-action: manipulation; }}
+  @media (max-width: 560px) {{
+    .row-actions .act {{ font-size: 14px; padding: 11px 16px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }}
+    .row-loc, .row-fat {{ font-size: 12.5px; }}
+    .pill, .verified-tag {{ font-size: 11.5px; }}
+    .row-name a, .navlinks a, .crumbs a {{ display: inline-block; padding: 8px 0; }}
+    .top-submit-link {{ min-height: 40px; display: inline-flex; align-items: center; }}
+  }}
 {NL_CSS}</style>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
@@ -1095,7 +1104,7 @@ else:
 if ".nl-top {" not in src:
     src = src.replace("</style>", """  .nl-top { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; background: var(--sage-soft); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 0 0 16px; }
   .nl-top .nl-top-label { flex: 1 1 100%; font-size: 13px; font-weight: 700; color: var(--ink); }
-  .nl-top input[type=email] { flex: 1 1 180px; min-width: 0; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 15px; background: var(--bg); color: var(--ink); }
+  .nl-top input[type=email] { flex: 1 1 180px; min-width: 0; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 16px; background: var(--bg); color: var(--ink); }
   .nl-top button { padding: 9px 16px; border: 0; border-radius: 10px; font: inherit; font-weight: 700; background: var(--ink); color: var(--bg); cursor: pointer; }
 </style>""", 1)
 # homepage title/description: keep the listing count current and within length limits
