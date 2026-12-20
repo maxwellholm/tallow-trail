@@ -1129,7 +1129,7 @@
   .nl-box .title { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 18px; margin: 0 0 6px; }
   .nl-box p { font-size: 13.5px; color: var(--ink-soft); margin: 0 0 12px; line-height: 1.5; }
   .nl-form { display: flex; gap: 8px; flex-wrap: wrap; }
-  .nl-form input[type=email] { flex: 1 1 220px; min-width: 0; padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 15px; background: var(--bg); color: var(--ink); }
+  .nl-form input[type=email] { flex: 1 1 220px; min-width: 0; padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 16px; background: var(--bg); color: var(--ink); }
   .nl-form button { padding: 11px 18px; border: 0; border-radius: 10px; background: var(--sage); color: #fff; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; }
   .nl-fine { font-size: 12px !important; margin: 10px 0 0 !important; }
   .post-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 14px 0 0; padding: 0; list-style: none; }
@@ -1142,7 +1142,7 @@
   .issue-list a { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: inherit; background: var(--bg); }
   .nl-top { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; background: var(--sage-soft); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 0 0 16px; }
   .nl-top .nl-top-label { flex: 1 1 100%; font-size: 13px; font-weight: 700; color: var(--ink); }
-  .nl-top input[type=email] { flex: 1 1 180px; min-width: 0; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 15px; background: var(--bg); color: var(--ink); }
+  .nl-top input[type=email] { flex: 1 1 180px; min-width: 0; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 16px; background: var(--bg); color: var(--ink); }
   .nl-top button { padding: 9px 16px; border: 0; border-radius: 10px; font: inherit; font-weight: 700; background: var(--ink); color: var(--bg); cursor: pointer; }
   .row-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
   .row-actions .act { font-size: 13px; font-weight: 700; padding: 6px 12px; border-radius: 999px; text-decoration: none; border: 1px solid var(--sage); color: var(--sage); background: transparent; }
@@ -1224,9 +1224,22 @@
     .start-here .chips { margin: 0 -16px; padding-left: 16px; padding-right: 16px; }
     .row { padding: 14px; position: relative; }
     .row .pill { position: absolute; top: 12px; right: 12px; grid-column: auto; margin: 0; }
-    .row-main { padding-right: 76px; }
+    .row-main { padding-right: 0; }
+    .row-main .row-name { padding-right: 112px; }
     .row-main .row-note, .row-main .row-fat, .row-main .ig-link { padding-right: 0; }
+    /* iPhone: 16px inputs stop Safari zooming on focus; 44px tap targets; readable small text */
+    .search-input, .filters select, .filters input, .nl-form input, .nl-top input { font-size: 16px; min-height: 44px; }
+    .row-actions { gap: 8px; }
+    .row-actions .act { font-size: 14px; padding: 11px 16px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+    .ig-link { font-size: 13px; padding: 12px 0 10px; margin-top: 0; }
+    .share-btn, .top-submit-link { min-height: 40px; display: inline-flex; align-items: center; }
+    .row-loc, .row-fat { font-size: 12.5px; }
+    .pill { font-size: 11.5px; }
+    .new-badge { font-size: 10.5px; }
+    .recent .rc-tag { font-size: 11.5px; }
   }
+  html { -webkit-text-size-adjust: 100%; }
+  a, button { -webkit-tap-highlight-color: rgba(79, 122, 90, .15); touch-action: manipulation; }
 </style>
 <style>
 /* proactive: craving picks and recent changes */
