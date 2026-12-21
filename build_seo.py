@@ -27,7 +27,7 @@ ROOT = Path(__file__).parent
 if not (ROOT / "favicon.svg").exists() and (ROOT / "favicon (1).svg").exists():
     shutil.copyfile(ROOT / "favicon (1).svg", ROOT / "favicon.svg")
 SITE = "https://www.seedoilfree.io"
-TODAY = "2026-12-20"
+TODAY = "2026-12-21"
 FORM = "https://docs.google.com/forms/d/e/1FAIpQLScsp772u4Dn8vuZAyEnDB0y6Jvti7MJqHUeB5YC0RHwp_Le4Q/viewform?usp=sharing"
 # Newsletter: set NEWSLETTER_URL to the publication's base URL (e.g. "https://seedoilfree.substack.com")
 # once the Substack exists. While empty, the form falls back to a mailto so nothing is silently lost.
@@ -887,6 +887,39 @@ if len(cn) >= 3:
          extra_html=labels_html() + '<p><a href="/nyc/no-seed-oil-restaurants/">NYC restaurants listed as seed-oil-free</a> · <a href="/nyc/midtown-steakhouses/">Midtown steakhouses</a> · <a href="/guides/questions-to-ask-restaurants/">Questions to ask a restaurant</a> · <a href="/how-we-verify/">How we verify</a></p>')
     urls.append((path, "0.8"))
     cat_links.append(("restaurants-that-use-canola-oil", "Restaurants that use canola oil"))
+
+# ---------- soybean / vegetable oil (from listing data: restaurants that named it) ----------
+path = "/nyc/restaurants-that-use-soybean-or-vegetable-oil/"
+sv_ids = ["wolfgangs-steakhouse-park-ave", "sarabeths-central-park-south", "win-son", "genesis-house", "iara", "oxomoco", "lincontro-by-rocco"]
+sv = [by_id[i] for i in sv_ids if i in by_id]
+if len(sv) >= 3:
+    uses_badge_sv = set(re.findall(r'id="([^"]+)"[^>]*>(?:(?!\n    </div>\n).)*?<div class="pill partial">USES SEED OIL</div>', src, re.S))
+    def sv_card(r):
+        h = card(r)
+        return h.replace('<div class="pill partial">PARTIAL</div>', '<div class="pill partial">USES SEED OIL</div>') if r["id"] in uses_badge_sv else h
+    sv_names = ", ".join(r["name"] for r in sv)
+    page(path,
+         f"NYC Restaurants That Told Us They Use Soybean or Vegetable Oil ({len(sv)}) | SeedOilFree",
+         f"{len(sv)} NYC restaurants that told us they use soybean or vegetable oil, with what each said about the fryer and accommodations. Updated {TODAY}.",
+         "NYC Restaurants That Told Us They Use Soybean or Vegetable Oil",
+         f"We asked NYC kitchens what they cook with. These {len(sv)} named soybean or vegetable oil. None is listed as seed-oil-free, and each answer is shown as the restaurant gave it, so you can decide what to order. None is verified in the kitchen. Last updated {TODAY}.",
+         "\n".join(sv_card(r) for r in sv),
+         [{"@type": "ItemList", "name": "NYC restaurants that told us they use soybean or vegetable oil",
+           "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": rest_ld(r)} for i, r in enumerate(sv)]}],
+         [("Home", "/"), ("Restaurants that use soybean or vegetable oil", path)],
+         [("Which NYC restaurants told you they use soybean or vegetable oil?",
+           f"These {len(sv)} named it: {sv_names}. None is listed as seed-oil-free."),
+          ("Which of them use it only in the fryer?",
+           "Wolfgang's Steakhouse (Park Ave) told us by email that vegetable oil is used only in the fryer and olive oil is used for everything else. L'incontro by Rocco's fryer uses vegetable oil, and the restaurant told a diner in person that it can accommodate a seed oil allergy; the diner had a baked chicken cutlet instead of the fried one."),
+          ("Which ones use soybean oil?",
+           "Sarabeth's Central Park South uses a soybean-oil blend for fries, sauté and salad dressing, and told us it can sauté with other oils. Win Son said it uses predominantly soybean oil for frying and cooking, plus grapeseed, sesame and rapeseed oil. Genesis House said its kitchen cooks with soybean oil and uses sesame and perilla seed oil as finishing oils."),
+          ("Can these restaurants accommodate a seed oil allergy?",
+           "Their answers differ. Iara said canola and vegetable oil are in almost every dish and it cannot safely accommodate a seed oil allergy. Genesis House called its options very limited and asks guests to note the allergy on the reservation. Win Son said a severe seed oil allergy may be tricky to navigate on its menu. Oxomoco said it may have one or two options but would need to review the recipes with the chef. Wolfgang's and Sarabeth's described which parts of the kitchen can be adjusted."),
+          ("Have you verified these in person?",
+           "No. Six answers came from the restaurants by email in November or December 2026, and one was told to a diner in person, so each is labeled confirmed with the restaurant, not verified in the kitchen. Listings can change, so ask the kitchen when you order.")],
+         extra_html=labels_html() + '<p><a href="/nyc/restaurants-that-use-canola-oil/">Restaurants that use canola oil</a> · <a href="/nyc/restaurants-that-accommodate-seed-oil-allergy/">Restaurants that work with a seed oil allergy</a> · <a href="/nyc/no-seed-oil-restaurants/">NYC restaurants listed as seed-oil-free</a> · <a href="/guides/questions-to-ask-restaurants/">Questions to ask a restaurant</a> · <a href="/how-we-verify/">How we verify</a></p>')
+    urls.append((path, "0.8"))
+    cat_links.append(("restaurants-that-use-soybean-or-vegetable-oil", "Restaurants that use soybean or vegetable oil"))
 
 # ---------- West Village beef tallow (neighborhood x ingredient, from listing data) ----------
 path = "/nyc/west-village-beef-tallow/"
