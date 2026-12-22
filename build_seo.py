@@ -27,7 +27,7 @@ ROOT = Path(__file__).parent
 if not (ROOT / "favicon.svg").exists() and (ROOT / "favicon (1).svg").exists():
     shutil.copyfile(ROOT / "favicon (1).svg", ROOT / "favicon.svg")
 SITE = "https://www.seedoilfree.io"
-TODAY = "2026-12-21"
+TODAY = "2026-12-22"
 FORM = "https://docs.google.com/forms/d/e/1FAIpQLScsp772u4Dn8vuZAyEnDB0y6Jvti7MJqHUeB5YC0RHwp_Le4Q/viewform?usp=sharing"
 # Newsletter: set NEWSLETTER_URL to the publication's base URL (e.g. "https://seedoilfree.substack.com")
 # once the Substack exists. While empty, the form falls back to a mailto so nothing is silently lost.
@@ -1006,6 +1006,36 @@ if len(ac) >= 3:
          extra_html=labels_html() + '<p><a href="/nyc/restaurants-that-use-canola-oil/">Restaurants that use canola oil</a> · <a href="/nyc/no-seed-oil-restaurants/">NYC restaurants listed as seed-oil-free</a> · <a href="/guides/questions-to-ask-restaurants/">Questions to ask a restaurant</a> · <a href="/how-we-verify/">How we verify</a></p>')
     urls.append((path, "0.8"))
     cat_links.append(("restaurants-that-accommodate-seed-oil-allergy", "Restaurants that work with a seed oil allergy"))
+
+# ---------- verified in person only (from listing data) ----------
+path = "/nyc/verified-seed-oil-free-restaurants/"
+vf = [r for r in nyc if r["verified"] and r["status"] == "clean"]
+if len(vf) >= 3:
+    vf_hoods = sorted({r["hood"] for r in vf})
+    vf_names = ", ".join(r["name"] for r in vf)
+    vf_tal = [r["name"] for r in vf if "tallow" in r["fat"].lower()]
+    vf_olive = [r["name"] for r in vf if "olive oil" in r["fat"].lower()]
+    page(path,
+         f"Verified Seed Oil Free Restaurants in NYC ({len(vf)} Visited) | SeedOilFree",
+         f"{len(vf)} NYC restaurants we verified in person and list as seed-oil-free, across {len(vf_hoods)} neighborhoods. Each listing says what it cooks in. Updated {TODAY}.",
+         "Verified Seed Oil Free Restaurants in NYC",
+         f"{len(vf)} NYC restaurants we visited and list as seed-oil-free, in {len(vf_hoods)} neighborhoods. This page leaves out anything we only know from reviews, press or a phone call. Kitchens change suppliers, so confirm with the restaurant before you go. Last updated {TODAY}.",
+         "\n".join(card(r) for r in sorted(vf, key=lambda r: (r["hood"], r["name"]))),
+         [{"@type": "ItemList", "name": "Verified seed oil free restaurants in NYC",
+           "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": rest_ld(r)} for i, r in enumerate(vf)]}],
+         [("Home", "/"), ("Verified seed oil free restaurants", path)],
+         [("Which NYC restaurants are verified seed-oil-free?",
+           f"SeedOilFree lists {len(vf)} that we verified in person: {vf_names}. Each listing says what the kitchen cooks in."),
+          ("What does verified in person mean?",
+           "It means we visited and checked what the kitchen cooks in. It is stronger than Confirmed (the restaurant told us by phone or email) and Reported (public sources say so and we have not confirmed it). This page includes only verified listings."),
+          ("Which neighborhoods are they in?", ", ".join(vf_hoods) + "."),
+          ("Which of these name beef tallow or olive oil?",
+           "Beef tallow: " + ", ".join(vf_tal) + ". Olive oil: " + ", ".join(vf_olive) + ". Other listings name butter, ghee or say fully seed-oil-free; see each card."),
+          ("Can a verified listing still change?",
+           "Yes. Kitchens change suppliers and menus, so tell the staff about your preference when you order.")],
+         extra_html=glance_html(vf, "this list") + labels_html() + '<p><a href="/nyc/no-seed-oil-restaurants/">NYC restaurants listed as seed-oil-free</a> · <a href="/nyc/manhattan/">Manhattan</a> · <a href="/guides/questions-to-ask-restaurants/">Questions to ask a restaurant</a> · <a href="/how-we-verify/">How we verify</a></p>')
+    urls.append((path, "0.8"))
+    cat_links.append(("verified-seed-oil-free-restaurants", "Verified seed oil free restaurants"))
 
 # ---------- for restaurants (free badge and sticker) ----------
 path = "/for-restaurants/"
