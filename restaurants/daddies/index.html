@@ -435,6 +435,10 @@
     .pill, .verified-tag { font-size: 11.5px; }
     .row-name a, .navlinks a, .crumbs a { display: inline-block; padding: 8px 0; }
     .top-submit-link { min-height: 40px; display: inline-flex; align-items: center; }
+    .page { padding-top: 14px; }
+    header { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; margin: 0 0 8px; padding: 0; }
+    header .wordmark { font-size: 25px; margin: 0; }
+    main { padding-top: 0; }
   }
 
 .nl-top { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; background: var(--sage-soft); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 0 0 16px; }
@@ -468,14 +472,14 @@
 <div class="page">
   <header>
     <div class="brand"><a href="/" style="text-decoration:none;color:inherit"><p class="wordmark">Seedoilfree</p></a></div>
-    <div class="header-right"><a class="top-submit-link" href="https://docs.google.com/forms/d/e/1FAIpQLScsp772u4Dn8vuZAyEnDB0y6Jvti7MJqHUeB5YC0RHwp_Le4Q/viewform?usp=sharing" target="_blank">Restaurant Submission Form</a></div>
+    <div class="header-right"><a class="top-submit-link" href="https://docs.google.com/forms/d/e/1FAIpQLScsp772u4Dn8vuZAyEnDB0y6Jvti7MJqHUeB5YC0RHwp_Le4Q/viewform?usp=sharing" target="_blank" rel="noopener">Suggest a spot</a></div>
   </header>
   <main>
   <p class="crumbs"><a href="/">Home</a> › <a href="/nyc/manhattan/">Manhattan</a> › Daddies</p>
   <h1 class="page-title">Is Daddies Seed Oil Free?</h1>
-  <p class="sub">Daddies in West Village cooks without seed oils. Verified in person by SeedOilFree. Last checked 2026-12-22.</p>
+  <p class="sub">Daddies in West Village cooks without seed oils. Verified in person by SeedOilFree.</p>
   <form class="nl-top" action="https://seedoilfreenyc.substack.com/api/v1/free?nojs=true" method="post" target="_blank" onsubmit="if(window.gtag)gtag('event','newsletter_signup',{location:'page-top'})">
-    <span class="nl-top-label">The Oil Report: new seed-oil-free NYC spots, weekly</span>
+    <span class="nl-top-label">Free weekly email: what NYC kitchens told us they cook in</span>
     <input type="email" name="email" required autocomplete="email" placeholder="you@email.com" aria-label="Email address">
     <button type="submit">Subscribe</button>
   </form>
@@ -495,7 +499,7 @@
   </div>
   <section class="info-section"><h2>Common questions</h2><h3>What oil does Daddies cook with?</h3><p>Beef tallow, olive oil. Verified in person by SeedOilFree.</p><h3>Is Daddies seed oil free?</h3><p>Verified in person. Cited alongside Hearth for using beef tallow and olive oil.</p><h3>Does Daddies use peanut oil?</h3><p>Our listing for Daddies does not mention peanut oil. The oil on record is: Beef tallow, olive oil. Verified in person by SeedOilFree.</p></section>
   <section class="nl-box" id="newsletter-signup" aria-labelledby="nl-title-page">
-  <div class="title" id="nl-title-page">The Oil Report: new seed-oil-free NYC spots, weekly</div>
+  <div class="title" id="nl-title-page">The Oil Report: what NYC kitchens told us this week</div>
   <p>One short email a week: a restaurant we checked, one question to ask the kitchen, and a place to double-check. Every listing carries its label: verified in person, confirmed by the restaurant, or reported.</p>
   <p class="nl-fine">New: the free <a href="/free-guide/">eat-out cheat sheet</a> (one printable page).</p>
   <form class="nl-form" action="https://seedoilfreenyc.substack.com/api/v1/free?nojs=true" method="post" target="_blank" onsubmit="if(window.gtag)gtag('event','newsletter_signup',{location:'page'})">
@@ -504,7 +508,7 @@
   </form>
   <p class="nl-fine">Free. No spam. Unsubscribe anytime. <a href="/newsletter/">See what you'll get</a></p>
 </section>
-  <section class="explore"><h2>Keep exploring</h2><p><a href="/nyc/manhattan/">Manhattan restaurants</a><a href="/nyc/upper-east-side/">Upper East Side</a><a href="/nyc/west-village/">West Village</a><a href="/nyc/midtown/">Midtown</a><a href="/nyc/steakhouses/">Steakhouses</a><a href="/nyc/tallow-and-duck-fat-fries/">Tallow and duck fat fries</a><a href="/chains/">Chain restaurant guides</a><a href="/free-guide/">Free eat-out cheat sheet</a><a href="/guides/where-seed-oils-hide-in-restaurants/">Where seed oils hide</a><a href="/newsletter/">The Oil Report</a><a href="/for-restaurants/">For restaurants</a><a href="/press/">Press</a></p></section>
+  <section class="explore"><h2>Keep exploring</h2><p><a href="/nyc/restaurants-we-asked/">What restaurants told us</a><a href="/nyc/verified-seed-oil-free-restaurants/">Verified in person</a><a href="/nyc/manhattan/">Manhattan restaurants</a><a href="/nyc/upper-east-side/">Upper East Side</a><a href="/nyc/west-village/">West Village</a><a href="/nyc/midtown/">Midtown</a><a href="/nyc/steakhouses/">Steakhouses</a><a href="/nyc/tallow-and-duck-fat-fries/">Tallow and duck fat fries</a><a href="/chains/">Chain restaurant guides</a><a href="/free-guide/">Free eat-out cheat sheet</a><a href="/guides/where-seed-oils-hide-in-restaurants/">Where seed oils hide</a><a href="/newsletter/">The Oil Report</a><a href="/for-restaurants/">For restaurants</a><a href="/press/">Press</a></p></section>
   <section class="submit-box">
     <div class="title">Know a spot that's missing?</div>
     <p>Tell us the name, neighborhood, and what oil they cook with. We label every listing so you know whether we have verified it in person.</p>

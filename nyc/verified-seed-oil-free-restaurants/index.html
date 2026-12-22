@@ -435,6 +435,10 @@
     .pill, .verified-tag { font-size: 11.5px; }
     .row-name a, .navlinks a, .crumbs a { display: inline-block; padding: 8px 0; }
     .top-submit-link { min-height: 40px; display: inline-flex; align-items: center; }
+    .page { padding-top: 14px; }
+    header { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; margin: 0 0 8px; padding: 0; }
+    header .wordmark { font-size: 25px; margin: 0; }
+    main { padding-top: 0; }
   }
 
 .nl-top { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; background: var(--sage-soft); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 0 0 16px; }
@@ -468,14 +472,14 @@
 <div class="page">
   <header>
     <div class="brand"><a href="/" style="text-decoration:none;color:inherit"><p class="wordmark">Seedoilfree</p></a></div>
-    <div class="header-right"><a class="top-submit-link" href="https://docs.google.com/forms/d/e/1FAIpQLScsp772u4Dn8vuZAyEnDB0y6Jvti7MJqHUeB5YC0RHwp_Le4Q/viewform?usp=sharing" target="_blank">Restaurant Submission Form</a></div>
+    <div class="header-right"><a class="top-submit-link" href="https://docs.google.com/forms/d/e/1FAIpQLScsp772u4Dn8vuZAyEnDB0y6Jvti7MJqHUeB5YC0RHwp_Le4Q/viewform?usp=sharing" target="_blank" rel="noopener">Suggest a spot</a></div>
   </header>
   <main>
   <p class="crumbs"><a href="/">Home</a> › Verified seed oil free restaurants</p>
   <h1 class="page-title">Verified Seed Oil Free Restaurants in NYC</h1>
   <p class="sub">14 NYC restaurants we visited and list as seed-oil-free, in 8 neighborhoods. This page leaves out anything we only know from reviews, press or a phone call. Kitchens change suppliers, so confirm with the restaurant before you go. Last updated 2026-12-22.</p>
   <form class="nl-top" action="https://seedoilfreenyc.substack.com/api/v1/free?nojs=true" method="post" target="_blank" onsubmit="if(window.gtag)gtag('event','newsletter_signup',{location:'page-top'})">
-    <span class="nl-top-label">The Oil Report: new seed-oil-free NYC spots, weekly</span>
+    <span class="nl-top-label">Free weekly email: what NYC kitchens told us they cook in</span>
     <input type="email" name="email" required autocomplete="email" placeholder="you@email.com" aria-label="Email address">
     <button type="submit">Subscribe</button>
   </form>
@@ -652,7 +656,7 @@
   <section class="info-section"><h2>At a glance</h2><p>Of the 14 listings in this list, 14 were verified in person by us. 14 are listed as cooking without seed oils. Cooking fats named across these listings: olive oil (4 spots), beef tallow (3 spots), butter (3 spots), ghee (3 spots), pork lard (2 spots).</p></section><section class="info-section"><h2>What the labels mean</h2><p><strong>CLEAN</strong>: cooks without seed oils. <strong>PARTIAL</strong>: some items or the fryer still use seed oil. <strong>HACK ONLY</strong>: uses seed oils, but you can order around them. <strong>CONFIRMED</strong>: the restaurant told us directly by phone or email, but we have not visited. <strong>REPORTED</strong>: listed as seed-oil-free by public sources, not yet verified in person. Kitchens change suppliers, so confirm with the restaurant before you go. <a href="/how-we-verify/">How we verify</a></p></section><p><a href="/nyc/no-seed-oil-restaurants/">NYC restaurants listed as seed-oil-free</a> · <a href="/nyc/manhattan/">Manhattan</a> · <a href="/guides/questions-to-ask-restaurants/">Questions to ask a restaurant</a> · <a href="/how-we-verify/">How we verify</a></p>
   <section class="info-section"><h2>Common questions</h2><h3>Which NYC restaurants are verified seed-oil-free?</h3><p>SeedOilFree lists 14 that we verified in person: Lusardi&#x27;s, Frena, Blue Park Kitchen, Matter, Motek, Ecce, Rooted, Hearth, Springbone Kitchen, 4 Charles Prime Rib, COTE Korean Steakhouse, Daddies, goodsugar, Isle of Us. Each listing says what the kitchen cooks in.</p><h3>What does verified in person mean?</h3><p>It means we visited and checked what the kitchen cooks in. It is stronger than Confirmed (the restaurant told us by phone or email) and Reported (public sources say so and we have not confirmed it). This page includes only verified listings.</p><h3>Which neighborhoods are they in?</h3><p>East Village, Flatiron, Greenwich Village, Hell&#x27;s Kitchen, Midtown, Nolita, Upper East Side, West Village.</p><h3>Which of these name beef tallow or olive oil?</h3><p>Beef tallow: Hearth, 4 Charles Prime Rib, Daddies. Olive oil: Lusardi&#x27;s, Ecce, Rooted, Daddies. Other listings name butter, ghee or say fully seed-oil-free; see each card.</p><h3>Can a verified listing still change?</h3><p>Yes. Kitchens change suppliers and menus, so tell the staff about your preference when you order.</p></section>
   <section class="nl-box" id="newsletter-signup" aria-labelledby="nl-title-page">
-  <div class="title" id="nl-title-page">The Oil Report: new seed-oil-free NYC spots, weekly</div>
+  <div class="title" id="nl-title-page">The Oil Report: what NYC kitchens told us this week</div>
   <p>One short email a week: a restaurant we checked, one question to ask the kitchen, and a place to double-check. Every listing carries its label: verified in person, confirmed by the restaurant, or reported.</p>
   <p class="nl-fine">New: the free <a href="/free-guide/">eat-out cheat sheet</a> (one printable page).</p>
   <form class="nl-form" action="https://seedoilfreenyc.substack.com/api/v1/free?nojs=true" method="post" target="_blank" onsubmit="if(window.gtag)gtag('event','newsletter_signup',{location:'page'})">
@@ -661,7 +665,7 @@
   </form>
   <p class="nl-fine">Free. No spam. Unsubscribe anytime. <a href="/newsletter/">See what you'll get</a></p>
 </section>
-  <section class="explore"><h2>Keep exploring</h2><p><a href="/nyc/manhattan/">Manhattan restaurants</a><a href="/nyc/upper-east-side/">Upper East Side</a><a href="/nyc/west-village/">West Village</a><a href="/nyc/midtown/">Midtown</a><a href="/nyc/steakhouses/">Steakhouses</a><a href="/nyc/tallow-and-duck-fat-fries/">Tallow and duck fat fries</a><a href="/chains/">Chain restaurant guides</a><a href="/free-guide/">Free eat-out cheat sheet</a><a href="/guides/where-seed-oils-hide-in-restaurants/">Where seed oils hide</a><a href="/newsletter/">The Oil Report</a><a href="/for-restaurants/">For restaurants</a><a href="/press/">Press</a></p></section>
+  <section class="explore"><h2>Keep exploring</h2><p><a href="/nyc/restaurants-we-asked/">What restaurants told us</a><a href="/nyc/verified-seed-oil-free-restaurants/">Verified in person</a><a href="/nyc/manhattan/">Manhattan restaurants</a><a href="/nyc/upper-east-side/">Upper East Side</a><a href="/nyc/west-village/">West Village</a><a href="/nyc/midtown/">Midtown</a><a href="/nyc/steakhouses/">Steakhouses</a><a href="/nyc/tallow-and-duck-fat-fries/">Tallow and duck fat fries</a><a href="/chains/">Chain restaurant guides</a><a href="/free-guide/">Free eat-out cheat sheet</a><a href="/guides/where-seed-oils-hide-in-restaurants/">Where seed oils hide</a><a href="/newsletter/">The Oil Report</a><a href="/for-restaurants/">For restaurants</a><a href="/press/">Press</a></p></section>
   <section class="submit-box">
     <div class="title">Know a spot that's missing?</div>
     <p>Tell us the name, neighborhood, and what oil they cook with. We label every listing so you know whether we have verified it in person.</p>
