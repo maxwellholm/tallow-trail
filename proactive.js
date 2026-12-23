@@ -43,6 +43,18 @@
     var box = main.querySelector('.row-actions');
     if (!box) { box = document.createElement('div'); box.className = 'row-actions'; main.appendChild(box); }
 
+    // Directions: a plain Google Maps search for the name and neighborhood (NYC listings only)
+    var locEl = row.querySelector('.row-loc'), locTxt = locEl ? locEl.textContent : '';
+    if (/,\s*NY\b/.test(locTxt) && !/National chain/.test(locTxt)) {
+      var street = locTxt.match(/\((\d+[^)]*)\)/);
+      var where = street && !/ and /.test(street[1]) ? street[1] : locTxt.split(',')[0].trim();
+      var dir = document.createElement('a');
+      dir.className = 'act dir'; dir.textContent = 'Directions'; dir.target = '_blank'; dir.rel = 'noopener';
+      dir.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(name + ', ' + where + ', New York, NY');
+      dir.addEventListener('click', function () { track('directions', { restaurant: name }); });
+      box.appendChild(dir);
+    }
+
     var share = document.createElement('button');
     share.type = 'button'; share.className = 'act share'; share.textContent = 'Share';
     share.addEventListener('click', function () {

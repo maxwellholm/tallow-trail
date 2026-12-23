@@ -70,7 +70,7 @@ for m in pat.finditer(src):
         id=rid, state=state, status=status, type=typ, area=area, name=name, loc=loc,
         verified="verified in person" in loc_raw, note=strip_tags(g("row-note")),
         fat=strip_tags(g("row-fat")), ig_url=ig.group(1) if ig else None,
-        ig_handle=ig.group(2) if ig else None, uses_seed_oil="USES SEED OIL" in body, icon=icon, hood=hood, actions=act.group(1) if act else ""))
+        ig_handle=ig.group(2) if ig else None, uses_seed_oil="USES SEED OIL" in body, unknown=">UNCONFIRMED<" in body, icon=icon, hood=hood, actions=act.group(1) if act else ""))
 
 for r in rows:  # confirmed with the restaurant (phone/email) but not visited
     r["confirmed"] = (r["status"] == "clean" and not r["verified"] and r["type"] == "independent"
@@ -95,6 +95,8 @@ STATUS_TXT = {
 
 
 def status_txt(r):
+    if r["unknown"]:
+        return "is unconfirmed: we do not know what it cooks in yet"
     return "uses seed oil, per the listing note" if r["uses_seed_oil"] else STATUS_TXT[r["status"]]
 
 
@@ -103,7 +105,8 @@ def mix(items):
     c = [r for r in items if r["status"] == "clean"]
     v = sum(r["verified"] for r in c)
     k = sum(1 for r in c if r["confirmed"])
-    p = sum(1 for r in items if r["status"] != "clean" and not r["uses_seed_oil"])
+    n = sum(1 for r in items if r["unknown"])
+    p = sum(1 for r in items if r["status"] != "clean" and not r["uses_seed_oil"] and not r["unknown"])
     u = sum(1 for r in items if r["uses_seed_oil"])
     how = [x for x in (f"{v} verified in person" if v else "", f"{k} confirmed by the restaurant" if k else "",
                        f"{len(c) - v - k} reported" if len(c) - v - k else "") if x]
@@ -112,11 +115,13 @@ def mix(items):
         s += f", {p} partial"
     if u:
         s += f", {u} that use{'s' if u == 1 else ''} seed oil"
+    if n:
+        s += f", {n} unconfirmed"
     return s
 
 
 def rank(r):
-    return (0 if r["verified"] else 1 if r["confirmed"] else 2 if r["status"] == "clean" else 4 if r["uses_seed_oil"] else 3, r["name"])
+    return (0 if r["verified"] else 1 if r["confirmed"] else 2 if r["status"] == "clean" else 5 if r["uses_seed_oil"] else 4 if r["unknown"] else 3, r["name"])
 
 
 def e(t):
@@ -141,6 +146,8 @@ def card(r, link=True):
         pill_cls, pill_txt = "confirmed", "CONFIRMED"
     if r["uses_seed_oil"]:
         pill_cls, pill_txt = "partial", "USES SEED OIL"
+    if r["unknown"]:
+        pill_cls, pill_txt = "partial", "UNCONFIRMED"
     return f'''<div class="row">
   <div class="row-icon">{r["icon"]}</div>
   <div class="row-main">
@@ -367,7 +374,8 @@ def glance_html(items, where):
     n = len(items)
     ver = sum(r["verified"] for r in items)
     clean = [r for r in items if r["status"] == "clean"]
-    partial = [r for r in items if r["status"] == "partial" and not r["uses_seed_oil"]]
+    partial = [r for r in items if r["status"] == "partial" and not r["uses_seed_oil"] and not r["unknown"]]
+    unk = [r for r in items if r["unknown"]]
     uses = [r for r in items if r["uses_seed_oil"]]
     hack = [r for r in items if r["status"] == "hack" and not r["uses_seed_oil"]]
     reported = [r for r in clean if not r["verified"]]
@@ -383,6 +391,8 @@ def glance_html(items, where):
         bits.append(f"{len(partial)} {'is' if len(partial) == 1 else 'are'} only partly seed-oil-free")
     if uses:
         bits.append(f"{len(uses)} told us or {'is' if len(uses) == 1 else 'are'} reported to use seed oil")
+    if unk:
+        bits.append(f"{len(unk)} {'is' if len(unk) == 1 else 'are'} unconfirmed")
     if hack:
         bits.append(f"{len(hack)} use{'s' if len(hack) == 1 else ''} seed oil but can be ordered around")
     if bits:
@@ -1251,6 +1261,17 @@ for attr, val in (('name="description"', _desc), ('property="og:title"', _title)
                   ('name="twitter:title"', _title), ('name="twitter:description"', _share),
                   ('property="og:image:alt"', _alt), ('name="twitter:image:alt"', _alt)):
     src = re.sub(rf'<meta {attr} content=".*?">', f'<meta {attr} content="{e(val)}">', src, count=1)
+_ld = re.search(r'<script type="application/ld\+json">\n(.*?)\n</script>', src, re.S)
+_g = json.loads(_ld.group(1))
+for node in _g["@graph"]:
+    if node.get("@type") == "WebPage":
+        node["name"], node["dateModified"] = _title, TODAY
+    if node.get("@id", "").endswith("#list"):
+        node["name"], node["numberOfItems"] = "Seed oil free restaurants in NYC", _c
+        node["itemListElement"] = [{"@type": "ListItem", "position": i + 1, "url": SITE + url_for("restaurants", r["id"]), "name": r["name"]}
+                                   for i, r in enumerate(sorted((x for x in nyc if x["status"] == "clean"), key=rank))]
+src = src.replace(_ld.group(1), json.dumps(_g, ensure_ascii=False, indent=1))
+src = re.sub(r"See \d+ chain guides", f"See {len(chains)} chain guides", src)
 (ROOT / "index.html").write_text(src, encoding="utf-8")
 
 print(f"{len(rows)} listings -> {len(urls)} URLs "
