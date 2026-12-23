@@ -1196,6 +1196,27 @@ cat_links = [c for c in cat_links if f"/nyc/{c[0]}/" not in MERGED]
 for _p in MERGED:
     shutil.rmtree(ROOT / _p.strip("/"), ignore_errors=True)
 
+# ---------- Pinterest feed (pins/pins.json -> /pins.xml, auto-published by Pinterest) ----------
+def write_pins():
+    import json as _j
+    from datetime import datetime as _dt
+    from email.utils import format_datetime as _fd
+    from html import escape as _x
+    src = ROOT / "pins" / "pins.json"
+    if not src.exists():
+        return
+    items = []
+    for p in _j.loads(src.read_text(encoding="utf-8")):
+        img = ROOT / "pins" / p["image"]
+        link = "https://www.seedoilfree.io" + p["link"]
+        url = "https://www.seedoilfree.io/pins/" + p["image"]
+        assert img.exists() and (ROOT / p["link"].strip("/") / "index.html").exists(), p
+        items.append(f'<item><title>{_x(p["title"])}</title><link>{link}</link><guid isPermaLink="false">{url}</guid>'
+                     f'<pubDate>{_fd(_dt.fromisoformat(p["date"]))}</pubDate><description>{_x(p["description"])}</description>'
+                     f'<enclosure url="{url}" length="{img.stat().st_size}" type="image/jpeg"/><media:content url="{url}" medium="image" type="image/jpeg" width="1000" height="1500"/></item>')
+    (ROOT / "pins.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel><title>SeedOilFree.io</title><link>https://www.seedoilfree.io/</link><description>What NYC restaurants cook in</description>' + "".join(items) + "</channel></rss>\n", encoding="utf-8")
+write_pins()
+
 # ---------- sitemap ----------
 sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
 for p, pr in urls:
