@@ -801,9 +801,9 @@ for slug, title, noun, ids in CATEGORIES:
     cat_links.append((slug, title))
     page(path,
          f"Seed Oil Free {title} in NYC ({len(items)} listings) | SeedOilFree",
-         f"{len(items)} NYC {noun}s listed with what each cooks in. Every one is labeled verified in person, confirmed by the restaurant, or reported. Updated {TODAY}.",
+         f"{len(items)} NYC {noun}s and what each cooks in: {mix(items)}. Each is labeled by how we know. Updated {TODAY}.",
          f"Seed Oil Free {title} in NYC",
-         f"{len(items)} NYC {noun}s and what they cook in: {sum(r['status']=='clean' for r in items)} listed as seed-oil-free and {sum(r['status']!='clean' for r in items)} partial (some items or the fryer use seed oil). Each is labeled by how we know. Last updated {TODAY}.",
+         f"{len(items)} NYC {noun}s and what they cook in: {mix(items)}. Each is labeled by how we know. Last updated {TODAY}.",
          "\n".join(card(r) for r in sorted(items, key=rank)),
          [{"@type": "ItemList", "name": f"Seed oil free {title.lower()} in NYC",
            "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": rest_ld(r)} for i, r in enumerate(items)]}],
@@ -1113,7 +1113,7 @@ fr_body = """<section class="info-section"><h2>Free, and it never changes your l
 <section class="info-section"><h2>Badge for your website</h2>
 <p><img src="/assets/badge/seedoilfree-listed-badge.png" alt="Listed on SeedOilFree.io" width="300" height="80" loading="lazy"></p>
 <p>Copy this into your site, and swap in your listing page:</p>
-<p><code>&lt;a href="https://seedoilfree.io/"&gt;&lt;img src="https://seedoilfree.io/assets/badge/seedoilfree-listed-badge.png" alt="Listed on SeedOilFree.io" width="300"&gt;&lt;/a&gt;</code></p></section>
+<p><code style="display:block;white-space:pre-wrap;overflow-wrap:anywhere">&lt;a href="https://seedoilfree.io/"&gt;&lt;img src="https://seedoilfree.io/assets/badge/seedoilfree-listed-badge.png" alt="Listed on SeedOilFree.io" width="300"&gt;&lt;/a&gt;</code></p></section>
 <section class="info-section"><h2>Not listed yet, or want a correction?</h2>
 <p>Send us the restaurant name, neighborhood and what the kitchen cooks in through the <a href="%s" target="_blank" rel="noopener">submission form</a>. We label every listing by how we know, and we list restaurants that use some seed oil too, with exactly what they told us.</p></section>""" % FORM
 page(path,
@@ -1149,7 +1149,7 @@ press_body = f"""<section class="info-section"><h2>What SeedOilFree.io is</h2>
 <section class="info-section"><h2>The numbers</h2>
 <p>As of {TODAY}, the directory lists {len(nyc)} independent NYC restaurants: {n_ver} verified in person, {n_conf} confirmed by the restaurant as seed-oil-free, {n_rep} reported as seed-oil-free, and {len(nyc) - n_ver - n_conf - n_rep} that are partial or use seed oil, most in the restaurant's own words. It also has {len(chains)} chain restaurant guides.</p></section>
 <section class="info-section"><h2>The headline finding: we asked NYC kitchens what is in the fryer</h2>
-<p>We emailed more than 40 NYC kitchens ({EM_KITCHENS} addresses, {EM_BOUNCED} of which bounced) with the same short note: we have an allergy to seed oils like canola and vegetable oil, and do you use them in the fryer, sauté or with your dishes? Counted from our sent mail on December 16, 2026, {EM_REPLIED} gave an answer about their oils, a little under half. One more replied that it was checking with the kitchen.</p>
+<p>We emailed more than 40 NYC kitchens ({EM_KITCHENS} addresses, {EM_BOUNCED} of which bounced) with the same short question about seed oils like canola and vegetable oil: do you use them in the fryer, sauté or with your dishes? (Our early emails said we had an allergy to them. That was inaccurate and we no longer send it; newer emails say who we are.) Counted from our sent mail on December 16, 2026, {EM_REPLIED} gave an answer about their oils, a little under half. One more replied that it was checking with the kitchen.</p>
 <p>Of the {EM_REPLIED} that answered, {EM_CLEAN} (Pil Pil and Loi) cook without seed oils and {EM_NOT_CLEAN} were not clean: seed oil in the fryer or in some dishes, or cross-contamination they could not rule out. Replies we list appear with the kitchen's own wording, including the ones that use seed oil. The takeaway for diners: ask before you book, because the answer varies by kitchen.</p></section>
 <section class="info-section"><h2>Examples of how replies appear on listings</h2>
 <p>These lines are our summaries of what each kitchen told us, not direct quotes.</p>
