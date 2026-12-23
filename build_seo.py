@@ -355,6 +355,10 @@ def rest_ld(r):
     d = {"@type": "Restaurant", "name": r["name"], "url": SITE + url_for("restaurants", r["id"]),
          "description": r["note"], "address": {"@type": "PostalAddress", "addressLocality": r["hood"] or "New York",
                                               "addressRegion": "NY", "addressCountry": "US"}}
+    street = re.search(r"\((\d+[^)]*)\)", r["loc"])
+    if street and " and " not in street.group(1):
+        d["address"]["streetAddress"] = street.group(1)
+        d["address"]["addressLocality"] = {"brooklyn": "Brooklyn", "queens": "Queens"}.get(r["area"], "New York")
     if r["ig_url"]:
         d["sameAs"] = [r["ig_url"]]
     return d
@@ -1021,7 +1025,7 @@ if len(bt) >= 3:
            "Not always. The Binc, Dynamo Room and Balthazar are listed for their fries only. Pubkey is a bar menu, so other items likely vary. Popeyes (Upper East Side) told us by phone that its fryer is beef tallow, but we did not ask about sauces, biscuits or other items. Those five are partial, so ask what the kitchen cooks everything else in."),
           ("How do you know what they cook with?",
            "Each listing carries a label. Verified in person means we visited. Confirmed means the restaurant told us directly. Reported means other sources say so and we have not confirmed it. Ask the kitchen before you order.")],
-         extra_html=glance_html(bt, "this list") + labels_html() + '<p><a href="/nyc/west-village-beef-tallow/">West Village beef tallow</a> · <a href="/nyc/tallow-and-duck-fat-fries/">Tallow and duck fat fries</a> · <a href="/nyc/burgers/">Burgers</a> · <a href="/nyc/no-seed-oil-restaurants/">No seed oil restaurants</a> · <a href="/how-we-verify/">How we verify</a></p>')
+         extra_html=glance_html(bt, "this list") + labels_html() + '<p><a href="/nyc/tallow-and-duck-fat-fries/">Tallow and duck fat fries</a> · <a href="/nyc/burgers/">Burgers</a> · <a href="/nyc/no-seed-oil-restaurants/">No seed oil restaurants</a> · <a href="/how-we-verify/">How we verify</a></p>')
     urls.append((path, "0.8"))
     cat_links.append(("beef-tallow-restaurants", "Beef tallow restaurants"))
 
@@ -1184,6 +1188,13 @@ page(path,
      + '<section class="info-section"><h2>Places we checked ourselves</h2><p><a href="/nyc/verified-seed-oil-free-restaurants/">See the restaurants we verified in person</a>, or <a href="/guides/questions-to-ask-restaurants/">copy the questions to ask</a>.</p></section>')
 urls.append((path, "0.9"))
 cat_links.insert(0, ("restaurants-we-asked", "Restaurants we asked"))
+
+# ---------- merged pages (301s live in vercel.json) ----------
+MERGED = {"/nyc/west-village-beef-tallow/"}
+urls = [u for u in urls if u[0] not in MERGED]
+cat_links = [c for c in cat_links if f"/nyc/{c[0]}/" not in MERGED]
+for _p in MERGED:
+    shutil.rmtree(ROOT / _p.strip("/"), ignore_errors=True)
 
 # ---------- sitemap ----------
 sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
