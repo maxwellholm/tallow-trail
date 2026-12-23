@@ -33,7 +33,7 @@ FORM = "https://docs.google.com/forms/d/e/1FAIpQLScsp772u4Dn8vuZAyEnDB0y6Jvti7MJ
 # once the Substack exists. While empty, the form falls back to a mailto so nothing is silently lost.
 NEWSLETTER_URL = "https://seedoilfreenyc.substack.com"
 NEWSLETTER_FALLBACK_EMAIL = "maxholm21@gmail.com"
-BOROUGHS = {"manhattan": "Manhattan", "brooklyn": "Brooklyn", "queens": "Queens"}
+BOROUGHS = {"manhattan": "Manhattan", "brooklyn": "Brooklyn", "queens": "Queens", "staten-island": "Staten Island"}
 
 src = (ROOT / "index.html").read_text(encoding="utf-8")
 CSS = re.search(r"<style>(.*?)</style>", src, re.S).group(1)
@@ -55,7 +55,7 @@ def strip_tags(t):
 rows = []
 pat = re.compile(
     r'<div class="row" id="([^"]+)" data-state="(\w+)" data-status="(\w+)" '
-    r'data-type="(\w+)" data-area="(\w+)">(.*?)\n    </div>\n', re.S)
+    r'data-type="(\w+)" data-area="([\w-]+)">(.*?)\n    </div>\n', re.S)
 for m in pat.finditer(src):
     rid, state, status, typ, area, body = m.groups()
     g = lambda cls: (re.search(r'class="%s"[^>]*>(.*?)</(?:div|h3|a)>' % cls, body, re.S) or [None, ""])[1]
@@ -358,7 +358,7 @@ def rest_ld(r):
     street = re.search(r"\((\d+[^)]*)\)", r["loc"])
     if street and " and " not in street.group(1):
         d["address"]["streetAddress"] = street.group(1)
-        d["address"]["addressLocality"] = {"brooklyn": "Brooklyn", "queens": "Queens"}.get(r["area"], "New York")
+        d["address"]["addressLocality"] = {"brooklyn": "Brooklyn", "queens": "Queens", "staten-island": "Staten Island"}.get(r["area"], "New York")
     if r["ig_url"]:
         d["sameAs"] = [r["ig_url"]]
     return d
@@ -455,16 +455,16 @@ for b, label in BOROUGHS.items():
         f'<a href="/nyc/{slugify(h)}/">{e(h)}</a>' if h in hood_pages else f"<span>{e(h)}</span> " for h in hoods)
     path = f"/nyc/{b}/"
     page(path,
-         f"Seed Oil Free Restaurants in {label}, NYC ({len(items)} listings) | SeedOilFree",
-         f"{len(items)} {label} restaurants and what they cook in: {mix(items)}. By neighborhood.",
+         f"Seed Oil Free Restaurants in {label}, NYC ({len(items)} listing{chr(115) if len(items) != 1 else str()}) | SeedOilFree",
+         f"{len(items)} {label} restaurants and what they cook in: {mix(items)}. By neighborhood." if len(items) > 1 else f"{items[0]['name']} is our first {label} listing: {mix(items)}. See what it cooks in and how we know.",
          f"Seed Oil Free Restaurants in {label}",
-         f"What {len(items)} {label} restaurants cook in: {mix(items)}. The cleanest are first.",
+         f"What {len(items)} {label} restaurants cook in: {mix(items)}. The cleanest are first." if len(items) > 1 else f"{items[0]['name']} is our first {label} listing: {mix(items)}. Know another? Tell us.",
          "\n".join(card(r) for r in sorted(items, key=rank)),
          [{"@type": "ItemList", "name": f"Seed oil free restaurants in {label}",
            "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": rest_ld(r)} for i, r in enumerate(items)]}],
          [("Home", "/"), (label, path)],
          [(f"Are there seed oil free restaurants in {label}?",
-           f"SeedOilFree covers {len(items)} restaurants in {label}: {mix(items)}. Each listing shows its label and what the kitchen cooks in.")],
+           f"SeedOilFree covers {len(items)} restaurant{chr(115) if len(items) != 1 else str()} in {label}: {mix(items)}. Each listing shows its label and what the kitchen cooks in.")],
          extra_html=glance_html(items, label) + labels_html() + '<section class="info-section"><h2>Neighborhoods</h2><p class="navlinks">' + links + '</p></section>')
     urls.append((path, "0.8"))
 
@@ -763,17 +763,17 @@ CATEGORIES = [
     ("steakhouses", "Steakhouses", "steakhouse",
      ["4-charles-prime-rib", "cote-korean-steakhouse", "wolfgangs-steakhouse-park-ave", "hawksmoor-nyc"]),
     ("burgers", "Burgers", "burger",
-     ["burgerhead", "smasha", "nadc-burger", "pubkey", "7th-street-burger"]),
+     ["burgerhead", "smasha", "creamline", "springy-burgers", "the-buttery", "nadc-burger", "pubkey", "7th-street-burger"]),
     ("tallow-and-duck-fat-fries", "Beef Tallow and Duck Fat Fries", "beef tallow or duck fat fries spot",
-     ["burgerhead", "nadc-burger", "dynamo-room", "raouls", "berks-bar", "balthazar"]),
+     ["burgerhead", "springy-burgers", "smasha", "dynamo-room", "raouls", "berks-bar", "balthazar"]),
     ("pizza-and-italian", "Pizza and Italian", "pizza or Italian restaurant",
-     ["ecce", "lucali", "juliana-s", "daddies", "lil-frankie-s", "hearth", "savo"]),
+     ["ecce", "lucali", "juliana-s", "daddies", "lil-frankie-s", "hearth", "savo", "malaparte", "fermento-pizza", "the-pizza-box", "travelers-poets-and-friends", "bar-pitti"]),
     ("mediterranean", "Mediterranean and Greek", "Mediterranean or Greek restaurant",
      ["frena", "motek", "loi-estiatorio", "king-souvlaki"]),
     ("healthy-bowls", "Bowls and Healthy", "healthy bowl spot",
-     ["blue-park-kitchen", "matter", "rooted", "springbone-kitchen", "impact-kitchen", "isle-of-us", "daily-sprouts-cafe"]),
+     ["blue-park-kitchen", "matter", "rooted", "springbone-kitchen", "impact-kitchen", "isle-of-us", "daily-sprouts-cafe", "fuel-fever", "spring-cafe-aspen", "the-protein-shop", "pura-vida-nolita", "metro-marche"]),
     ("cafes-and-sweets", "Cafes and Sweets", "cafe or sweets shop",
-     ["goodsugar", "crema-gourmet", "isle-of-us", "daily-sprouts-cafe"]),
+     ["goodsugar", "crema-gourmet", "isle-of-us", "daily-sprouts-cafe", "pi-bakerie", "sunday-morning", "francesco-soho", "ground-support-cafe", "agavi-juice-bar"]),
 ]
 cat_links = []
 by_id = {r["id"]: r for r in nyc}
@@ -999,7 +999,7 @@ if len(wt) >= 3:
 
 # ---------- beef tallow restaurants citywide (from listing data) ----------
 path = "/nyc/beef-tallow-restaurants/"
-bt_ids = ["4-charles-prime-rib", "daddies", "hearth", "burgerhead", "saffron-indian-cuisine", "massis", "smasha", "nadc-burger",
+bt_ids = ["4-charles-prime-rib", "daddies", "hearth", "burgerhead", "saffron-indian-cuisine", "massis", "smasha", "springy-burgers", "the-buttery",
           "pubkey", "dynamo-room", "balthazar", "popeyes-upper-east-side", "the-binc"]
 bt = [by_id[i] for i in bt_ids if i in by_id]
 if len(bt) >= 3:
