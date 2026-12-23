@@ -27,7 +27,7 @@ ROOT = Path(__file__).parent
 if not (ROOT / "favicon.svg").exists() and (ROOT / "favicon (1).svg").exists():
     shutil.copyfile(ROOT / "favicon (1).svg", ROOT / "favicon.svg")
 SITE = "https://www.seedoilfree.io"
-TODAY = "2026-12-22"
+TODAY = "2026-12-23"
 FORM = "https://docs.google.com/forms/d/e/1FAIpQLScsp772u4Dn8vuZAyEnDB0y6Jvti7MJqHUeB5YC0RHwp_Le4Q/viewform?usp=sharing"
 # Newsletter: set NEWSLETTER_URL to the publication's base URL (e.g. "https://seedoilfree.substack.com")
 # once the Substack exists. While empty, the form falls back to a mailto so nothing is silently lost.
@@ -540,15 +540,30 @@ for r in chains:
     urls.append((path, "0.7"))
     n_chain += 1
 
+ch_sorted = sorted(chains, key=lambda r: (r["status"] != "clean", r["status"], r["name"]))
+ch_clean = [r for r in chains if r["status"] == "clean" and not r["uses_seed_oil"]]
+ch_part = [r for r in chains if r["status"] == "partial" and not r["uses_seed_oil"]]
+ch_hack = [r for r in chains if r["status"] == "hack"]
+names = lambda L: ", ".join(r["name"] for r in L)
+CH_LABEL = {"clean": "Listed as seed-oil-free", "partial": "Partial", "hack": "Order-around only"}
+ch_table = ('<section class="info-section"><h2>Chain comparison</h2><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px">'
+            '<thead><tr><th align="left">Chain</th><th align="left">Status</th><th align="left">Oil on record</th></tr></thead><tbody>'
+            + "".join(f'<tr><td style="padding:6px 8px 6px 0"><a href="{url_for("chains", r["id"])}">{e(r["name"])}</a></td>'
+                      f'<td style="padding:6px 8px 6px 0">{e(CH_LABEL[r["status"]])}</td><td style="padding:6px 0">{e(r["fat"])}</td></tr>' for r in ch_sorted)
+            + '</tbody></table></div><p style="font-size:13px">Chain statuses come from each chain\'s public information and reports, not from our own visits, and practices can vary by location. Ask your store.</p></section>')
 page("/chains/",
-     "Which Chain Restaurants Are Seed Oil Free? Ordering Guides | SeedOilFree",
-     f"Cooking oils and ordering tips for {len(chains)} national chains, from tallow fryers to order-around hacks.",
-     "Seed Oil Free Chain Restaurant Guides",
-     f"{len(chains)} national chains: which cook without seed oils, which are partial, and how to order around them.",
-     "\n".join(card(r) for r in sorted(chains, key=lambda r: (r["status"] != "clean", r["status"], r["name"]))),
+     "Seed Oil Free Chain Restaurants: Which Chains Are Clean? | SeedOilFree",
+     f"{len(ch_clean)} of {len(chains)} chains are listed as cooking without seed oils. See which, plus partial chains and how to order around the rest.",
+     "Which Chain Restaurants Are Seed Oil Free?",
+     f"{len(ch_clean)} of the {len(chains)} chains we list are listed as cooking without seed oils: {e(names(ch_clean))}. {len(ch_part)} are partial and {len(ch_hack)} are order-around only. These come from public information, not our own visits.",
+     ch_table + "\n".join(card(r) for r in ch_sorted),
      [], [("Home", "/"), ("Chains", "/chains/")],
      [("Which chain restaurants cook without seed oils?",
-       "See the guides above. Statuses are Clean, Partial, or Hack only, and practices can vary by location.")])
+       f"Listed as cooking without seed oils: {names(ch_clean)}. Practices can vary by location, so confirm with your store."),
+      ("Which chains are only partly seed-oil-free?",
+       (f"{names(ch_part)}. " if ch_part else "None are listed as partial right now. ") + "Check each guide for which items still use seed oil."),
+      ("Which chains can I order around seed oils at?",
+       (f"{names(ch_hack)}. " if ch_hack else "None right now. ") + "These use seed oils in some items, so each guide says what to order and what to skip.")])
 urls.append(("/chains/", "0.8"))
 
 
