@@ -27,7 +27,7 @@ ROOT = Path(__file__).parent
 if not (ROOT / "favicon.svg").exists() and (ROOT / "favicon (1).svg").exists():
     shutil.copyfile(ROOT / "favicon (1).svg", ROOT / "favicon.svg")
 SITE = "https://www.seedoilfree.io"
-TODAY = "2026-12-23"
+TODAY = "2026-12-24"
 FORM = "https://docs.google.com/forms/d/e/1FAIpQLScsp772u4Dn8vuZAyEnDB0y6Jvti7MJqHUeB5YC0RHwp_Le4Q/viewform?usp=sharing"
 # Newsletter: set NEWSLETTER_URL to the publication's base URL (e.g. "https://seedoilfree.substack.com")
 # once the Substack exists. While empty, the form falls back to a mailto so nothing is silently lost.
@@ -1100,6 +1100,60 @@ if len(vf) >= 3:
          extra_html=glance_html(vf, "this list") + labels_html() + '<p><a href="/nyc/no-seed-oil-restaurants/">NYC restaurants listed as seed-oil-free</a> · <a href="/nyc/manhattan/">Manhattan</a> · <a href="/guides/questions-to-ask-restaurants/">Questions to ask a restaurant</a> · <a href="/how-we-verify/">How we verify</a></p>')
     urls.append((path, "0.8"))
     cat_links.append(("verified-seed-oil-free-restaurants", "Verified seed oil free restaurants"))
+
+# ---------- fryer oil by restaurant (only listings whose own text names the fryer or fries) ----------
+path = "/nyc/fryer-oil-nyc-restaurants/"
+FR_GROUPS = [
+    ("Animal fat: beef tallow, beef fat or duck fat",
+     ["burgerhead", "smasha", "springy-burgers", "massis", "pubkey", "popeyes-upper-east-side", "the-binc", "balthazar", "dynamo-room", "raouls", "berks-bar"]),
+    ("Cultured, fruit or avocado oils",
+     ["santo-taco", "hudson-clearwater", "creamline", "metro-marche", "coqodaq"]),
+    ("Canola, vegetable, soybean or sunflower oil",
+     ["cookshop", "olea", "cafe-luxembourg", "oxomoco", "russ-and-daughters-cafe", "olio-e-piu", "7th-street-burger",
+      "sarabeths-central-park-south", "wolfgangs-steakhouse-park-ave", "lincontro-by-rocco", "bar-pitti"]),
+]
+fr_groups = [(t, [by_id[i] for i in ids if i in by_id]) for t, ids in FR_GROUPS]
+fr_all = [r for _, g in fr_groups for r in g]
+if len(fr_all) >= 3:
+    def fr_status(r):
+        if r["unknown"]:
+            return "Unconfirmed"
+        if r["uses_seed_oil"]:
+            return "Uses seed oil"
+        if r["status"] == "clean":
+            return "Seed-oil-free, verified in person" if r["verified"] else "Seed-oil-free, " + ("confirmed by the restaurant" if r["confirmed"] else "reported")
+        return "Partial"
+    def fr_table(g):
+        rows_ = "".join(
+            f'<tr><td style="padding:8px;border-bottom:1px solid #ddd"><a href="/restaurants/{r["id"]}/">{e(r["name"])}</a><br><span style="font-size:12px;opacity:.7">{e(r["hood"])}</span></td>'
+            f'<td style="padding:8px;border-bottom:1px solid #ddd">{e(r["fat"])}</td>'
+            f'<td style="padding:8px;border-bottom:1px solid #ddd">{e(fr_status(r))}</td></tr>' for r in sorted(g, key=rank))
+        return ('<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr>'
+                '<th style="text-align:left;padding:8px;border-bottom:2px solid #999">Restaurant</th>'
+                '<th style="text-align:left;padding:8px;border-bottom:2px solid #999">Fryer or fries, as listed</th>'
+                '<th style="text-align:left;padding:8px;border-bottom:2px solid #999">Listing status</th></tr></thead><tbody>' + rows_ + '</tbody></table></div>')
+    fr_body = "".join(f'<section class="info-section"><h2>{e(t)} ({len(g)})</h2>{fr_table(g)}</section>' for t, g in fr_groups if g)
+    g_an, g_cu, g_sd = (len(g) for _, g in fr_groups)
+    page(path,
+         f"What Oil Do NYC Restaurants Fry In? {len(fr_all)} Listings | SeedOilFree",
+         f"{len(fr_all)} NYC restaurants and what we have on their fryer or fries: {g_an} animal fat, {g_cu} cultured or avocado oil, {g_sd} canola, vegetable, soybean or sunflower oil. Updated {TODAY}.",
+         "What Oil Do NYC Restaurants Fry In?",
+         f"For {len(fr_all)} NYC restaurants, our listings say what the fryer or the fries are cooked in: {g_an} name beef tallow, beef fat or duck fat, {g_cu} name a cultured, fruit or avocado oil, and {g_sd} name canola, vegetable, soybean or sunflower oil. Most are reported, not verified in person, and some cover the fries only, so ask the kitchen. Last updated {TODAY}.",
+         fr_body,
+         [{"@type": "ItemList", "name": "Fryer oil at NYC restaurants",
+           "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": rest_ld(r)} for i, r in enumerate(fr_all)]}],
+         [("Home", "/"), ("Fryer oil at NYC restaurants", path)],
+         [("Which NYC restaurants fry in beef tallow?",
+           "Our listings name beef tallow or beef fat for the fries or fryer at " + ", ".join(r["name"] for r in fr_groups[0][1] if "duck" not in r["fat"].lower()) + ". Berks Bar and Raoul's list duck fat fries. Several cover the fries only, and none of these is verified in person."),
+          ("Which NYC restaurants fry in canola, vegetable or soybean oil?",
+           "Our listings name these oils for the fryer or fries at " + ", ".join(r["name"] for r in fr_groups[2][1]) + ". They are listed as partial or as using seed oil, never as seed-oil-free. Several told us so in their own email replies; others are reported."),
+          ("Is a restaurant with a tallow fryer seed-oil-free?",
+           "Not necessarily. Many of these listings cover the fries or the fryer only, and the listing says when we have not checked the rest of the menu. Ask about the pan, the sauces and the dressings."),
+          ("How do you know what each fryer uses?",
+           "From the restaurant's own reply, its menu, or published reports, as each listing says. Verified in person means we visited; confirmed by the restaurant means they told us directly; reported means we have not confirmed it yet. Kitchens change oils, so ask when you order.")],
+         extra_html=labels_html() + '<p><a href="/nyc/beef-tallow-restaurants/">Beef tallow restaurants</a> · <a href="/nyc/tallow-and-duck-fat-fries/">Tallow and duck fat fries</a> · <a href="/nyc/restaurants-that-use-canola-oil/">Restaurants that use canola oil</a> · <a href="/nyc/restaurants-that-use-soybean-or-vegetable-oil/">Soybean or vegetable oil</a> · <a href="/guides/questions-to-ask-restaurants/">Questions to ask a restaurant</a> · <a href="/how-we-verify/">How we verify</a></p>')
+    urls.append((path, "0.8"))
+    cat_links.append(("fryer-oil-nyc-restaurants", "Fryer oil at NYC restaurants"))
 
 # ---------- for restaurants (free badge and sticker) ----------
 path = "/for-restaurants/"
