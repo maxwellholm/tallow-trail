@@ -27,7 +27,7 @@ ROOT = Path(__file__).parent
 if not (ROOT / "favicon.svg").exists() and (ROOT / "favicon (1).svg").exists():
     shutil.copyfile(ROOT / "favicon (1).svg", ROOT / "favicon.svg")
 SITE = "https://www.seedoilfree.io"
-TODAY = "2026-12-24"
+TODAY = "2026-12-25"
 FORM = "https://docs.google.com/forms/d/e/1FAIpQLScsp772u4Dn8vuZAyEnDB0y6Jvti7MJqHUeB5YC0RHwp_Le4Q/viewform?usp=sharing"
 # Newsletter: set NEWSLETTER_URL to the publication's base URL (e.g. "https://seedoilfree.substack.com")
 # once the Substack exists. While empty, the form falls back to a mailto so nothing is silently lost.
@@ -437,7 +437,7 @@ def nearby_html(h, b):
     if others:
         out.append("<p>Other verified spots in " + e(BOROUGHS[b]) + ": " + ", ".join(
             f'<a href="{url_for("restaurants", r["id"])}">{e(r["name"])}</a> ({e(r["hood"])})' for r in others) + ".</p>")
-    out.append(f'<p><a href="/nyc/{b}/">All {e(BOROUGHS[b])} listings</a> · <a href="/chains/">Chain ordering guides</a></p>')
+    out.append(f'<p><a href="/nyc/{b}/">Seed oil free restaurants in {e(BOROUGHS[b])}</a> · <a href="/chains/">Chain ordering guides</a></p>')
     return '<section class="info-section"><h2>Keep exploring</h2>' + "".join(out) + "</section>"
 
 
@@ -454,17 +454,47 @@ for b, label in BOROUGHS.items():
     links = "".join(
         f'<a href="/nyc/{slugify(h)}/">{e(h)}</a>' if h in hood_pages else f"<span>{e(h)}</span> " for h in hoods)
     path = f"/nyc/{b}/"
+    mh_title = f"Seed Oil Free Restaurants in {label}, NYC ({len(items)} listing{chr(115) if len(items) != 1 else str()}) | SeedOilFree"
+    mh_desc = f"{len(items)} {label} restaurants and what they cook in: {mix(items)}. By neighborhood." if len(items) > 1 else f"{items[0]['name']} is our first {label} listing: {mix(items)}. See what it cooks in and how we know."
+    mh_intro = f"What {len(items)} {label} restaurants cook in: {mix(items)}. The cleanest are first." if len(items) > 1 else f"{items[0]['name']} is our first {label} listing: {mix(items)}. Know another? Tell us."
+    mh_table = ""
+    mh_faq = [(f"Are there seed oil free restaurants in {label}?",
+               f"SeedOilFree covers {len(items)} restaurant{chr(115) if len(items) != 1 else str()} in {label}: {mix(items)}. Each listing shows its label and what the kitchen cooks in.")]
+    if b == "manhattan":
+        mc = [r for r in items if r["status"] == "clean" and not r["uses_seed_oil"] and not r["unknown"]]
+        mv = [r for r in mc if r["verified"]]
+        mh_hoods = sorted({r["hood"] for r in mc})
+        mh_title = f"Seed Oil Free Restaurants in Manhattan: {len(mc)} Listed, {len(mv)} Verified | SeedOilFree"
+        mh_desc = f"{len(mc)} Manhattan restaurants listed as cooking without seed oils, {len(mv)} verified in person. Best first, with neighborhood, label and what each cooks in."
+        mh_intro = (f"Yes. SeedOilFree lists {len(mc)} Manhattan restaurants as cooking without seed oils, and we verified {len(mv)} of them in person "
+                    f"({', '.join(r['name'] for r in mv[:4])} and more). The rest are confirmed by the restaurant or reported by public sources, and each says which. "
+                    f"All {len(items)} Manhattan listings: {mix(items)}.")
+        top = sorted(mc, key=rank)[:10]
+        lab = lambda r: "Verified in person" if r["verified"] else "Confirmed by the restaurant" if r["confirmed"] else "Reported, not yet verified"
+        mh_table = ('<section class="info-section"><h2>Top Manhattan picks by how well we know them</h2>'
+                    '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px">'
+                    '<thead><tr><th align="left">Restaurant</th><th align="left">Area</th><th align="left">How we know</th><th align="left">Cooks in</th></tr></thead><tbody>'
+                    + "".join(f'<tr><td style="padding:6px 8px 6px 0"><a href="{url_for("restaurants", r["id"])}">{e(r["name"])}</a></td>'
+                              f'<td style="padding:6px 8px 6px 0">{e(r["hood"])}</td><td style="padding:6px 8px 6px 0">{e(lab(r))}</td>'
+                              f'<td style="padding:6px 0">{e(r["fat"])}</td></tr>' for r in top)
+                    + '</tbody></table></div><p style="font-size:13px">Kitchens change suppliers, so confirm with the restaurant before you go. '
+                      '<a href="/guides/questions-to-ask-restaurants/">Questions to ask</a> · <a href="/how-we-verify/">How we verify</a></p></section>')
+        mh_faq = [("What are the best seed oil free restaurants in Manhattan?",
+                   f"The ones we know best are the {len(mv)} verified in person: " + ", ".join(r["name"] for r in mv) + ". Each listing says what the kitchen cooks in."),
+                  ("Which Manhattan neighborhoods have seed oil free restaurants?",
+                   f"Listed as cooking without seed oils in: " + ", ".join(mh_hoods) + ". Neighborhood pages are linked below."),
+                  ("Are all Manhattan restaurants on this page seed oil free?",
+                   f"No. {mix(items)}. Partial, unconfirmed and seed-oil-using listings are labeled as such and ranked below the clean ones.")]
     page(path,
-         f"Seed Oil Free Restaurants in {label}, NYC ({len(items)} listing{chr(115) if len(items) != 1 else str()}) | SeedOilFree",
-         f"{len(items)} {label} restaurants and what they cook in: {mix(items)}. By neighborhood." if len(items) > 1 else f"{items[0]['name']} is our first {label} listing: {mix(items)}. See what it cooks in and how we know.",
+         mh_title,
+         mh_desc,
          f"Seed Oil Free Restaurants in {label}",
-         f"What {len(items)} {label} restaurants cook in: {mix(items)}. The cleanest are first." if len(items) > 1 else f"{items[0]['name']} is our first {label} listing: {mix(items)}. Know another? Tell us.",
-         "\n".join(card(r) for r in sorted(items, key=rank)),
+         mh_intro,
+         mh_table + "\n".join(card(r) for r in sorted(items, key=rank)),
          [{"@type": "ItemList", "name": f"Seed oil free restaurants in {label}",
            "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": rest_ld(r)} for i, r in enumerate(items)]}],
          [("Home", "/"), (label, path)],
-         [(f"Are there seed oil free restaurants in {label}?",
-           f"SeedOilFree covers {len(items)} restaurant{chr(115) if len(items) != 1 else str()} in {label}: {mix(items)}. Each listing shows its label and what the kitchen cooks in.")],
+         mh_faq,
          extra_html=glance_html(items, label) + labels_html() + '<section class="info-section"><h2>Neighborhoods</h2><p class="navlinks">' + links + '</p></section>')
     urls.append((path, "0.8"))
 
