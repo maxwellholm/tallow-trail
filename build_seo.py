@@ -173,7 +173,7 @@ def card(r, link=True):
     ver = ' · <span class="verified-tag">✓ verified in person</span>' if r["verified"] else ""
     loc = e(r["loc"].replace("✓ verified in person", "").rstrip(" ·"))
     # a "clean" listing nobody has verified in person is shown as REPORTED, not CLEAN
-    reported = r["status"] == "clean" and not r["verified"] and r["type"] == "independent"
+    reported = r["status"] == "clean" and not r["verified"]
     pill_cls, pill_txt = ("reported", "REPORTED") if reported else (r["status"], PILL[r["status"]])
     if r.get("confirmed"):
         pill_cls, pill_txt = "confirmed", "CONFIRMED"
@@ -653,7 +653,7 @@ for r in chains:
          f"Is {r['name']} Seed Oil Free? What to Order | SeedOilFree",
          f"{r['name']} cooking oils and how to order around seed oils. {r['fat']}.",
          f"Is {r['name']} Seed Oil Free?",
-         f"{e(r['name'])} {STATUS_TXT[r['status']]}. Ingredients and practices change by location, so confirm with your store.",
+         f"{e(r['name'])} {'is reported to cook without seed oils, and we have not verified it' if r['status'] == 'clean' else STATUS_TXT[r['status']]}. Ingredients and practices change by location, so confirm with your store.",
          card(r, link=False) + '<p><a href="/chains/">All chain restaurant guides →</a></p>',
          [{"@type": "Article", "headline": f"Is {r['name']} seed oil free?", "dateModified": TODAY,
            "author": {"@type": "Organization", "name": "SeedOilFree"}, "mainEntityOfPage": SITE + path}],
@@ -668,21 +668,21 @@ ch_clean = [r for r in chains if r["status"] == "clean" and not r["uses_seed_oil
 ch_part = [r for r in chains if r["status"] == "partial" and not r["uses_seed_oil"]]
 ch_hack = [r for r in chains if r["status"] == "hack"]
 names = lambda L: ", ".join(r["name"] for r in L)
-CH_LABEL = {"clean": "Listed as seed-oil-free", "partial": "Partial", "hack": "Order-around only"}
+CH_LABEL = {"clean": "Reported seed-oil-free", "partial": "Partial", "hack": "Order-around only"}
 ch_table = ('<section class="info-section"><h2>Chain comparison</h2><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px">'
             '<thead><tr><th align="left">Chain</th><th align="left">Status</th><th align="left">Oil on record</th></tr></thead><tbody>'
             + "".join(f'<tr><td style="padding:6px 8px 6px 0"><a href="{url_for("chains", r["id"])}">{e(r["name"])}</a></td>'
                       f'<td style="padding:6px 8px 6px 0">{e(CH_LABEL[r["status"]])}</td><td style="padding:6px 0">{e(r["fat"])}</td></tr>' for r in ch_sorted)
             + '</tbody></table></div><p style="font-size:13px">Chain statuses come from each chain\'s public information and reports, not from our own visits, and practices can vary by location. Ask your store.</p></section>')
 page("/chains/",
-     "Seed Oil Free Chain Restaurants: Which Chains Are Clean? | SeedOilFree",
-     f"{len(ch_clean)} of {len(chains)} chains are listed as cooking without seed oils. See which, plus partial chains and how to order around the rest.",
+     "Seed Oil Free Chain Restaurants: What Each Cooks In | SeedOilFree",
+     f"{len(ch_clean)} of {len(chains)} chains are reported to cook without seed oils. See which, plus partial chains and how to order around the rest.",
      "Which Chain Restaurants Are Seed Oil Free?",
-     f"{len(ch_clean)} of the {len(chains)} chains we list are listed as cooking without seed oils: {e(names(ch_clean))}. {len(ch_part)} are partial and {len(ch_hack)} are order-around only. These come from public information, not our own visits.",
+     f"{len(ch_clean)} of the {len(chains)} chains we list are reported to cook without seed oils: {e(names(ch_clean))}. {len(ch_part)} are partial and {len(ch_hack)} are order-around only. These come from public information, not our own visits.",
      ch_table + "\n".join(card(r) for r in ch_sorted),
      [], [("Home", "/"), ("Chains", "/chains/")],
      [("Which chain restaurants cook without seed oils?",
-       f"Listed as cooking without seed oils: {names(ch_clean)}. Practices can vary by location, so confirm with your store."),
+       f"Reported to cook without seed oils, not verified by us: {names(ch_clean)}. Practices can vary by location, so confirm with your store."),
       ("Which chains are only partly seed-oil-free?",
        (f"{names(ch_part)}. " if ch_part else "None are listed as partial right now. ") + "Check each guide for which items still use seed oil."),
       ("Which chains can I order around seed oils at?",
@@ -1475,7 +1475,7 @@ def _fix_home_pill(m):
     blk = m.group(0)
     if re.search(r"confirmed (with the restaurant|by phone|by email)", re.search(r'class="row-fat">(.*?)</div>', blk, re.S).group(1).lower()) and 'data-status="clean"' in blk and "✓ verified in person" not in blk:
         return blk.replace('<div class="pill clean">CLEAN</div>', '<div class="pill confirmed">CONFIRMED</div>')
-    if "reported, unverified" in blk:
+    if "reported, unverified" in blk or ('data-type="chain"' in blk and 'data-status="clean"' in blk and "✓ verified in person" not in blk):
         blk = blk.replace('<div class="pill clean">CLEAN</div>', '<div class="pill reported">REPORTED</div>')
     return blk
 src = pat.sub(_fix_home_pill, src)
