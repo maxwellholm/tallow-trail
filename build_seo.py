@@ -27,7 +27,7 @@ ROOT = Path(__file__).parent
 if not (ROOT / "favicon.svg").exists() and (ROOT / "favicon (1).svg").exists():
     shutil.copyfile(ROOT / "favicon (1).svg", ROOT / "favicon.svg")
 SITE = "https://www.seedoilfree.io"
-TODAY = "2026-12-26"
+TODAY = "2026-12-27"
 FORM = "https://docs.google.com/forms/d/e/1FAIpQLScsp772u4Dn8vuZAyEnDB0y6Jvti7MJqHUeB5YC0RHwp_Le4Q/viewform?usp=sharing"
 # Newsletter: set NEWSLETTER_URL to the publication's base URL (e.g. "https://seedoilfree.substack.com")
 # once the Substack exists. While empty, the form falls back to a mailto so nothing is silently lost.
@@ -911,22 +911,43 @@ def label_of(r):
 names_ver = ", ".join(r["name"] for r in clean_nyc if r["verified"])
 
 path = "/nyc/no-seed-oil-restaurants/"
+# only listings that really cook without seed oils (data-status clean, not flagged as uses/unknown)
+nso = sorted([r for r in clean_nyc if not r["uses_seed_oil"] and not r["unknown"]], key=rank)
+nso_conf = sum(1 for r in nso if r["confirmed"] and not r["verified"])
+nso_ver = sum(1 for r in nso if r["verified"])
+nso_rep = len(nso) - nso_ver - nso_conf
+nso_hoods = sorted({r["hood"] for r in nso})
+nso_lab = lambda r: "Verified in person" if r["verified"] else "Confirmed by the restaurant" if r["confirmed"] else "Reported, not yet verified"
+nso_table = ('<section class="info-section"><h2>Best-known no seed oil restaurants in NYC</h2>'
+             '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px">'
+             '<thead><tr><th align="left">Restaurant</th><th align="left">Area</th><th align="left">How we know</th><th align="left">Cooks in</th></tr></thead><tbody>'
+             + "".join(f'<tr><td style="padding:6px 8px 6px 0"><a href="{url_for("restaurants", r["id"])}">{e(r["name"])}</a></td>'
+                       f'<td style="padding:6px 8px 6px 0">{e(r["hood"])}</td><td style="padding:6px 8px 6px 0">{e(nso_lab(r))}</td>'
+                       f'<td style="padding:6px 0">{e(r["fat"])}</td></tr>' for r in nso[:12])
+             + '</tbody></table></div><p style="font-size:13px">Kitchens change suppliers, so confirm with the restaurant before you go. '
+               '<a href="/guides/questions-to-ask-restaurants/">Questions to ask</a> · <a href="/how-we-verify/">How we verify</a></p></section>')
+nso_nav = ('<section class="info-section"><h2>No seed oil restaurants by area</h2><p class="navlinks">'
+           + "".join(f'<a href="/nyc/{slugify(h)}/">{e(h)}</a> ' for h in nso_hoods if h in hood_pages)
+           + '<a href="/nyc/manhattan/">Manhattan</a> <a href="/nyc/verified-seed-oil-free-restaurants/">Verified in person only</a> '
+             '<a href="/nyc/seed-oil-free-food-near-me/">Seed oil free food near me</a></p></section>')
 page(path,
-     f"No Seed Oil Restaurants in NYC: Full List ({len(clean_nyc)} Spots) | SeedOilFree",
-     f"{len(clean_nyc)} NYC restaurants listed as cooking with no seed oils, {n_ver} verified in person. Tallow, butter, olive oil. Each labeled by how we know. Updated {TODAY}.",
+     f"No Seed Oil Restaurants in NYC: {len(nso)} Listed, {nso_ver} Verified | SeedOilFree",
+     f"{len(nso)} NYC restaurants listed as cooking with no seed oils, {nso_ver} verified in person. Best-known first, with area, label and what each cooks in.",
      "No Seed Oil Restaurants in NYC",
-     f"{len(clean_nyc)} NYC restaurants are listed as cooking with no seed oils: {n_ver} verified in person, {n_conf} confirmed by the restaurant and {len(clean_nyc) - n_ver - n_conf} reported. Another {len(part_nyc)} are partial, meaning the fryer or some dishes use seed oil. Last updated {TODAY}.",
-     "\n".join(card(r) for r in sorted(clean_nyc, key=lambda r: (not r["verified"], not r["confirmed"], r["name"]))),
+     f"SeedOilFree lists {len(nso)} NYC restaurants as cooking with no seed oils: {nso_ver} verified in person ({', '.join(r['name'] for r in nso if r['verified'])[:90].rsplit(', ', 1)[0]} and more), {nso_conf} confirmed by the restaurant and {nso_rep} reported. The other {len(nyc) - len(nso)} NYC listings are partial, unconfirmed or use seed oil, and each says which. Last updated {TODAY}.",
+     nso_table + "\n".join(card(r) for r in nso),
      [{"@type": "ItemList", "name": "No seed oil restaurants in NYC",
-       "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": rest_ld(r)} for i, r in enumerate(clean_nyc)]}],
+       "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": rest_ld(r)} for i, r in enumerate(nso)]}],
      [("Home", "/"), ("No seed oil restaurants in NYC", path)],
      [("Which NYC restaurants have no seed oils?",
-       f"We have verified these in person: {names_ver}. The full list above also includes places confirmed by the restaurant and places that are reported but not yet verified."),
+       f"We verified these in person: {names_ver}. The list also includes places confirmed by the restaurant and places reported but not yet verified. Each is labeled."),
+      ("Which neighborhoods have no seed oil restaurants?",
+       "Listed in: " + ", ".join(nso_hoods) + ". Neighborhood pages are linked on this page."),
       ("What does no seed oil mean here?",
        "The restaurant cooks and fries in fats like beef tallow, butter, olive oil or duck fat instead of canola, soybean, sunflower or other seed oils. Sauces and dressings can differ, so ask the kitchen."),
       ("How do you check?",
        "Each listing is labeled. Verified in person means we visited and asked. Confirmed by the restaurant means they told us directly. Reported means other sources say so and we have not confirmed it yet.")],
-     extra_html=labels_html() + '<p><a href="/nyc/seed-oil-free-food-near-me/">Find seed oil free food near you, by neighborhood →</a></p>')
+     extra_html=nso_nav + labels_html() + '<p><a href="/nyc/seed-oil-free-food-near-me/">Find seed oil free food near you, by neighborhood →</a></p>')
 urls.append((path, "0.9"))
 cat_links.append(("no-seed-oil-restaurants", "No seed oil restaurants"))
 
