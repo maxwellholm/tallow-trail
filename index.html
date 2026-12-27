@@ -2333,7 +2333,7 @@
       <div class="row-main">
         <h3 class="row-name">Popeyes</h3>
         <div class="row-loc">Nationwide · National chain</div>
-        <div class="row-note">Not confirmed seed-oil-free. We have called one NYC location (1572 3rd Ave, Upper East Side) and are still recording what they said; one outside listing reports beef tallow there. Other NYC locations have not been checked, and franchise kitchens can differ. Ask your location what the fryer uses before you order.</div>
+        <div class="row-note">Not confirmed seed-oil-free. One NYC location (1572 3rd Ave, Upper East Side) told us by phone that its fryer is 100% beef tallow and shared with everything; we did not ask about sauces, biscuits or other items. Other NYC locations have not been checked, and franchise kitchens can differ. Ask your location what the fryer uses before you order.</div>
         <div class="row-fat">Unconfirmed (varies by location)</div>
       </div>
       <div class="pill partial">UNCONFIRMED</div>
@@ -2768,7 +2768,7 @@ applyFilters();
     cafe: ['goodsugar', 'crema-gourmet', 'isle-of-us', 'daily-sprouts-cafe', 'pi-bakerie', 'sunday-morning', 'francesco-soho', 'ground-support-cafe', 'agavi-juice-bar']
   };
   var NAMES = { steak: '\ud83e\udd69 Steak', burgers: '\ud83c\udf54 Burgers', pizza: '\ud83c\udf55 Pizza & Italian', med: '\ud83e\uded3 Mediterranean', bowls: '\ud83e\udd57 Bowls & healthy', cafe: '\u2615 Caf\u00e9 & sweets' };
-  var TIER = { CLEAN: 0, CONFIRMED: 1, REPORTED: 2, PARTIAL: 3, UNCONFIRMED: 4 };
+  var TIER = { CLEAN: 0, CONFIRMED: 1, REPORTED: 2, PARTIAL: 3, UNCONFIRMED: 4, 'HACK ONLY': 5, 'USES SEED OIL': 5 };
   var CHANGES = [
     { d: '2026-12-26', id: 'lil-frankie-s', t: 'Lil\u2019 Frankie\u2019s (East Village) moved from REPORTED to PARTIAL: reports say to avoid the fried items, so it does not belong on the clean list. We have not confirmed it with the restaurant.' },
     { d: '2026-12-26', id: 'brasserie-boulud', t: 'Brasserie Boulud (Upper West Side) added as PARTIAL, in the restaurant\u2019s own words: canola and vegetable oil for cooking and deep-frying; the chef can prepare certain saut\u00e9ed dishes in olive oil on request, not fried dishes. Not verified in person.' },
@@ -2879,7 +2879,7 @@ applyFilters();
       var p = el('p', 'rc-text'), href = c.href || (c.id && byId[c.id] ? '/restaurants/' + c.id + '/' : null);
       if (href) { var a = el('a', null, c.t); a.href = href; p.appendChild(a); } else { p.textContent = c.t; }
       body.appendChild(p);
-      var kind = /removed/i.test(c.t) ? 'Removed' : /corrected|wording updated|now PARTIAL/i.test(c.t) ? 'Corrected' : 'New';
+      var kind = /removed/i.test(c.t) ? 'Removed' : /corrected|wording updated|now PARTIAL|moved from/i.test(c.t) ? 'Corrected' : 'New';
       body.appendChild(el('span', 'rc-tag', kind));
       li.appendChild(body); ul.appendChild(li); n++;
     });

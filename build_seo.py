@@ -20,14 +20,16 @@ import json
 import re
 import shutil
 from collections import defaultdict
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 ROOT = Path(__file__).parent
 # pages link /favicon.svg; the repo only holds a copy named "favicon (1).svg", so publish it under the linked name
 if not (ROOT / "favicon.svg").exists() and (ROOT / "favicon (1).svg").exists():
     shutil.copyfile(ROOT / "favicon (1).svg", ROOT / "favicon.svg")
 SITE = "https://www.seedoilfree.io"
-TODAY = "2026-12-27"
+TODAY = datetime.now(ZoneInfo("America/New_York")).date().isoformat()
 FORM = "https://docs.google.com/forms/d/e/1FAIpQLScsp772u4Dn8vuZAyEnDB0y6Jvti7MJqHUeB5YC0RHwp_Le4Q/viewform?usp=sharing"
 # Newsletter: set NEWSLETTER_URL to the publication's base URL (e.g. "https://seedoilfree.substack.com")
 # once the Substack exists. While empty, the form falls back to a mailto so nothing is silently lost.
@@ -39,6 +41,23 @@ src = (ROOT / "index.html").read_text(encoding="utf-8")
 CSS = re.search(r"<style>(.*?)</style>", src, re.S).group(1)
 GTAG = re.search(r"<!-- Google tag.*?</script>\s*<script>.*?</script>", src, re.S).group(0)
 FONTS = re.search(r'<link href="https://fonts.googleapis.com[^>]+>', src).group(0)
+
+
+# Dates only move when a page's content does. Each page keeps the date it had in the last sitemap
+# unless something other than its dates or styles changed.
+_old_map = ROOT / "sitemap.xml"
+LASTMOD = dict(re.findall(re.escape(SITE) + r"([^<]*)</loc><lastmod>([\d-]+)", _old_map.read_text(encoding="utf-8"))) if _old_map.exists() else {}
+OLD_HOME = src
+
+
+def keep_date(path, new, old):
+    """Return the page with its previous date if only dates or styles changed, else stamped today."""
+    def bare(t):
+        return re.sub(r"\d{4}-\d{2}-\d{2}", "", re.sub(r"<style>.*?</style>", "", t, flags=re.S))
+    if path in LASTMOD and old is not None and bare(new) == bare(old):
+        return new.replace(TODAY, LASTMOD[path])
+    LASTMOD[path] = TODAY
+    return new
 
 
 def slugify(t):
@@ -118,6 +137,20 @@ def mix(items):
     if n:
         s += f", {n} unconfirmed"
     return s
+
+
+def in_area(h):
+    """'on the Upper East Side', 'in the West Village', 'in SoHo'."""
+    if h.endswith(" Side"):
+        return f"on the {h}"
+    return f"in the {h}" if h in ("East Village", "West Village", "Financial District", "Meatpacking District") else f"in {h}"
+
+
+def clean_list_ld(name, items):
+    """Structured data for a "seed oil free" list: only listings that carry that claim, or nothing at all."""
+    c = [r for r in items if r["status"] == "clean"]
+    return [{"@type": "ItemList", "name": name, "itemListElement": [
+        {"@type": "ListItem", "position": i + 1, "item": rest_ld(r)} for i, r in enumerate(c)]}] if c else []
 
 
 def rank(r):
@@ -314,6 +347,7 @@ def page(path, title, desc, h1, intro, body, ld, crumb_items, extra_faq=None, ex
   .crumbs a, .row-name a {{ color: inherit; }}
   .pill.reported {{ background: var(--amber-soft); color: var(--amber); }}
   .pill.confirmed {{ background: var(--sage-soft); color: var(--sage); }}
+  .sub {{ margin-bottom: 16px; }}
   .navlinks a {{ display: inline-block; margin: 0 10px 8px 0; }}
   html {{ -webkit-text-size-adjust: 100%; }}
   a, button {{ touch-action: manipulation; }}
@@ -321,6 +355,9 @@ def page(path, title, desc, h1, intro, body, ld, crumb_items, extra_faq=None, ex
     .row-actions .act {{ font-size: 14px; padding: 11px 16px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }}
     .row-loc, .row-fat {{ font-size: 12.5px; }}
     .pill, .verified-tag {{ font-size: 11.5px; }}
+    .row {{ position: relative; }}
+    .row .pill {{ position: absolute; top: 12px; right: 12px; margin: 0; }}
+    .row-main .row-name {{ padding-right: 116px; }}
     .row-name a, .navlinks a, .crumbs a {{ display: inline-block; padding: 8px 0; }}
     .top-submit-link {{ min-height: 40px; display: inline-flex; align-items: center; }}
     .page {{ padding-top: 14px; }}
@@ -362,7 +399,8 @@ def page(path, title, desc, h1, intro, body, ld, crumb_items, extra_faq=None, ex
 '''
     out = ROOT / path.strip("/") / "index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(doc, encoding="utf-8")
+    old = out.read_text(encoding="utf-8") if out.exists() else None
+    out.write_text(keep_date(path, doc, old), encoding="utf-8")
 
 
 def rest_ld(r):
@@ -389,6 +427,7 @@ def plural(n, one, many=None):
 
 
 def glance_html(items, where):
+    place = "on this list" if where == "this list" else in_area(where)
     n = len(items)
     ver = sum(r["verified"] for r in items)
     clean = [r for r in items if r["status"] == "clean"]
@@ -399,9 +438,9 @@ def glance_html(items, where):
     reported = [r for r in clean if not r["verified"]]
     unver = n - ver
     if ver == 0:
-        parts = [f"{plural(n, 'listing')} in {e(where)}, none verified in person by us yet."]
+        parts = [f"{plural(n, 'listing')} {e(place)}, none verified in person by us yet."]
     else:
-        parts = [f"Of the {plural(n, 'listing')} in {e(where)}, {ver} {'was' if ver == 1 else 'were'} verified in person by us."]
+        parts = [f"Of the {plural(n, 'listing')} {e(place)}, {ver} {'was' if ver == 1 else 'were'} verified in person by us."]
     bits = []
     if clean:
         bits.append(f"{len(clean)} {'is' if len(clean) == 1 else 'are'} listed as cooking without seed oils")
@@ -505,8 +544,7 @@ for b, label in BOROUGHS.items():
          f"Seed Oil Free Restaurants in {label}",
          mh_intro,
          mh_table + "\n".join(card(r) for r in sorted(items, key=rank)),
-         [{"@type": "ItemList", "name": f"Seed oil free restaurants in {label}",
-           "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": rest_ld(r)} for i, r in enumerate(items)]}],
+         clean_list_ld(f"Seed oil free restaurants in {label}", items),
          [("Home", "/"), (label, path)],
          mh_faq,
          extra_html=glance_html(items, label) + labels_html() + '<section class="info-section"><h2>Neighborhoods</h2><p class="navlinks">' + links + '</p></section>')
@@ -519,16 +557,15 @@ for h, items in sorted(hood_pages.items()):
     b = hood_borough[h]
     path = f"/nyc/{slugify(h)}/"
     page(path,
-         f"Seed Oil Free Restaurants in {h}: {hc} Listed{f', {ver} Verified' if ver else ''} | SeedOilFree" if hc >= 3 else f"Seed Oil Free Restaurants in {h}, NYC | SeedOilFree",
+         f"Seed Oil Free Restaurants {in_area(h)}: {hc} Listed{f', {ver} Verified' if ver else ''} | SeedOilFree" if hc >= 3 else f"Seed Oil Free Restaurants {in_area(h)}, NYC | SeedOilFree" if hc else f"What {h} Restaurants Cook In | SeedOilFree",
          f"{hc} {h} restaurants listed as cooking without seed oils{f', {ver} verified in person' if ver else ''}. Best checked first, with the label and what each one cooks in." if hc >= 3 else f"What {len(items)} {h} restaurants cook in: {mix(items)}.",
-         f"Seed Oil Free Restaurants in {h}",
-         f"What {len(items)} {h} restaurants cook in: {mix(items)}. The cleanest are first. Page updated {TODAY}.",
+         f"Seed Oil Free Restaurants {in_area(h)}" if hc else f"What {h} Restaurants Cook In",
+         f"What {len(items)} {h} restaurants cook in: {mix(items)}. {'The cleanest are first. ' if hc else ''}Page updated {TODAY}.",
          "\n".join(card(r) for r in sorted(items, key=rank)),
-         [{"@type": "ItemList", "name": f"Seed oil free restaurants in {h}",
-           "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": rest_ld(r)} for i, r in enumerate(items)]}],
+         clean_list_ld(f"Seed oil free restaurants {in_area(h)}", items),
          [("Home", "/"), (BOROUGHS[b], f"/nyc/{b}/"), (h, path)],
-         [(f"What are the best seed oil free restaurants in {h}?",
-           (("Listed as cooking without seed oils in " + h + ": " + ", ".join(r["name"] for r in sorted(items, key=rank) if r["status"] == "clean") + ". ") if any(r["status"] == "clean" for r in items) else f"None of our {h} listings is fully seed-oil-free yet. ") + f"In total we cover {len(items)} there: {mix(items)}.")],
+         [(f"What are the best seed oil free restaurants {in_area(h)}?" if hc else f"Are there seed oil free restaurants {in_area(h)}?",
+           (("Listed as cooking without seed oils " + in_area(h) + ": " + ", ".join(r["name"] for r in sorted(items, key=rank) if r["status"] == "clean") + ". ") if any(r["status"] == "clean" for r in items) else f"None that we list yet. ") + f"In total we cover {len(items)} there: {mix(items)}.")],
          extra_html=glance_html(items, h) + labels_html() + nearby_html(h, b))
     urls.append((path, "0.8"))
     n_hood += 1
@@ -577,7 +614,7 @@ def next_picks(r):
         return ""
     lab = lambda x: "verified in person" if x["verified"] else "confirmed by the restaurant" if x["confirmed"] else "reported"
     more = f'<p><a href="/nyc/{slugify(r["hood"])}/">All {e(r["hood"])} listings</a></p>' if r["hood"] in hood_pages else ""
-    return (f'<section class="info-section"><h2>Listed as cooking without seed oils in {e(where)}</h2>' + "".join(
+    return (f'<section class="info-section"><h2>Listed as cooking without seed oils {e(in_area(where))}</h2>' + "".join(
         f'<p><a href="{url_for("restaurants", x["id"])}">{e(x["name"])}</a>: {e(re.sub(r" *[(](reported|confirmed[^)]*)[)]$", "", x["fat"]))} ({lab(x)})</p>' for x in pool) + more + "</section>")
 
 
@@ -891,8 +928,7 @@ for slug, title, noun, ids in CATEGORIES:
          f"Seed Oil Free {title} in NYC",
          f"{len(items)} NYC {noun}s and what they cook in: {mix(items)}. Each is labeled by how we know. Last updated {TODAY}.",
          "\n".join(card(r) for r in sorted(items, key=rank)),
-         [{"@type": "ItemList", "name": f"Seed oil free {title.lower()} in NYC",
-           "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": rest_ld(r)} for i, r in enumerate(items)]}],
+         clean_list_ld(f"Seed oil free {title.lower()} in NYC", items),
          [("Home", "/"), (f"{title} in NYC", path)],
          [(f"Where can I find a seed oil free {noun} in NYC?",
            f"SeedOilFree lists {len(items)}: " + ", ".join(r["name"] for r in items) + ". Each listing shows the cooking fat and whether we verified it in person, confirmed it with the restaurant, or only have a report."),
@@ -958,7 +994,7 @@ for h in sorted(by_hood):
     if not its:
         continue
     li = "".join(f'<li><a href="{url_for("restaurants", r["id"])}">{e(r["name"])}</a>: {e(r["fat"])} ({label_of(r)})</li>' for r in sorted(its, key=lambda r: (not r["verified"], r["name"])))
-    hood_secs.append(f'<section class="info-section"><h2>Seed oil free food in {e(h)}</h2><ul>{li}</ul>'
+    hood_secs.append(f'<section class="info-section"><h2>Seed oil free food {e(in_area(h))}</h2><ul>{li}</ul>'
                      + (f'<p><a href="/nyc/{slugify(h)}/">All {e(h)} listings →</a></p>' if h in hood_pages else "") + "</section>")
 page(path,
      "Seed Oil Free Food Near Me in NYC: By Neighborhood | SeedOilFree",
@@ -1029,8 +1065,10 @@ if len(uc) >= 3:
 
 # ---------- NYC restaurants that told us they use canola oil (what each kitchen said) ----------
 path = "/nyc/restaurants-that-use-canola-oil/"
-cn_ids = ["cookshop", "estela", "red-rooster-harlem", "boucherie-west-village", "olio-e-piu", "keens-steakhouse", "russ-and-daughters-cafe"]
-cn = [by_id[i] for i in cn_ids if i in by_id]
+# every listing the restaurant answered itself, picked from the listing data so new answers show up here on their own
+answered = [r for r in nyc if re.search(r"confirmed with the restaurant", r["loc"], re.I) and r["status"] != "clean"]
+cn = [r for r in answered if "canola" in r["fat"].lower()]
+cn_fry = [r for r in cn if re.search(r"fryer|frying", r["fat"] + " " + r["note"], re.I)]
 if len(cn) >= 3:
     # keep the homepage's own badge wording (USES SEED OIL) where the listing carries it
     uses_badge = set(re.findall(r'id="([^"]+)"[^>]*>(?:(?!\n    </div>\n).)*?<div class="pill partial">USES SEED OIL</div>', src, re.S))
@@ -1050,9 +1088,9 @@ if len(cn) >= 3:
          [("Which NYC restaurants use canola oil?",
            f"These {len(cn)} told us by email that they use it: {cn_names}. None is listed as seed-oil-free. Estela also named sunflower oil, and Boucherie and Russ & Daughters Cafe said they use other oils or blends as well."),
           ("Which of them use canola oil in the fryer?",
-           "Cookshop, Olio e Più and Russ & Daughters Cafe told us canola oil is used in the fryer. Russ & Daughters Cafe also said it uses olive and canola oil blends in many dishes. Olio e Più said it uses olive oil elsewhere in the kitchen."),
+           f"{', '.join(r['name'] for r in cn_fry)} told us canola oil is used for frying. Boucherie uses it in a blend with other oils, and Brasserie Boulud, Iara and Oxomoco named vegetable oil as well. Russ & Daughters Cafe also said it uses olive and canola oil blends in many dishes. Olio e Più said it uses olive oil elsewhere in the kitchen. The others did not mention the fryer."),
           ("Can these restaurants cook a dish without seed oils?",
-           "Their answers differ. Cookshop said it is still possible to have a meal there without seed oils and to ask your server which dishes can be cooked another way. Estela said it can omit these oils from most dishes but not all, and cannot guarantee zero cross-contamination because seed oils are used in the pans. Red Rooster Harlem asked that you tell your server about your allergy when you arrive. Boucherie said it could not safely accommodate a seed oil allergy. Russ & Daughters Cafe said it has no alternative oil to substitute. Keens and Olio e Più did not say whether dishes can be adjusted."),
+           "Their answers differ. Cookshop said it is still possible to have a meal there without seed oils and to ask your server which dishes can be cooked another way. Estela said it can omit these oils from most dishes but not all, and cannot guarantee zero cross-contamination because seed oils are used in the pans. Red Rooster Harlem asked that you tell your server about your allergy when you arrive. Boucherie said it could not safely accommodate a seed oil allergy. Russ & Daughters Cafe said it has no alternative oil to substitute. Olea can make a few items with only olive oil on request. Brasserie Boulud can prepare certain sautéed dishes in olive oil, but not fried ones. Miss Ada said four dips and one salad are safe. Oxomoco said it may have one or two options, which it would need to confirm with the chef. Iara said it cannot safely accommodate a seed oil allergy. Keens, Olio e Più and Cafe Luxembourg did not say whether dishes can be adjusted."),
           ("Have you verified these in person?",
            "No. Every answer here came from the restaurant by email in November or December 2026, so each is labeled confirmed by the restaurant, not verified in person. Listings can change, so ask the kitchen when you order.")],
          extra_html=labels_html() + '<p><a href="/nyc/no-seed-oil-restaurants/">NYC restaurants listed as seed-oil-free</a> · <a href="/nyc/midtown-steakhouses/">Midtown steakhouses</a> · <a href="/guides/questions-to-ask-restaurants/">Questions to ask a restaurant</a> · <a href="/how-we-verify/">How we verify</a></p>')
@@ -1061,8 +1099,7 @@ if len(cn) >= 3:
 
 # ---------- soybean / vegetable oil (from listing data: restaurants that named it) ----------
 path = "/nyc/restaurants-that-use-soybean-or-vegetable-oil/"
-sv_ids = ["wolfgangs-steakhouse-park-ave", "sarabeths-central-park-south", "win-son", "genesis-house", "iara", "oxomoco", "lincontro-by-rocco"]
-sv = [by_id[i] for i in sv_ids if i in by_id]
+sv = [r for r in answered if re.search(r"soybean|vegetable oil", r["fat"], re.I)]
 if len(sv) >= 3:
     uses_badge_sv = set(re.findall(r'id="([^"]+)"[^>]*>(?:(?!\n    </div>\n).)*?<div class="pill partial">USES SEED OIL</div>', src, re.S))
     def sv_card(r):
@@ -1085,9 +1122,9 @@ if len(sv) >= 3:
           ("Which ones use soybean oil?",
            "Sarabeth's Central Park South uses a soybean-oil blend for fries, sauté and salad dressing, and told us it can sauté with other oils. Win Son said it uses predominantly soybean oil for frying and cooking, plus grapeseed, sesame and rapeseed oil. Genesis House said its kitchen cooks with soybean oil and uses sesame and perilla seed oil as finishing oils."),
           ("Can these restaurants accommodate a seed oil allergy?",
-           "Their answers differ. Iara said canola and vegetable oil are in almost every dish and it cannot safely accommodate a seed oil allergy. Genesis House called its options very limited and asks guests to note the allergy on the reservation. Win Son said a severe seed oil allergy may be tricky to navigate on its menu. Oxomoco said it may have one or two options but would need to review the recipes with the chef. Wolfgang's and Sarabeth's described which parts of the kitchen can be adjusted."),
+           "Their answers differ. Iara said canola and vegetable oil are in almost every dish and it cannot safely accommodate a seed oil allergy. Genesis House called its options very limited and asks guests to note the allergy on the reservation. Win Son said a severe seed oil allergy may be tricky to navigate on its menu. Oxomoco said it may have one or two options but would need to review the recipes with the chef. Brasserie Boulud can prepare certain sautéed dishes in olive oil on request, but not fried dishes. Wolfgang's and Sarabeth's described which parts of the kitchen can be adjusted."),
           ("Have you verified these in person?",
-           "No. Six answers came from the restaurants by email in November or December 2026, and one was told to a diner in person, so each is labeled confirmed with the restaurant, not verified in the kitchen. Listings can change, so ask the kitchen when you order.")],
+           f"No. {len(sv) - 1} answers came from the restaurants by email in November or December 2026, and one was told to a diner in person, so each is labeled confirmed with the restaurant, not verified in the kitchen. Listings can change, so ask the kitchen when you order.")],
          extra_html=labels_html() + '<p><a href="/nyc/restaurants-that-use-canola-oil/">Restaurants that use canola oil</a> · <a href="/nyc/restaurants-that-accommodate-seed-oil-allergy/">Restaurants that work with a seed oil allergy</a> · <a href="/nyc/no-seed-oil-restaurants/">NYC restaurants listed as seed-oil-free</a> · <a href="/guides/questions-to-ask-restaurants/">Questions to ask a restaurant</a> · <a href="/how-we-verify/">How we verify</a></p>')
     urls.append((path, "0.8"))
     cat_links.append(("restaurants-that-use-soybean-or-vegetable-oil", "Restaurants that use soybean or vegetable oil"))
@@ -1115,7 +1152,7 @@ if len(wt) >= 3:
            "Our listings say reviews cite beef tallow for the fries and burgers at both. We have not visited either. Pubkey is listed as partial because it is a bar menu, so other items likely vary."),
           ("How do you know what they cook with?",
            "Each listing carries a label. Verified in person means we visited. Confirmed means the restaurant told us directly. Reported means other sources say so and we have not confirmed it. Ask the kitchen before you order.")],
-         extra_html=glance_html(wt, "the West Village") + labels_html() + '<p><a href="/nyc/west-village/">All West Village listings</a> · <a href="/nyc/tallow-and-duck-fat-fries/">Tallow and duck fat fries</a> · <a href="/nyc/burgers/">Burgers</a> · <a href="/how-we-verify/">How we verify</a></p>')
+         extra_html=glance_html(wt, "West Village") + labels_html() + '<p><a href="/nyc/west-village/">All West Village listings</a> · <a href="/nyc/tallow-and-duck-fat-fries/">Tallow and duck fat fries</a> · <a href="/nyc/burgers/">Burgers</a> · <a href="/how-we-verify/">How we verify</a></p>')
     urls.append((path, "0.8"))
     cat_links.append(("west-village-beef-tallow", "West Village beef tallow"))
 
@@ -1153,7 +1190,7 @@ if len(bt) >= 3:
 
 # ---------- restaurants whose listings say they will work with a seed oil allergy (from listing data) ----------
 path = "/nyc/restaurants-that-accommodate-seed-oil-allergy/"
-ac_ids = ["cookshop", "estela", "red-rooster-harlem", "olea", "lincontro-by-rocco", "levanto"]
+ac_ids = ["cookshop", "estela", "red-rooster-harlem", "olea", "brasserie-boulud", "lincontro-by-rocco", "levanto"]
 ac = [by_id[i] for i in ac_ids if i in by_id]
 if len(ac) >= 3:
     ac_names = ", ".join(r["name"] for r in ac)
@@ -1169,11 +1206,11 @@ if len(ac) >= 3:
          [("Which NYC restaurants said they can work with a seed oil allergy?",
            f"{ac_names}. Each is labeled PARTIAL, not seed-oil-free, because the fryer or some dishes still use seed oil."),
           ("What did each restaurant say?",
-           "Cookshop said the fryer uses canola oil but a meal without seed oils is still possible, so ask your server which dishes can be cooked another way. Estela said it can omit canola and sunflower oils from most dishes but not all, and cannot guarantee zero cross-contamination because seed oils are used in the pans. Red Rooster Harlem asked that you tell your server about your allergy when you arrive. Olea said a few items can be made with only olive oil on request, such as the branzino or sauteed Arctic char, and warned the selection is limited. Levanto said it barely uses seed oils and will use clean tools to avoid cross-contamination, without saying which dishes. L'incontro by Rocco told a diner in person that it can accommodate a seed oil allergy even though the fryer uses vegetable oil."),
+           "Cookshop said the fryer uses canola oil but a meal without seed oils is still possible, so ask your server which dishes can be cooked another way. Estela said it can omit canola and sunflower oils from most dishes but not all, and cannot guarantee zero cross-contamination because seed oils are used in the pans. Red Rooster Harlem asked that you tell your server about your allergy when you arrive. Olea said a few items can be made with only olive oil on request, such as the branzino or sauteed Arctic char, and warned the selection is limited. Levanto said it barely uses seed oils and will use clean tools to avoid cross-contamination, without saying which dishes. Brasserie Boulud said the chef can prepare certain sautéed dishes in olive oil instead, but not deep-fried dishes. L'incontro by Rocco told a diner in person that it can accommodate a seed oil allergy even though the fryer uses vegetable oil."),
           ("Which of these have a seed oil fryer?",
-           "Cookshop (canola), Olea (pure canola) and L'incontro by Rocco (vegetable oil) told us about their fryers. Skip fried items at those three. The other listings did not name a fryer oil."),
+           "Cookshop (canola), Olea (pure canola), Brasserie Boulud (canola and vegetable oil) and L'incontro by Rocco (vegetable oil) told us about their fryers. Skip fried items at those four. The other listings did not name a fryer oil."),
           ("Are any of these verified in person?",
-           "No. Five were confirmed with the restaurant by email, and L'incontro by Rocco was confirmed in person by a diner. None is verified in the kitchen. Listings can change, so tell the staff about your allergy when you order.")],
+           "No. Six were confirmed with the restaurant by email, and L'incontro by Rocco was confirmed in person by a diner. None is verified in the kitchen. Listings can change, so tell the staff about your allergy when you order.")],
          extra_html=labels_html() + '<p><a href="/nyc/restaurants-that-use-canola-oil/">Restaurants that use canola oil</a> · <a href="/nyc/no-seed-oil-restaurants/">NYC restaurants listed as seed-oil-free</a> · <a href="/guides/questions-to-ask-restaurants/">Questions to ask a restaurant</a> · <a href="/how-we-verify/">How we verify</a></p>')
     urls.append((path, "0.8"))
     cat_links.append(("restaurants-that-accommodate-seed-oil-allergy", "Restaurants that work with a seed oil allergy"))
@@ -1217,7 +1254,7 @@ FR_GROUPS = [
      ["santo-taco", "hudson-clearwater", "creamline", "metro-marche", "coqodaq"]),
     ("Canola, vegetable, soybean or sunflower oil",
      ["cookshop", "olea", "cafe-luxembourg", "oxomoco", "russ-and-daughters-cafe", "olio-e-piu", "7th-street-burger",
-      "sarabeths-central-park-south", "wolfgangs-steakhouse-park-ave", "lincontro-by-rocco", "bar-pitti"]),
+      "sarabeths-central-park-south", "wolfgangs-steakhouse-park-ave", "lincontro-by-rocco", "bar-pitti", "brasserie-boulud", "boucherie-west-village", "iara", "win-son"]),
 ]
 fr_groups = [(t, [by_id[i] for i in ids if i in by_id]) for t, ids in FR_GROUPS]
 fr_all = [r for _, g in fr_groups for r in g]
@@ -1245,7 +1282,7 @@ if len(fr_all) >= 3:
          f"What Oil Do NYC Restaurants Fry In? {len(fr_all)} Listings | SeedOilFree",
          f"{len(fr_all)} NYC restaurants and what we have on their fryer or fries: {g_an} animal fat, {g_cu} cultured or avocado oil, {g_sd} canola, vegetable, soybean or sunflower oil. Updated {TODAY}.",
          "What Oil Do NYC Restaurants Fry In?",
-         f"For {len(fr_all)} NYC restaurants, our listings say what the fryer or the fries are cooked in: {g_an} name beef tallow, beef fat or duck fat, {g_cu} name a cultured, fruit or avocado oil, and {g_sd} name canola, vegetable, soybean or sunflower oil. Most are reported, not verified in person, and some cover the fries only, so ask the kitchen. Last updated {TODAY}.",
+         f"For {len(fr_all)} NYC restaurants, our listings say what the fryer or the fries are cooked in: {g_an} name beef tallow, beef fat or duck fat, {g_cu} name a cultured, fruit or avocado oil, and {g_sd} name canola, vegetable, soybean or sunflower oil. {sum(told_us(r) for r in fr_all)} of them told us directly and the rest are reported. {sum(r["verified"] for r in fr_all) or "None"} of the {len(fr_all)} are verified in person, and some cover the fries only, so ask the kitchen. Last updated {TODAY}.",
          fr_body,
          [{"@type": "ItemList", "name": "Fryer oil at NYC restaurants",
            "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": rest_ld(r)} for i, r in enumerate(fr_all)]}],
@@ -1417,13 +1454,6 @@ def write_pins():
     (ROOT / "pins.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel><title>SeedOilFree.io</title><link>https://www.seedoilfree.io/</link><description>What NYC restaurants cook in</description>' + "".join(items) + "</channel></rss>\n", encoding="utf-8")
 write_pins()
 
-# ---------- sitemap ----------
-sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-for p, pr in urls:
-    sm.append(f"  <url><loc>{SITE}{p}</loc><lastmod>{TODAY}</lastmod><priority>{pr}</priority></url>")
-sm.append("</urlset>\n")
-(ROOT / "sitemap.xml").write_text("\n".join(sm), encoding="utf-8")
-
 # ---------- homepage internal links (idempotent) ----------
 A, B = "<!-- seo-browse:start -->", "<!-- seo-browse:end -->"
 blk = [A, '<section class="info-section" id="browse"><h2>Browse seed oil free restaurants</h2><p class="navlinks">']
@@ -1504,7 +1534,14 @@ for node in _g["@graph"]:
                                    for i, r in enumerate(sorted((x for x in nyc if x["status"] == "clean"), key=rank))]
 src = src.replace(_ld.group(1), json.dumps(_g, ensure_ascii=False, indent=1))
 src = re.sub(r"See \d+ chain guides", f"See {len(chains)} chain guides", src)
-(ROOT / "index.html").write_text(src, encoding="utf-8")
+(ROOT / "index.html").write_text(keep_date("/", src, OLD_HOME), encoding="utf-8")
+
+# ---------- sitemap ----------
+sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+for p, pr in urls:
+    sm.append(f"  <url><loc>{SITE}{p}</loc><lastmod>{LASTMOD.get(p, TODAY)}</lastmod><priority>{pr}</priority></url>")
+sm.append("</urlset>\n")
+(ROOT / "sitemap.xml").write_text("\n".join(sm), encoding="utf-8")
 
 print(f"{len(rows)} listings -> {len(urls)} URLs "
       f"({n_hood} neighborhoods, {len(by_borough)} boroughs, {n_rest} restaurants, {n_chain} chains)")

@@ -426,6 +426,7 @@
   .crumbs a, .row-name a { color: inherit; }
   .pill.reported { background: var(--amber-soft); color: var(--amber); }
   .pill.confirmed { background: var(--sage-soft); color: var(--sage); }
+  .sub { margin-bottom: 16px; }
   .navlinks a { display: inline-block; margin: 0 10px 8px 0; }
   html { -webkit-text-size-adjust: 100%; }
   a, button { touch-action: manipulation; }
@@ -433,6 +434,9 @@
     .row-actions .act { font-size: 14px; padding: 11px 16px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
     .row-loc, .row-fat { font-size: 12.5px; }
     .pill, .verified-tag { font-size: 11.5px; }
+    .row { position: relative; }
+    .row .pill { position: absolute; top: 12px; right: 12px; margin: 0; }
+    .row-main .row-name { padding-right: 116px; }
     .row-name a, .navlinks a, .crumbs a { display: inline-block; padding: 8px 0; }
     .top-submit-link { min-height: 40px; display: inline-flex; align-items: center; }
     .page { padding-top: 14px; }
@@ -705,7 +709,7 @@
   <div class="row-main">
     <h3 class="row-name"><a href="/chains/popeyes/">Popeyes</a></h3>
     <div class="row-loc">Nationwide · National chain</div>
-    <div class="row-note">Not confirmed seed-oil-free. We have called one NYC location (1572 3rd Ave, Upper East Side) and are still recording what they said; one outside listing reports beef tallow there. Other NYC locations have not been checked, and franchise kitchens can differ. Ask your location what the fryer uses before you order.</div>
+    <div class="row-note">Not confirmed seed-oil-free. One NYC location (1572 3rd Ave, Upper East Side) told us by phone that its fryer is 100% beef tallow and shared with everything; we did not ask about sauces, biscuits or other items. Other NYC locations have not been checked, and franchise kitchens can differ. Ask your location what the fryer uses before you order.</div>
     <div class="row-fat">Unconfirmed (varies by location)</div>
     
     
