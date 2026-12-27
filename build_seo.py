@@ -27,7 +27,7 @@ ROOT = Path(__file__).parent
 if not (ROOT / "favicon.svg").exists() and (ROOT / "favicon (1).svg").exists():
     shutil.copyfile(ROOT / "favicon (1).svg", ROOT / "favicon.svg")
 SITE = "https://www.seedoilfree.io"
-TODAY = "2026-12-25"
+TODAY = "2026-12-26"
 FORM = "https://docs.google.com/forms/d/e/1FAIpQLScsp772u4Dn8vuZAyEnDB0y6Jvti7MJqHUeB5YC0RHwp_Le4Q/viewform?usp=sharing"
 # Newsletter: set NEWSLETTER_URL to the publication's base URL (e.g. "https://seedoilfree.substack.com")
 # once the Substack exists. While empty, the form falls back to a mailto so nothing is silently lost.
@@ -210,16 +210,30 @@ def newsletter_box(where="site"):
 </section>"""
 
 
-def top_signup():
-    return ("""<form class="nl-top" action="https://seedoilfreenyc.substack.com/api/v1/free?nojs=true" method="post" target="_blank" onsubmit="if(window.gtag)gtag('event','newsletter_signup',{location:'page-top'})">
-    <span class="nl-top-label">Free weekly email: what NYC kitchens told us they cook in</span>
+NL_HOME = "Know before you book: what NYC kitchens told us this week. One free email."
+
+
+def nl_label(path):
+    if path.startswith("/chains/"):
+        return "In New York? Get what the city's kitchens told us, once a week, free."
+    if path.startswith("/restaurants/"):
+        return "Kitchens change their oils. Get the new answers once a week, free."
+    if path.startswith("/guides/") or path == "/free-guide/":
+        return "We ask the kitchens for you. Get their answers once a week, free."
+    return "We ask NYC kitchens what they cook in. Get the new answers once a week, free."
+
+
+def top_signup(path):
+    return ("""<form class="nl-top" action="https://seedoilfreenyc.substack.com/api/v1/free?nojs=true" method="post" target="_blank" onsubmit="if(window.gtag)gtag('event','newsletter_signup',{location:'top '+window.location.pathname})">
+    <span class="nl-top-label">""" + e(nl_label(path)) + """</span>
     <input type="email" name="email" required autocomplete="email" placeholder="you@email.com" aria-label="Email address">
     <button type="submit">Subscribe</button>
   </form>""")
 
 
 def explore_block():
-    links = [("/nyc/restaurants-we-asked/", "What restaurants told us"), ("/nyc/verified-seed-oil-free-restaurants/", "Verified in person"),
+    links = [("/nyc/restaurants-we-asked/", "What restaurants told us"), ("/nyc/fryer-oil-nyc-restaurants/", "What they fry in"),
+             ("/nyc/restaurant-week-seed-oils/", "Restaurant Week 2027"), ("/nyc/verified-seed-oil-free-restaurants/", "Verified in person"),
              ("/nyc/manhattan/", "Manhattan restaurants"), ("/nyc/upper-east-side/", "Upper East Side"),
              ("/nyc/west-village/", "West Village"), ("/nyc/midtown/", "Midtown"),
              ("/nyc/steakhouses/", "Steakhouses"), ("/nyc/tallow-and-duck-fat-fries/", "Tallow and duck fat fries"),
@@ -327,7 +341,7 @@ def page(path, title, desc, h1, intro, body, ld, crumb_items, extra_faq=None, ex
   <p class="crumbs">{crumb_html}</p>
   <h1 class="page-title">{e(h1)}</h1>
   <p class="sub">{intro}</p>
-  {top_signup() if nl else ""}
+  {top_signup(path) if nl else ""}
   <div class="rows">
 {body}
   </div>{extra_block}
@@ -501,12 +515,12 @@ for b, label in BOROUGHS.items():
 # ---------- neighborhood pages ----------
 for h, items in sorted(hood_pages.items()):
     ver = sum(r["verified"] for r in items)
-    names = ", ".join(r["name"] for r in items[:3])
+    hc = sum(1 for r in items if r["status"] == "clean")
     b = hood_borough[h]
     path = f"/nyc/{slugify(h)}/"
     page(path,
-         f"Seed Oil Free Restaurants in {h}, NYC | SeedOilFree",
-         f"What {len(items)} {h} restaurants cook in: {mix(items)}. Updated {TODAY}.",
+         f"Seed Oil Free Restaurants in {h}: {hc} Listed{f', {ver} Verified' if ver else ''} | SeedOilFree" if hc >= 3 else f"Seed Oil Free Restaurants in {h}, NYC | SeedOilFree",
+         f"{hc} {h} restaurants listed as cooking without seed oils{f', {ver} verified in person' if ver else ''}. Best checked first, with the label and what each one cooks in." if hc >= 3 else f"What {len(items)} {h} restaurants cook in: {mix(items)}.",
          f"Seed Oil Free Restaurants in {h}",
          f"What {len(items)} {h} restaurants cook in: {mix(items)}. The cleanest are first. Page updated {TODAY}.",
          "\n".join(card(r) for r in sorted(items, key=rank)),
@@ -520,6 +534,53 @@ for h, items in sorted(hood_pages.items()):
     n_hood += 1
 
 # ---------- restaurant pages ----------
+SEED = re.compile(r"canola|soy|sunflower|vegetable oil|seed oils? used|grapeseed|corn oil|rapeseed|rice (bran )?oil|avoid (the )?fryer|seed oil in", re.I)
+VERDICT = {"the-pizza-box": "For the pizzas and salads, yes."}  # confirmations that cover only part of the menu
+
+
+def told_us(r):
+    return bool(r["confirmed"] or re.search(r"confirmed with the restaurant", r["loc"], re.I) or re.search(r"told (to )?us", r["fat"], re.I))
+
+
+def verdict(r):
+    """Short answer to 'is it seed oil free?', built only from the listing's own label."""
+    if r["id"] in VERDICT:
+        return VERDICT[r["id"]]
+    if r["unknown"]:
+        return "We do not know yet."
+    if r["uses_seed_oil"]:
+        return "No, it uses seed oil." if told_us(r) or r["verified"] else "Reportedly no."
+    if r["status"] != "clean":
+        return "Not fully." if SEED.search(r["fat"] + " " + r["note"]) else "Only partly checked."
+    if r["verified"]:
+        return "Yes, verified in person."
+    if r["confirmed"]:
+        return "Yes, according to the restaurant."
+    return "Reportedly yes."
+
+
+def how_line(r):
+    if r["verified"]:
+        return "We checked this one in person."
+    if told_us(r):
+        return "That comes from the restaurant itself. We have not visited."
+    return "We have not confirmed this with the restaurant yet."
+
+
+def next_picks(r):
+    pool = sorted((x for x in by_hood[r["hood"]] if x["id"] != r["id"] and x["status"] == "clean"), key=rank)[:4]
+    where = r["hood"]
+    if len(pool) < 2:
+        where = BOROUGHS.get(r["area"], "NYC")
+        pool = sorted((x for x in by_borough[r["area"]] if x["id"] != r["id"] and x["status"] == "clean"), key=rank)[:4]
+    if not pool:
+        return ""
+    lab = lambda x: "verified in person" if x["verified"] else "confirmed by the restaurant" if x["confirmed"] else "reported"
+    more = f'<p><a href="/nyc/{slugify(r["hood"])}/">All {e(r["hood"])} listings</a></p>' if r["hood"] in hood_pages else ""
+    return (f'<section class="info-section"><h2>Listed as cooking without seed oils in {e(where)}</h2>' + "".join(
+        f'<p><a href="{url_for("restaurants", x["id"])}">{e(x["name"])}</a>: {e(re.sub(r" *[(](reported|confirmed[^)]*)[)]$", "", x["fat"]))} ({lab(x)})</p>' for x in pool) + more + "</section>")
+
+
 for r in nyc:
     b = r["area"]
     path = url_for("restaurants", r["id"])
@@ -531,22 +592,17 @@ for r in nyc:
         status_line = "Not yet verified in person. See the listing note for what is known."
     else:
         status_line = "Reported as seed-oil-free but not yet verified in person."
-    near = [x for x in by_hood[r["hood"]] if x["id"] != r["id"]][:4]
-    near_html = ""
-    if near:
-        near_html = f'<section class="info-section"><h2>More in {e(r["hood"])}</h2>' + "".join(
-            f'<p><a href="{url_for("restaurants", x["id"])}">{e(x["name"])}</a>: {e(x["fat"])}</p>' for x in near) + "</section>"
-    body = card(r, link=False) + near_html
+    body = card(r, link=False) + next_picks(r)
     page(path,
-         f"Is {r['name']} Seed Oil Free? ({r['hood']}, NYC) | SeedOilFree",
-         f"{r['name']} in {r['hood']}, NYC: {r['fat']}. {status_line}",
+         (lambda a, b: a + b if len(a + b) <= 62 else a)(f"Is {r['name']} Seed Oil Free?", f" {'What It Fries In' if re.search('fr(y|ies)', r['fat'], re.I) else 'What It Cooks In'}"),
+         (lambda a, b: a + b if len(a + b) <= 160 else a)(f"{verdict(r)} {r['name']}, {r['hood']}, NYC: {r['fat'].rstrip('.')}.", f" {how_line(r)}"),
          f"Is {r['name']} Seed Oil Free?",
-         f"{e(r['name'])} in {e(r['hood'])} " + ("is confirmed by the restaurant to cook without seed oils" if r["confirmed"] else "is reported to cook without seed oils" if r["status"] == "clean" and not r["verified"] else status_txt(r)) + f". {status_line}",
+         f"<strong>{e(verdict(r))}</strong> On record for {e(r['name'])} in {e(r['hood'])}: {e(r['fat'].rstrip('.'))}. {e(how_line(r))}",
          body,
          [rest_ld(r)],
          [("Home", "/"), (BOROUGHS.get(b, "NYC"), f"/nyc/{b}/"), (r["name"], path)],
          [(f"What oil does {r['name']} cook with?", f"{r['fat']}. {status_line}"),
-          (f"Is {r['name']} seed oil free?", f"{r['note']}"),
+          (f"Is {r['name']} seed oil free?", f"{verdict(r)} {r['note']}"),
           (f"Does {r['name']} use peanut oil?",
            (f"The oil on record for {r['name']} is: {r['fat']}. " if "peanut" in r["fat"].lower()
             else f"Our listing for {r['name']} does not mention peanut oil. The oil on record is: {r['fat']}. ") + status_line)])
@@ -1185,6 +1241,30 @@ if len(fr_all) >= 3:
     urls.append((path, "0.8"))
     cat_links.append(("fryer-oil-nyc-restaurants", "Fryer oil at NYC restaurants"))
 
+# ---------- Restaurant Week (dates from nyctourism.com/rw, checked 2026-12-26; no participation claims) ----------
+path = "/nyc/restaurant-week-seed-oils/"
+RW_IDS = ["lusardis", "hearth", "ecce", "frena", "daddies", "4-charles-prime-rib", "cote-korean-steakhouse", "motek", "pil-pil", "loi-estiatorio"]
+rw = sorted((by_id[i] for i in RW_IDS if i in by_id and by_id[i]["status"] == "clean" and (by_id[i]["verified"] or by_id[i]["confirmed"])), key=rank)
+if len(rw) >= 3:
+    rw_v = sum(r["verified"] for r in rw)
+    page(path,
+         "NYC Restaurant Week 2027 Without Seed Oils: How to Book | SeedOilFree",
+         "Restaurant Week runs January 19 to February 11, 2027, and booking opens January 6 at 10 AM. What to ask about the oil, and places to check first.",
+         "NYC Restaurant Week 2027 Without Seed Oils",
+         f"NYC Restaurant Week runs January 19 to February 11, 2027. Reservations open January 6 at 10 AM ET, when the official restaurant list goes up. A set menu gives you fewer choices, so ask about the oil before you book. Below are the questions and {len(rw)} sit-down places from our directory to look for on the list.",
+         "\n".join(card(r) for r in rw),
+         [{"@type": "ItemList", "name": "Sit-down NYC restaurants listed as cooking without seed oils",
+           "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": rest_ld(r)} for i, r in enumerate(rw)]}],
+         [("Home", "/"), ("Restaurant Week 2027", path)],
+         [("When is NYC Restaurant Week winter 2027?", "January 19 to February 11, 2027. Reservations open January 6 at 10 AM ET. Saturdays are excluded and Sundays are optional for restaurants, according to NYC Tourism."),
+          ("Are these restaurants taking part in Restaurant Week?", "We do not know yet. The official list opens January 6. These are places from our directory that we verified in person or that confirmed with us, so check the list for them."),
+          ("What should I ask before booking a set menu?", "Ask what the kitchen fries in, what it sears and sautés with, and what is in the dressings and sauces. Then ask whether the set menu can be made without canola, soybean or vegetable oil.")],
+         extra_html='<section class="info-section"><h2>Send this before you book</h2><p>"Hi, I would like to book for Restaurant Week. Which dishes on the set menu are cooked without canola, soybean or vegetable oil? Is anything finished or dressed with them?"</p><p>Ask by email or in the reservation note, a day or more ahead, so the kitchen has time to answer.</p></section>'
+         + f'<section class="info-section"><h2>How we picked these</h2><p>{rw_v} of the {len(rw)} are verified in person and {len(rw) - rw_v} told us directly. We do not say any of them is taking part. Check the <a href="https://www.nyctourism.com/rw" target="_blank" rel="noopener">official Restaurant Week page</a> from January 6.</p></section>'
+         + labels_html() + '<p><a href="/nyc/restaurants-we-asked/">What restaurants told us</a> · <a href="/nyc/fryer-oil-nyc-restaurants/">What they fry in</a> · <a href="/guides/questions-to-ask-restaurants/">All the questions to ask</a></p>')
+    urls.append((path, "0.8"))
+    cat_links.insert(0, ("restaurant-week-seed-oils", "Restaurant Week 2027"))
+
 # ---------- for restaurants (free badge and sticker) ----------
 path = "/for-restaurants/"
 fr_body = """<section class="info-section"><h2>Free, and it never changes your label</h2>
@@ -1365,7 +1445,7 @@ if ".pill.reported" not in src:
 TA, TB = "<!-- nl-top:start -->", "<!-- nl-top:end -->"
 nl_top = TA + """
   <form class="nl-top" action="https://seedoilfreenyc.substack.com/api/v1/free?nojs=true" method="post" target="_blank" onsubmit="if(window.gtag)gtag('event','newsletter_signup',{location:'home-top'})">
-    <span class="nl-top-label">Free weekly email: what NYC kitchens told us they cook in</span>
+    <span class="nl-top-label">""" + NL_HOME + """</span>
     <input type="email" name="email" required autocomplete="email" placeholder="you@email.com" aria-label="Email address">
     <button type="submit">Subscribe</button>
   </form>
