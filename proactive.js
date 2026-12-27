@@ -3,7 +3,14 @@
   var FORM = 'https://docs.google.com/forms/d/e/1FAIpQLScsp772u4Dn8vuZAyEnDB0y6Jvti7MJqHUeB5YC0RHwp_Le4Q/viewform?usp=sharing';
   var css = document.createElement('style');
   css.textContent = '.row-actions button.act{font:inherit;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid var(--sage);color:var(--sage);background:transparent;cursor:pointer}' +
-    '.row-actions a.act.verify{border-style:dashed}';
+    '.row-actions a.act.verify{border-style:dashed}' +
+    '.row-actions button.act.save.on{background:var(--sage-soft)}' +
+    '.list-bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:50;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-radius:16px;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}' +
+    '.list-bar[hidden]{display:none}.list-bar span{flex:1}.list-bar a{color:var(--bg);padding:12px 8px}' +
+    '.list-bar button{font:inherit;border:0;border-radius:11px;padding:12px 14px;min-height:44px;background:var(--bg);color:var(--ink);cursor:pointer}' +
+    '.list-banner{background:var(--sage-soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 14px}' +
+    '.list-banner p{margin:0 0 10px;font-weight:700;font-size:15px}' +
+    '.list-banner button{font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:8px 14px;margin:0 8px 0 0;border-radius:11px;border:1px solid var(--sage);background:transparent;color:var(--sage);cursor:pointer}';
   document.head.appendChild(css);
 
   function track(name, params) { try { if (window.gtag) window.gtag('event', name, params || {}); } catch (e) {} }
@@ -35,6 +42,88 @@
     return location.href.split('#')[0];
   }
 
+  // ---- Saved list: kept in this browser only, shared as a plain link (/?list=id,id) ----
+  var KEY = 'sof_list', mem = [], home = location.pathname === '/' || location.pathname === '/index.html';
+  var rowCount = document.querySelectorAll('.row').length, buttons = {}, bar, banner;
+  function clean(a) {
+    var seen = {};
+    return (Array.isArray(a) ? a : []).filter(function (x) {
+      if (typeof x !== 'string' || !/^[a-z0-9-]{1,80}$/.test(x) || seen['_' + x]) return false;
+      seen['_' + x] = 1; return true;
+    }).slice(0, 30);
+  }
+  function getList() { try { return clean(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch (e) { return mem; } }
+  function setList(a) { mem = clean(a); try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} paint(); }
+  function listUrl(a) { return location.origin + '/?list=' + a.join(','); }
+  function rowId(row) {
+    if (row.id) return row.id;
+    var a = row.querySelector('.row-name a'), m = (a ? a.getAttribute('href') : location.pathname).match(/^\/(?:restaurants|chains)\/([a-z0-9-]+)\/?$/);
+    return m ? m[1] : '';
+  }
+  function addSave(box, id, name) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'act save';
+    b.addEventListener('click', function () {
+      var l = getList(), on = l.indexOf(id) > -1;
+      if (!on && l.length >= 30) return;
+      track(on ? 'unsave_spot' : 'save_spot', { restaurant: name });
+      setList(on ? l.filter(function (x) { return x !== id; }) : l.concat(id));
+    });
+    b._name = name; (buttons[id] = buttons[id] || []).push(b); box.appendChild(b);
+  }
+  function paint() {
+    var l = getList();
+    Object.keys(buttons).forEach(function (id) {
+      var on = l.indexOf(id) > -1;
+      buttons[id].forEach(function (b) {
+        b.textContent = on ? 'Saved ✓' : 'Save'; b.classList.toggle('on', on);
+        b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', 'Save ' + b._name + ' to my list');
+      });
+    });
+    if (!l.length) { if (bar) bar.hidden = true; document.body.style.paddingBottom = ''; return; }
+    if (!bar) {
+      bar = document.createElement('div'); bar.className = 'list-bar'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'My list');
+      var t = document.createElement('span'), v = document.createElement('a'), s = document.createElement('button');
+      v.textContent = 'View'; s.type = 'button'; s.textContent = 'Send to a friend';
+      s.addEventListener('click', function () {
+        var a = getList(), url = listUrl(a), text = 'Where should we eat? ' + a.length + (a.length === 1 ? ' NYC spot' : ' NYC spots') + ', with what each one cooks in.';
+        track('share_list', { count: a.length });
+        if (navigator.share) { navigator.share({ title: 'My SeedOilFree list', text: text, url: url }).catch(function () {}); return; }
+        copyText(url, function () { s.textContent = 'Link copied'; setTimeout(function () { s.textContent = 'Send to a friend'; }, 1800); });
+      });
+      bar.append(t, v, s); document.body.appendChild(bar);
+    }
+    bar.hidden = false; bar.children[0].textContent = l.length + ' saved'; bar.children[1].href = '/?list=' + l.join(',');
+    document.body.style.paddingBottom = '84px';
+  }
+  window.closeList = function () {
+    if (!banner) return;
+    banner.remove(); banner = null; window._list = null;
+    try { history.replaceState(null, '', '/'); } catch (e) {}
+  };
+  function openList() {
+    var raw = home && new URLSearchParams(location.search).get('list');
+    if (!raw || typeof window.applyFilters !== 'function') return;
+    var ids = clean(raw.split(',')).filter(function (id) { var r = document.getElementById(id); return r && r.classList.contains('row'); });
+    if (!ids.length) return;
+    window._list = new Set(ids);
+    banner = document.createElement('div'); banner.className = 'list-banner';
+    var t = document.createElement('p'), all = document.createElement('button');
+    t.textContent = ids.length + (ids.length === 1 ? ' place' : ' places') + ' on this list. Each one shows what it cooks in and how we know.';
+    all.type = 'button'; all.textContent = 'See all NYC restaurants';
+    all.addEventListener('click', function () { window.closeList(); window.applyFilters(); });
+    banner.append(t);
+    if (ids.some(function (x) { return getList().indexOf(x) < 0; })) {
+      var keep = document.createElement('button'); keep.type = 'button'; keep.textContent = 'Save this list';
+      keep.addEventListener('click', function () { setList(getList().concat(ids)); keep.remove(); track('keep_list', { count: ids.length }); });
+      banner.append(keep);
+    }
+    banner.append(all);
+    document.getElementById('rows').before(banner);
+    window.applyFilters(); track('open_list', { count: ids.length });
+    banner.scrollIntoView({ block: 'start' });
+  }
+
   document.querySelectorAll('.row').forEach(function (row) {
     var main = row.querySelector('.row-main');
     if (!main) return;
@@ -64,7 +153,10 @@
       if (navigator.share) { navigator.share({ title: name, text: text, url: url }).catch(function () {}); return; }
       copyText(url, function () { var o = share.textContent; share.textContent = 'Link copied'; setTimeout(function () { share.textContent = o; }, 1800); });
     });
-    box.appendChild(share);
+    var id = rowId(row);
+    if (id) addSave(box, id, name);
+    // lists show Save (the saved list has its own Send button); a restaurant's own page shows both
+    if (!id || rowCount === 1) box.appendChild(share);
 
     var pill = row.querySelector('.pill.reported');
     if (pill) {
@@ -84,4 +176,6 @@
       box.appendChild(ask);
     }
   });
+  paint();
+  openList();
 })();

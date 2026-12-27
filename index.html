@@ -2621,6 +2621,7 @@ function trackSearch(q) {
 }
 
 function resetFilters() {
+  window._list = null; if (window.closeList) closeList();
   window._crave = null; if (window.syncCrave) syncCrave();
   ['stateFilter', 'areaFilter', 'statusFilter', 'typeFilter'].forEach(id => {
     document.getElementById(id).value = 'all';
@@ -2639,7 +2640,7 @@ function applyFilters(keep) {
   const typeF = document.getElementById('typeFilter').value;
   let visibleCount = 0;
   // With nothing picked, the homepage is about NYC restaurants. Search or the filters bring in chains and other cities.
-  const nycOnly = !q && stateF === 'all' && typeF === 'all' && !window._crave;
+  const nycOnly = !q && stateF === 'all' && typeF === 'all' && !window._crave && !window._list;
   const ordered = Array.from(rowsBox.querySelectorAll('.row'));
   let fourth = null;
 
@@ -2649,7 +2650,8 @@ function applyFilters(keep) {
     const matchesStatus = statusF === 'all' || row.dataset.status === statusF;
     const matchesType = typeF === 'all' || row.dataset.type === typeF;
     const matchesCrave = !window._crave || window._crave.has(row.id);
-    const show = matchesState && matchesArea && matchesStatus && matchesType && matchesCrave && matchesQuery(row, q)
+    const matchesList = !window._list || window._list.has(row.id);
+    const show = matchesList && matchesState && matchesArea && matchesStatus && matchesType && matchesCrave && matchesQuery(row, q)
       && (!nycOnly || (row.dataset.state === 'NY' && row.dataset.type !== 'chain'));
     if (show) visibleCount++;
     row.classList.toggle('hidden', !show || visibleCount > shown);
