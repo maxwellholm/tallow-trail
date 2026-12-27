@@ -665,6 +665,7 @@ for r in chains:
 
 ch_sorted = sorted(chains, key=lambda r: (r["status"] != "clean", r["status"], r["name"]))
 ch_clean = [r for r in chains if r["status"] == "clean" and not r["uses_seed_oil"]]
+ch_ver = [r for r in chains if r["verified"]]
 ch_part = [r for r in chains if r["status"] == "partial" and not r["uses_seed_oil"]]
 ch_hack = [r for r in chains if r["status"] == "hack"]
 names = lambda L: ", ".join(r["name"] for r in L)
@@ -672,13 +673,13 @@ CH_LABEL = {"clean": "Listed as seed-oil-free", "partial": "Partial", "hack": "O
 ch_table = ('<section class="info-section"><h2>Chain comparison</h2><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px">'
             '<thead><tr><th align="left">Chain</th><th align="left">Status</th><th align="left">Oil on record</th></tr></thead><tbody>'
             + "".join(f'<tr><td style="padding:6px 8px 6px 0"><a href="{url_for("chains", r["id"])}">{e(r["name"])}</a></td>'
-                      f'<td style="padding:6px 8px 6px 0">{e(CH_LABEL[r["status"]])}</td><td style="padding:6px 0">{e(r["fat"])}</td></tr>' for r in ch_sorted)
-            + '</tbody></table></div><p style="font-size:13px">Chain statuses come from each chain\'s public information and reports, not from our own visits, and practices can vary by location. Ask your store.</p></section>')
+                      f'<td style="padding:6px 8px 6px 0">{e(CH_LABEL[r["status"]] + (", verified in person" if r["verified"] else ""))}</td><td style="padding:6px 0">{e(r["fat"])}</td></tr>' for r in ch_sorted)
+            + '</tbody></table></div><p style="font-size:13px">At chains marked verified in person, we visited and asked what they cook in. The other statuses come from public information and reports. Practices can vary by location, so ask your store.</p></section>')
 page("/chains/",
      "Seed Oil Free Chain Restaurants: Which Chains Are Clean? | SeedOilFree",
      f"{len(ch_clean)} of {len(chains)} chains are listed as cooking without seed oils. See which, plus partial chains and how to order around the rest.",
      "Which Chain Restaurants Are Seed Oil Free?",
-     f"{len(ch_clean)} of the {len(chains)} chains we list are listed as cooking without seed oils: {e(names(ch_clean))}. {len(ch_part)} are partial and {len(ch_hack)} are order-around only. These come from public information, not our own visits.",
+     f"{len(ch_clean)} of the {len(chains)} chains we list are listed as cooking without seed oils: {e(names(ch_clean))}. {len(ch_part)} are partial and {len(ch_hack)} are order-around only. We visited {len(ch_ver)} and asked what they cook in; the rest come from public information.",
      ch_table + "\n".join(card(r) for r in ch_sorted),
      [], [("Home", "/"), ("Chains", "/chains/")],
      [("Which chain restaurants cook without seed oils?",
@@ -699,7 +700,7 @@ verify_body = f"""<section class="info-section"><h2>What the labels mean</h2>
 <p><strong>CONFIRMED</strong> means the restaurant told us directly, by phone or email, that it cooks without seed oils. We have not visited yet, so it is not verified in person.</p>
 <p><strong>REPORTED</strong> means the restaurant is listed as seed-oil-free by other sources but we have not confirmed it yet.</p></section>
 <section class="info-section"><h2>Where unverified listings come from</h2>
-<p>Reported listings come from other seed oil free directories, community posts, and press coverage. We show them because they can help you, and we label them so you know they are unconfirmed. Chain listings come from public databases and community reports, and they can change.</p></section>
+<p>Reported listings come from other seed oil free directories, community posts, and press coverage. We show them because they can help you, and we label them so you know they are unconfirmed. Chain listings come from public databases and community reports unless they are marked verified in person, and they can change.</p></section>
 <section class="info-section"><h2>Corrections and new listings</h2>
 <p>Readers help keep the directory accurate. If a listing is wrong, or you know a spot we are missing, send it through the <a href="{FORM}" target="_blank" rel="noopener">restaurant submission form</a> with the restaurant name, neighborhood, and what oil it cooks with.</p></section>
 <section class="info-section"><h2>Limits</h2>
