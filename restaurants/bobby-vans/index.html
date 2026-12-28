@@ -26,7 +26,9 @@
 <meta property="og:description" content="No, it uses seed oil. Bobby Van’s, Midtown, NYC: Butter on request for some items; fried items not adjustable.">
 <meta property="og:image" content="https://www.seedoilfree.io/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.seedoilfree.io/"}, {"@type": "ListItem", "position": 2, "name": "Manhattan", "item": "https://www.seedoilfree.io/nyc/manhattan/"}, {"@type": "ListItem", "position": 3, "name": "Bobby Van’s", "item": "https://www.seedoilfree.io/restaurants/bobby-vans/"}]}, {"@type": "Restaurant", "name": "Bobby Van’s", "url": "https://www.seedoilfree.io/restaurants/bobby-vans/", "description": "They told us by email (Nov 2026) that some items can be cooked in butter instead of oil on request. That does not apply to anything fried. Ask your server when you order. Not verified in person.", "address": {"@type": "PostalAddress", "addressLocality": "New York", "addressRegion": "NY", "addressCountry": "US", "streetAddress": "2026"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What oil does Bobby Van’s cook with?", "acceptedAnswer": {"@type": "Answer", "text": "Butter on request for some items; fried items not adjustable. Not yet verified in person. See the listing note for what is known."}}, {"@type": "Question", "name": "Is Bobby Van’s seed oil free?", "acceptedAnswer": {"@type": "Answer", "text": "No, it uses seed oil. They told us by email (Nov 2026) that some items can be cooked in butter instead of oil on request. That does not apply to anything fried. Ask your server when you order. Not verified in person."}}, {"@type": "Question", "name": "Does Bobby Van’s use peanut oil?", "acceptedAnswer": {"@type": "Answer", "text": "Our listing for Bobby Van’s does not mention peanut oil. The oil on record is: Butter on request for some items; fried items not adjustable. Not yet verified in person. See the listing note for what is known."}}]}]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.seedoilfree.io/"}, {"@type": "ListItem", "position": 2, "name": "Manhattan", "item": "https://www.seedoilfree.io/nyc/manhattan/"}, {"@type": "ListItem", "position": 3, "name": "Midtown", "item": "https://www.seedoilfree.io/nyc/midtown/"}, {"@type": "ListItem", "position": 4, "name": "Bobby Van’s", "item": "https://www.seedoilfree.io/restaurants/bobby-vans/"}]}, {"@type": "Restaurant", "name": "Bobby Van’s", "url": "https://www.seedoilfree.io/restaurants/bobby-vans/", "description": "They told us by email (Nov 2026) that some items can be cooked in butter instead of oil on request. That does not apply to anything fried. Ask your server when you order. Not verified in person.", "address": {"@type": "PostalAddress", "addressLocality": "New York", "addressRegion": "NY", "addressCountry": "US", "streetAddress": "2026"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What oil does Bobby Van’s cook with?", "acceptedAnswer": {"@type": "Answer", "text": "Butter on request for some items; fried items not adjustable. Not yet verified in person. See the listing note for what is known."}}, {"@type": "Question", "name": "Is Bobby Van’s seed oil free?", "acceptedAnswer": {"@type": "Answer", "text": "No, it uses seed oil. They told us by email (Nov 2026) that some items can be cooked in butter instead of oil on request. That does not apply to anything fried. Ask your server when you order. Not verified in person."}}]}]}</script>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -424,11 +426,14 @@
   .home-intro { margin: 0 0 14px; font-size: 14px; line-height: 1.5; }
   .home-intro p { margin: 0 0 6px; }
   .home-intro a { color: var(--ink); text-decoration: underline; }
+  .row-name a { color: inherit; text-decoration: none; }
+  .row-name a:hover { text-decoration: underline; }
 
   .crumbs { font-size: 13px; color: var(--ink-soft); margin: 0 0 14px; }
   .crumbs a, .row-name a { color: inherit; }
   .pill.reported { background: var(--amber-soft); color: var(--amber); }
   .pill.confirmed { background: var(--sage-soft); color: var(--sage); }
+  .sub { margin-bottom: 16px; }
   .navlinks a { display: inline-block; margin: 0 10px 8px 0; }
   html { -webkit-text-size-adjust: 100%; }
   a, button { touch-action: manipulation; }
@@ -436,6 +441,9 @@
     .row-actions .act { font-size: 14px; padding: 11px 16px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
     .row-loc, .row-fat { font-size: 12.5px; }
     .pill, .verified-tag { font-size: 11.5px; }
+    .row { position: relative; }
+    .row .pill { position: absolute; top: 12px; right: 12px; margin: 0; }
+    .row-main .row-name { padding-right: 116px; }
     .row-name a, .navlinks a, .crumbs a { display: inline-block; padding: 8px 0; }
     .top-submit-link { min-height: 40px; display: inline-flex; align-items: center; }
     .page { padding-top: 14px; }
@@ -450,7 +458,7 @@
 .nl-top button { padding: 9px 16px; border: 0; border-radius: 10px; font: inherit; font-weight: 700; background: var(--ink); color: var(--bg); cursor: pointer; }
 .explore { margin: 28px 0 8px; }
 .explore h2 { font-size: 18px; margin: 0 0 8px; }
-.explore a { display: inline-block; margin: 0 12px 8px 0; }
+.explore a { display: inline-block; margin: 0 12px 8px 0; color: var(--sage); }
 
   .nl-box { background: var(--sage-soft); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; margin: 28px 0; }
   .nl-box .title { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 18px; margin: 0 0 6px; }
@@ -478,7 +486,7 @@
     <div class="header-right"><a class="top-submit-link" href="https://docs.google.com/forms/d/e/1FAIpQLScsp772u4Dn8vuZAyEnDB0y6Jvti7MJqHUeB5YC0RHwp_Le4Q/viewform?usp=sharing" target="_blank" rel="noopener">Suggest a spot</a></div>
   </header>
   <main>
-  <p class="crumbs"><a href="/">Home</a> › <a href="/nyc/manhattan/">Manhattan</a> › Bobby Van’s</p>
+  <p class="crumbs"><a href="/">Home</a> › <a href="/nyc/manhattan/">Manhattan</a> › <a href="/nyc/midtown/">Midtown</a> › Bobby Van’s</p>
   <h1 class="page-title">Is Bobby Van’s Seed Oil Free?</h1>
   <p class="sub"><strong>No, it uses seed oil.</strong> On record for Bobby Van’s in Midtown: Butter on request for some items; fried items not adjustable. That comes from the restaurant itself. We have not visited.</p>
   <form class="nl-top" action="https://seedoilfreenyc.substack.com/api/v1/free?nojs=true" method="post" target="_blank" onsubmit="if(window.gtag)gtag('event','newsletter_signup',{location:'top '+window.location.pathname})">
@@ -500,7 +508,7 @@
   <div class="pill partial">USES SEED OIL</div>
 </div><section class="info-section"><h2>Listed as cooking without seed oils in Midtown</h2><p><a href="/restaurants/blue-park-kitchen/">Blue Park Kitchen</a>: Fully seed-oil-free (verified in person)</p><p><a href="/restaurants/loi-estiatorio/">Loi Estiatorio</a>: Olive oil only, no frying (confirmed by the restaurant)</p><p><a href="/restaurants/crema-gourmet/">Crema Gourmet</a>: Olive oil, butter, avocado oil (reported)</p><p><a href="/restaurants/glaze-teriyaki/">Glaze Teriyaki</a>: Zero Acre cultured oil (reported)</p><p><a href="/nyc/midtown/">All Midtown listings</a></p></section>
   </div>
-  <section class="info-section"><h2>Common questions</h2><h3>What oil does Bobby Van’s cook with?</h3><p>Butter on request for some items; fried items not adjustable. Not yet verified in person. See the listing note for what is known.</p><h3>Is Bobby Van’s seed oil free?</h3><p>No, it uses seed oil. They told us by email (Nov 2026) that some items can be cooked in butter instead of oil on request. That does not apply to anything fried. Ask your server when you order. Not verified in person.</p><h3>Does Bobby Van’s use peanut oil?</h3><p>Our listing for Bobby Van’s does not mention peanut oil. The oil on record is: Butter on request for some items; fried items not adjustable. Not yet verified in person. See the listing note for what is known.</p></section>
+  <section class="info-section"><h2>Common questions</h2><h3>What oil does Bobby Van’s cook with?</h3><p>Butter on request for some items; fried items not adjustable. Not yet verified in person. See the listing note for what is known.</p><h3>Is Bobby Van’s seed oil free?</h3><p>No, it uses seed oil. They told us by email (Nov 2026) that some items can be cooked in butter instead of oil on request. That does not apply to anything fried. Ask your server when you order. Not verified in person.</p></section>
   <section class="nl-box" id="newsletter-signup" aria-labelledby="nl-title-page">
   <div class="title" id="nl-title-page">The Oil Report: what NYC kitchens told us this week</div>
   <p>One short email a week: a restaurant we checked, one question to ask the kitchen, and a place to double-check. Every listing carries its label: verified in person, confirmed by the restaurant, or reported.</p>
@@ -511,7 +519,7 @@
   </form>
   <p class="nl-fine">Free. No spam. Unsubscribe anytime. <a href="/newsletter/">See what you'll get</a></p>
 </section>
-  <section class="explore"><h2>Keep exploring</h2><p><a href="/nyc/restaurants-we-asked/">What restaurants told us</a><a href="/nyc/fryer-oil-nyc-restaurants/">What they fry in</a><a href="/nyc/restaurant-week-seed-oils/">Restaurant Week 2027</a><a href="/nyc/verified-seed-oil-free-restaurants/">Verified in person</a><a href="/nyc/manhattan/">Manhattan restaurants</a><a href="/nyc/upper-east-side/">Upper East Side</a><a href="/nyc/west-village/">West Village</a><a href="/nyc/midtown/">Midtown</a><a href="/nyc/steakhouses/">Steakhouses</a><a href="/nyc/tallow-and-duck-fat-fries/">Tallow and duck fat fries</a><a href="/chains/">Chain restaurant guides</a><a href="/free-guide/">Free eat-out cheat sheet</a><a href="/guides/where-seed-oils-hide-in-restaurants/">Where seed oils hide</a><a href="/newsletter/">The Oil Report</a><a href="/for-restaurants/">For restaurants</a><a href="/press/">Press</a></p></section>
+  <section class="explore"><h2>Keep exploring</h2><p><a href="/nyc/restaurants-we-asked/">What restaurants told us</a><a href="/nyc/fryer-oil-nyc-restaurants/">What they fry in</a><a href="/nyc/restaurant-week-seed-oils/">Restaurant Week 2027</a><a href="/nyc/verified-seed-oil-free-restaurants/">Verified in person</a><a href="/nyc/manhattan/">Manhattan restaurants</a><a href="/nyc/upper-east-side/">Upper East Side</a><a href="/nyc/west-village/">West Village</a><a href="/nyc/midtown/">Midtown</a><a href="/nyc/brooklyn/">Brooklyn restaurants</a><a href="/nyc/seed-oil-free-food-near-me/">Seed oil free food near me</a><a href="/nyc/beef-tallow-restaurants/">Beef tallow restaurants</a><a href="/nyc/tallow-and-duck-fat-fries/">Beef tallow fries</a><a href="/nyc/steakhouses/">Steakhouses</a><a href="/nyc/burgers/">Burgers</a><a href="/nyc/pizza-and-italian/">Pizza and Italian</a><a href="/nyc/mediterranean/">Mediterranean and Greek</a><a href="/nyc/healthy-bowls/">Healthy bowls</a><a href="/nyc/cafes-and-sweets/">Cafes and sweets</a><a href="/chains/">Chain restaurant guides</a><a href="/free-guide/">Free eat-out cheat sheet</a><a href="/guides/what-are-seed-oils/">What are seed oils?</a><a href="/guides/where-seed-oils-hide-in-restaurants/">Where seed oils hide</a><a href="/guides/steakhouse-seed-oils/">What to ask a steakhouse</a><a href="/nyc/restaurants-that-accommodate-seed-oil-allergy/">Seed oil allergy: who can help</a><a href="/newsletter/">The Oil Report</a><a href="/for-restaurants/">For restaurants</a><a href="/press/">Press</a></p></section>
   <section class="submit-box">
     <div class="title">Know a spot that's missing?</div>
     <p>Tell us the name, neighborhood, and what oil they cook with. We label every listing so you know whether we have verified it in person.</p>
