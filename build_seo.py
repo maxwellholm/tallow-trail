@@ -27,7 +27,7 @@ ROOT = Path(__file__).parent
 if not (ROOT / "favicon.svg").exists() and (ROOT / "favicon (1).svg").exists():
     shutil.copyfile(ROOT / "favicon (1).svg", ROOT / "favicon.svg")
 SITE = "https://www.seedoilfree.io"
-TODAY = "2026-12-27"
+TODAY = "2026-12-28"
 FORM = "https://docs.google.com/forms/d/e/1FAIpQLScsp772u4Dn8vuZAyEnDB0y6Jvti7MJqHUeB5YC0RHwp_Le4Q/viewform?usp=sharing"
 # Newsletter: set NEWSLETTER_URL to the publication's base URL (e.g. "https://seedoilfree.substack.com")
 # once the Substack exists. While empty, the form falls back to a mailto so nothing is silently lost.
@@ -1481,9 +1481,25 @@ if ".nl-top {" not in src:
   .nl-top input[type=email] { flex: 1 1 180px; min-width: 0; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 16px; background: var(--bg); color: var(--ink); }
   .nl-top button { padding: 9px 16px; border: 0; border-radius: 10px; font: inherit; font-weight: 700; background: var(--ink); color: var(--bg); cursor: pointer; }
 </style>""", 1)
+# answer-first homepage intro (idempotent): top picks from data-status clean listings only
+IA, IB = "<!-- home-intro:start -->", "<!-- home-intro:end -->"
+_top = [r for r in sorted(nso, key=rank) if r["verified"]][:5]
+_intro = (IA + '\n  <section class="home-intro"><p><strong>Seed oil free restaurants in NYC:</strong> '
+          f'{len(nso)} are listed as cooking without seed oils ({nso_ver} verified in person, {nso_conf} confirmed by the restaurant, '
+          f'{nso_rep} reported, not yet verified). Tap <em>Near me</em> to sort by distance.</p>'
+          '<p class="hi-picks"><strong>Checked in person first:</strong> '
+          + ", ".join(f'<a href="{url_for("restaurants", r["id"])}">{e(r["name"])}</a> ({e(r["hood"])})' for r in _top)
+          + '. <a href="/nyc/verified-seed-oil-free-restaurants/">All verified spots</a> · <a href="/nyc/no-seed-oil-restaurants/">Full list with a comparison table</a> · '
+          f'<a href="/nyc/manhattan/">Manhattan</a> · <a href="/nyc/restaurants-we-asked/">What {len(asked)} kitchens told us</a></p></section>\n  ' + IB)
+if IA in src:
+    src = re.sub(re.escape(IA) + ".*?" + re.escape(IB), _intro.replace("\\", "\\\\"), src, flags=re.S)
+else:
+    src = src.replace('\n  <h2 class="sr-only">Restaurant listings</h2>', "\n  " + _intro + '\n\n  <h2 class="sr-only">Restaurant listings</h2>', 1)
+if ".home-intro {" not in src:
+    src = src.replace("</style>", "  .home-intro { margin: 0 0 14px; font-size: 14px; line-height: 1.5; }\n  .home-intro p { margin: 0 0 6px; }\n  .home-intro a { color: var(--ink); text-decoration: underline; }\n</style>", 1)
 # homepage title/description: keep the listing count current and within length limits
 _c = sum(1 for r in nyc if r["status"] == "clean")
-_title = f"Seed Oil Free Restaurants Near Me in NYC: {_c} Spots | SeedOilFree"
+_title = f"Seed Oil Free Restaurants Near Me, NYC: {_c} Listed, {n_ver} Verified"
 _desc = (f"{_c} NYC restaurants listed as cooking without seed oils, {n_ver} verified in person, plus what "
          f"{len(nyc) - _c} more told us or are reported to use. Sort by Near me.")
 _share = f"What {len(nyc)} NYC restaurants actually cook in. {n_ver} verified in person, every one labeled by how we know."
