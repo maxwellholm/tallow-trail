@@ -26,7 +26,7 @@
 <meta property="og:description" content="What 2 Greenpoint restaurants cook in: 1 listed as cooking without seed oils (1 reported), 1 that uses seed oil.">
 <meta property="og:image" content="https://www.seedoilfree.io/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.seedoilfree.io/"}, {"@type": "ListItem", "position": 2, "name": "Brooklyn", "item": "https://www.seedoilfree.io/nyc/brooklyn/"}, {"@type": "ListItem", "position": 3, "name": "Greenpoint", "item": "https://www.seedoilfree.io/nyc/greenpoint/"}]}, {"@type": "ItemList", "name": "Seed oil free restaurants in Greenpoint", "itemListElement": [{"@type": "ListItem", "position": 1, "item": {"@type": "Restaurant", "name": "Oxomoco", "url": "https://www.seedoilfree.io/restaurants/oxomoco/", "description": "They told us by email (Dec 2026): “we use canola and vegetable oil in our fryer and in almost all of our dishes.” They said they may have one or two options, including a dessert, but would need to review the recipes with the chef to confirm, and they could not review every dish. Listed so you know before you go. Not verified in person.", "address": {"@type": "PostalAddress", "addressLocality": "Greenpoint", "addressRegion": "NY", "addressCountry": "US"}}}, {"@type": "ListItem", "position": 2, "item": {"@type": "Restaurant", "name": "Taqueria Ramirez", "url": "https://www.seedoilfree.io/restaurants/taqueria-ramirez/", "description": "Clean Bites Mike (@cleanbites_mikes on Instagram) reports the taqueria is fully seed oil free. He does not name the fat it cooks in, so ask. Reported, not yet confirmed with the restaurant or visited by us.", "address": {"@type": "PostalAddress", "addressLocality": "Brooklyn", "addressRegion": "NY", "addressCountry": "US", "streetAddress": "94 Franklin St"}}}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What are the best seed oil free restaurants in Greenpoint?", "acceptedAnswer": {"@type": "Answer", "text": "Listed as cooking without seed oils in Greenpoint: Taqueria Ramirez. In total we cover 2 there: 1 listed as cooking without seed oils (1 reported), 1 that uses seed oil."}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://www.seedoilfree.io/"}, {"@type": "ListItem", "position": 2, "name": "Brooklyn", "item": "https://www.seedoilfree.io/nyc/brooklyn/"}, {"@type": "ListItem", "position": 3, "name": "Greenpoint", "item": "https://www.seedoilfree.io/nyc/greenpoint/"}]}, {"@type": "ItemList", "name": "Seed oil free restaurants in Greenpoint", "itemListElement": [{"@type": "ListItem", "position": 1, "item": {"@type": "Restaurant", "name": "Taqueria Ramirez", "url": "https://www.seedoilfree.io/restaurants/taqueria-ramirez/", "description": "Clean Bites Mike (@cleanbites_mikes on Instagram) reports the taqueria is fully seed oil free. He does not name the fat it cooks in, so ask. Reported, not yet confirmed with the restaurant or visited by us.", "address": {"@type": "PostalAddress", "addressLocality": "Brooklyn", "addressRegion": "NY", "addressCountry": "US", "streetAddress": "94 Franklin St"}}}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What are the best seed oil free restaurants in Greenpoint?", "acceptedAnswer": {"@type": "Answer", "text": "Listed as cooking without seed oils in Greenpoint: Taqueria Ramirez. In total we cover 2 there: 1 listed as cooking without seed oils (1 reported), 1 that uses seed oil."}}]}]}</script>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;600;700&family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -429,6 +429,7 @@
   .crumbs a, .row-name a { color: inherit; }
   .pill.reported { background: var(--amber-soft); color: var(--amber); }
   .pill.confirmed { background: var(--sage-soft); color: var(--sage); }
+  .sub { margin-bottom: 16px; }
   .navlinks a { display: inline-block; margin: 0 10px 8px 0; }
   html { -webkit-text-size-adjust: 100%; }
   a, button { touch-action: manipulation; }
@@ -436,6 +437,9 @@
     .row-actions .act { font-size: 14px; padding: 11px 16px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
     .row-loc, .row-fat { font-size: 12.5px; }
     .pill, .verified-tag { font-size: 11.5px; }
+    .row { position: relative; }
+    .row .pill { position: absolute; top: 12px; right: 12px; margin: 0; }
+    .row-main .row-name { padding-right: 116px; }
     .row-name a, .navlinks a, .crumbs a { display: inline-block; padding: 8px 0; }
     .top-submit-link { min-height: 40px; display: inline-flex; align-items: center; }
     .page { padding-top: 14px; }

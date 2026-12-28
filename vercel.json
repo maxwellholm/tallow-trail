@@ -1,5 +1,8 @@
 {
   "redirects": [
-    { "source": "/nyc/west-village-beef-tallow", "destination": "/nyc/beef-tallow-restaurants/", "permanent": true }
+    {"source": "/nyc/west-village-beef-tallow", "destination": "/nyc/beef-tallow-restaurants/", "permanent": true},
+    {"source": "/nyc/west-village-beef-tallow/", "destination": "/nyc/beef-tallow-restaurants/", "permanent": true},
+    {"source": "/tallow-trail-v5.html", "destination": "/", "permanent": true},
+    {"source": "/tallow-trail-v6.html", "destination": "/", "permanent": true}
   ]
 }
