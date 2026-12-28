@@ -269,7 +269,7 @@ def explore_block():
              ("/nyc/restaurant-week-seed-oils/", "Restaurant Week 2027"), ("/nyc/verified-seed-oil-free-restaurants/", "Verified in person"),
              ("/nyc/manhattan/", "Manhattan restaurants"), ("/nyc/upper-east-side/", "Upper East Side"),
              ("/nyc/west-village/", "West Village"), ("/nyc/midtown/", "Midtown"),
-             ("/nyc/brooklyn/", "Brooklyn restaurants"), ("/nyc/seed-oil-free-food-near-me/", "Seed oil free food near me"),
+             ("/nyc/brooklyn/", "Brooklyn restaurants"), ("/nyc/queens/", "Queens restaurants"), ("/nyc/staten-island/", "Staten Island"), ("/nyc/seed-oil-free-food-near-me/", "Seed oil free food near me"),
              ("/nyc/beef-tallow-restaurants/", "Beef tallow restaurants"), ("/nyc/tallow-and-duck-fat-fries/", "Beef tallow fries"),
              ("/nyc/steakhouses/", "Steakhouses"), ("/nyc/burgers/", "Burgers"), ("/nyc/pizza-and-italian/", "Pizza and Italian"),
              ("/nyc/mediterranean/", "Mediterranean and Greek"), ("/nyc/healthy-bowls/", "Healthy bowls"), ("/nyc/cafes-and-sweets/", "Cafes and sweets"),
@@ -281,7 +281,7 @@ def explore_block():
              ("/guides/what-are-seed-oils/", "What are seed oils?"),
              ("/guides/where-seed-oils-hide-in-restaurants/", "Where seed oils hide"),
              ("/guides/steakhouse-seed-oils/", "What to ask a steakhouse"), ("/nyc/restaurants-that-accommodate-seed-oil-allergy/", "Seed oil allergy: who can help"),
-             ("/newsletter/", "The Oil Report"), ("/for-restaurants/", "For restaurants"),
+             ("/updates/", "New listings and corrections"), ("/newsletter/", "The Oil Report"), ("/for-restaurants/", "For restaurants"),
              ("/press/", "Press")]
     return '<section class="explore"><h2>Keep exploring</h2><p>' + "".join(f'<a href="{u}">{t}</a>' for u, t in links) + "</p></section>"
 
@@ -740,7 +740,7 @@ for r in nyc:
 # (group name, matching NYC topic page, its link text, chain ids)
 CHAIN_GROUPS = [
     ("Burger chains", "/nyc/burgers/", "NYC burger spots", ["elevation-burger", "steak-n-shake", "hopdoddy-burger-bar", "culver-s", "five-guys", "shake-shack", "in-n-out", "mcdonalds"]),
-    ("Bowls, salads and burritos", "/nyc/healthy-bowls/", "NYC bowl and salad spots", ["true-food-kitchen", "sweetgreen", "crisp-green", "corelife-eatery", "chipotle", "cava", "dig"]),
+    ("Bowls, salads and burritos", "/nyc/healthy-bowls/", "NYC bowl and salad spots", ["true-food-kitchen", "sweetgreen", "crisp-green", "corelife-eatery", "chipotle", "cava", "dig", "naya"]),
     ("Chicken and wings", "/nyc/fryer-oil-nyc-restaurants/", "What NYC restaurants fry in", ["popeyes", "el-pollo-loco", "buffalo-wild-wings", "chick-fil-a"]),
     ("Steakhouse chains", "/nyc/steakhouses/", "NYC steakhouses", ["texas-roadhouse", "outback-steakhouse"]),
     ("Pizza, subs and donuts", "/nyc/pizza-and-italian/", "NYC pizza and Italian spots", ["blaze-pizza", "penn-station-east-coast-subs", "jersey-mikes", "dunkin-krispy-kreme"]),
@@ -756,7 +756,8 @@ def chain_oil(r):
     return r["fat"].split(". Source:")[0].rstrip(".")
 
 
-CHAIN_VERDICT = {"cava": "No, it blends sunflower oil into many recipes."}  # we cannot yet say which items avoid it
+CHAIN_VERDICT = {"cava": "No, it blends sunflower oil into many recipes.",
+                 "naya": "No, it uses canola oil in most recipes."}  # we cannot yet say which items avoid it
 
 
 def chain_verdict(r):
@@ -960,7 +961,9 @@ GUIDES = [
   "Canola, soybean, sunflower, corn, cottonseed, safflower and grapeseed oil are seed oils. Olive and avocado oil come from fruit, and butter, tallow and lard are animal fats. A few, like peanut and rice bran, depend on whose list you use.",
   """<section class="info-section"><h2>Oils people mean by "seed oils"</h2>
 <ul>
-<li><strong>Canola oil</strong> (rapeseed)</li><li><strong>Soybean oil</strong></li><li><strong>Sunflower oil</strong></li><li><strong>Safflower oil</strong></li>
+<li><strong>Canola oil</strong> (rapeseed). See <a href="/nyc/restaurants-that-use-canola-oil/">NYC restaurants that use canola oil</a>.</li>
+<li><strong>Soybean oil</strong>. See <a href="/nyc/restaurants-that-use-soybean-or-vegetable-oil/">NYC restaurants that use soybean or vegetable oil</a>.</li>
+<li><strong>Sunflower oil</strong></li><li><strong>Safflower oil</strong></li>
 <li><strong>Corn oil</strong></li><li><strong>Cottonseed oil</strong></li><li><strong>Grapeseed oil</strong></li>
 </ul>
 <p>"Vegetable oil" is usually one of these or a blend of them, so ask which one.</p></section>
@@ -1356,6 +1359,30 @@ if len(bt) >= 3:
          extra_html=glance_html(bt, "this list") + labels_html() + '<p><a href="/nyc/tallow-and-duck-fat-fries/">Tallow and duck fat fries</a> · <a href="/nyc/burgers/">Burgers</a> · <a href="/nyc/no-seed-oil-restaurants/">No seed oil restaurants</a> · <a href="/how-we-verify/">How we verify</a></p>')
     urls.append((path, "0.8"))
     cat_links.append(("beef-tallow-restaurants", "Beef tallow restaurants"))
+
+# ---------- change log (from the homepage CHANGES feed, which search engines only see as script) ----------
+HOME_HTML = (ROOT / "index.html").read_text(encoding="utf-8")
+CHANGES = []
+_page_of = {**{r["id"]: url_for("restaurants", r["id"]) for r in nyc}, **{r["id"]: url_for("chains", r["id"]) for r in chains}}
+for d, cid, href, q, t in re.findall(r"""^    \{ d: '([\d-]+)', id: (null|'[^']+')(?:, href: '([^']+)')?, t: (['"])(.*)\4 \},?$""", HOME_HTML, re.M):
+    t = re.sub(r"\\u([0-9a-fA-F]{4})", lambda m: chr(int(m[1], 16)), t).replace("\\'", "'").replace('\\"', '"')
+    cid = cid.strip("'")
+    CHANGES.append((d, href or _page_of.get(cid), t))
+assert len(CHANGES) == len(re.findall(r"^    \{ d: '", HOME_HTML, re.M)), "a CHANGES entry did not parse"
+path = "/updates/"
+up_days = "".join(
+    f'<h3>{datetime.fromisoformat(d):%B} {int(d[8:])}, {d[:4]}</h3><ul>'
+    + "".join(f'<li>{e(t)}{f' <a href="{u}">See the page</a>' if u else ""}</li>' for dd, u, t in CHANGES if dd == d) + "</ul>"
+    for d in sorted({c[0] for c in CHANGES}, reverse=True))
+page(path,
+     "New Seed Oil Free Listings and Corrections in NYC | SeedOilFree",
+     f"What changed on SeedOilFree: {len(CHANGES)} dated updates with new NYC restaurants, chain guides, corrections and removals, newest first.",
+     "New Listings and Corrections",
+     "Restaurants we added, corrected or removed, newest first. When a kitchen changes its oil or we get something wrong, it goes here.",
+     "", [{"@type": "CollectionPage", "name": "SeedOilFree updates", "url": SITE + path}],
+     [("Home", "/"), ("Updates", path)],
+     extra_html=f'<section class="info-section"><h2>Updates</h2>{up_days}</section><p>Know something that changed? <a href="{FORM}" target="_blank" rel="noopener">Tell us</a>. See also <a href="/how-we-verify/">how we verify</a>.</p>')
+urls.append((path, "0.6"))
 
 # ---------- one page per cooking fat (from listing data) ----------
 for slug, h1, fat, rx, extra, para in FAT_PAGES:

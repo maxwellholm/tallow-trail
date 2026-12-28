@@ -2381,6 +2381,17 @@
       <div class="pill hack">HACK ONLY</div>
     </div>
 
+    <div class="row" id="naya" data-state="ALL" data-status="hack" data-type="chain" data-area="ALL">
+      <div class="row-icon">🧆</div>
+      <div class="row-main">
+        <h3 class="row-name"><a href="/chains/naya/">NAYA</a></h3>
+        <div class="row-loc">New York, New Jersey, Connecticut, Massachusetts and Pennsylvania · Chain</div>
+        <div class="row-note">Reported by the chain, never verified by us. NAYA's own FAQ (checked Dec 28, 2026) says that across most of its recipes it uses "canola oil and a pomace oil blend (90% canola and 10% olive oil)," and that it uses sunflower oil in its hummus. It does not say which recipes have no seed oil, so ask before you build a bowl and ask what is in the dressing. The FAQ also says prep areas and equipment are shared, which matters if you have an allergy.</div>
+        <div class="row-fat">Canola oil and a 90% canola, 10% olive pomace blend in most recipes; sunflower oil in the hummus. Source: eatnaya.com/faqs</div>
+      </div>
+      <div class="pill hack">HACK ONLY</div>
+    </div>
+
     <div class="row" id="mcdonalds" data-state="ALL" data-status="hack" data-type="chain" data-area="ALL">
       <div class="row-icon">🍟</div>
       <div class="row-main">
@@ -2465,7 +2476,7 @@
   </div>
   <button type="button" class="show-more" id="showMore" hidden>Show more</button>
   <p class="order-note">Order, Call and Directions go straight to the restaurant or the map. We earn nothing from them.</p>
-  <p class="chain-link"><a href="/chains/">Eating at a chain? See 25 chain guides →</a></p>
+  <p class="chain-link"><a href="/chains/">Eating at a chain? See 26 chain guides →</a></p>
   <!-- nl-top:start -->
   <form class="nl-top" action="https://seedoilfreenyc.substack.com/api/v1/free?nojs=true" method="post" target="_blank" onsubmit="if(window.gtag)gtag('event','newsletter_signup',{location:'home-top'})">
     <span class="nl-top-label">Know before you book: what NYC kitchens told us this week. One free email.</span>
@@ -2830,7 +2841,7 @@ applyFilters();
   var NAMES = { steak: '\ud83e\udd69 Steak', burgers: '\ud83c\udf54 Burgers', pizza: '\ud83c\udf55 Pizza & Italian', med: '\ud83e\uded3 Mediterranean', bowls: '\ud83e\udd57 Bowls & healthy', cafe: '\u2615 Caf\u00e9 & sweets' };
   var TIER = { CLEAN: 0, CONFIRMED: 1, REPORTED: 2, PARTIAL: 3, UNCONFIRMED: 4, 'HACK ONLY': 5, 'USES SEED OIL': 5 };
   var CHANGES = [
-    { d: '2026-12-28', id: null, t: 'Four chain guides added as HACK ONLY, from published information and never verified by us: DIG (canola in most sides, per its own ingredient list), CAVA (sunflower and olive oil blend), McDonald\u2019s (canola-blend fryer oil) and Jersey Mike\u2019s (olive oil blend reported to be mostly soybean or canola).' },
+    { d: '2026-12-28', id: null, href: '/chains/', t: 'Five chain guides added as HACK ONLY, from published information and never verified by us: DIG (canola in most sides, per its own ingredient list), CAVA (sunflower and olive oil blend), NAYA (mostly canola, per its own FAQ), McDonald\u2019s (canola-blend fryer oil) and Jersey Mike\u2019s (olive oil blend reported to be mostly soybean or canola).' },
     { d: '2026-12-27', id: null, href: '/chains/', t: 'True Food Kitchen, Sweetgreen, Crisp & Green, Elevation Burger, Blaze Pizza and CoreLife Eatery are now marked verified in person: we visited and asked what they cook in. Other locations can differ.' },
     { d: '2026-12-26', id: 'lil-frankie-s', t: 'Lil\u2019 Frankie\u2019s (East Village) moved from REPORTED to PARTIAL: reports say to avoid the fried items, so it does not belong on the clean list. We have not confirmed it with the restaurant.' },
     { d: '2026-12-26', id: 'brasserie-boulud', t: 'Brasserie Boulud (Upper West Side) added as PARTIAL, in the restaurant\u2019s own words: canola and vegetable oil for cooking and deep-frying; the chef can prepare certain saut\u00e9ed dishes in olive oil on request, not fried dishes. Not verified in person.' },
@@ -2938,7 +2949,7 @@ applyFilters();
       meta.appendChild(el('b', null, 'SeedOilFree'));
       meta.appendChild(el('span', null, '@seedoilfree.io \u00b7 ' + new Date(x.t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'America/New_York' })));
       body.appendChild(meta);
-      var p = el('p', 'rc-text'), href = c.href || (c.id && byId[c.id] ? '/restaurants/' + c.id + '/' : null);
+      var p = el('p', 'rc-text'), href = c.href || (c.id && byId[c.id] ? (byId[c.id].dataset.type === 'chain' ? '/chains/' : '/restaurants/') + c.id + '/' : null);
       if (href) { var a = el('a', null, c.t); a.href = href; p.appendChild(a); } else { p.textContent = c.t; }
       body.appendChild(p);
       var kind = /removed/i.test(c.t) ? 'Removed' : /corrected|wording updated|now PARTIAL|moved from/i.test(c.t) ? 'Corrected' : 'New';
