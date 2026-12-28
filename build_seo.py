@@ -273,6 +273,10 @@ def explore_block():
              ("/nyc/beef-tallow-restaurants/", "Beef tallow restaurants"), ("/nyc/tallow-and-duck-fat-fries/", "Beef tallow fries"),
              ("/nyc/steakhouses/", "Steakhouses"), ("/nyc/burgers/", "Burgers"), ("/nyc/pizza-and-italian/", "Pizza and Italian"),
              ("/nyc/mediterranean/", "Mediterranean and Greek"), ("/nyc/healthy-bowls/", "Healthy bowls"), ("/nyc/cafes-and-sweets/", "Cafes and sweets"),
+             ("/nyc/asian/", "Asian restaurants"), ("/nyc/fried-chicken/", "Fried chicken"), ("/nyc/tacos-and-mexican/", "Tacos and Mexican"),
+             ("/nyc/olive-oil-restaurants/", "Cooks with olive oil"), ("/nyc/avocado-oil-restaurants/", "Cooks with avocado oil"),
+             ("/nyc/zero-acre-cultured-oil-restaurants/", "Zero Acre and cultured oil"),
+             ("/guides/is-it-a-seed-oil/", "Which oils are seed oils?"),
              ("/chains/", "Chain restaurant guides"), ("/free-guide/", "Free eat-out cheat sheet"),
              ("/guides/what-are-seed-oils/", "What are seed oils?"),
              ("/guides/where-seed-oils-hide-in-restaurants/", "Where seed oils hide"),
@@ -607,7 +611,35 @@ CATEGORIES = [
      ["blue-park-kitchen", "matter", "rooted", "springbone-kitchen", "impact-kitchen", "isle-of-us", "daily-sprouts-cafe", "fuel-fever", "spring-cafe-aspen", "the-protein-shop", "pura-vida-nolita", "metro-marche"]),
     ("cafes-and-sweets", "Cafes and Sweets", "cafe or sweets shop",
      ["goodsugar", "crema-gourmet", "isle-of-us", "daily-sprouts-cafe", "pi-bakerie", "sunday-morning", "francesco-soho", "ground-support-cafe", "agavi-juice-bar"]),
+    ("asian", "Asian Restaurants", "Asian restaurant",
+     ["cote-korean-steakhouse", "glaze-teriyaki", "coqodaq", "win-son", "sushi-noz", "genesis-house"]),
+    ("fried-chicken", "Fried Chicken", "fried chicken spot",
+     ["burgerhead", "creamline", "coqodaq", "popeyes-upper-east-side"]),
+    ("tacos-and-mexican", "Tacos and Mexican Food", "taco or Mexican spot",
+     ["santo-taco", "taqueria-ramirez", "oxomoco"]),
 ]
+# Pages about one cooking fat, filled from each listing's fat line. Only listings labeled seed-oil-free,
+# plus any partial ids named here because the fat is what their fryer runs on.
+# (slug, page heading, fat in a sentence, pattern, partial ids, extra paragraph)
+FAT_PAGES = [
+    ("olive-oil-restaurants", "Restaurants That Cook With Olive Oil in NYC", "olive oil", re.compile(r"olive oil|EVOO", re.I), [],
+     '"Olive oil" on a menu can mean a blend. Ask whether the kitchen uses pure olive oil and whether the fryer uses something else. '
+     '<a href="/restaurants/olio-e-piu/">Olio e Pi&ugrave;</a>, <a href="/restaurants/bar-pitti/">Bar Pitti</a> and <a href="/restaurants/wolfgangs-steakhouse-park-ave/">Wolfgang\'s</a> '
+     'are not on this list: each is listed with olive oil in the kitchen and a seed oil or vegetable oil in the fryer.'),
+    ("avocado-oil-restaurants", "Restaurants That Cook With Avocado Oil in NYC", "avocado oil", re.compile(r"avocado oil", re.I), [],
+     'Avocado oil is pressed from the fruit, so most people who avoid seed oils are fine with it. Restaurants often use it next to other fats, so ask what the fryer and the dressings use. '
+     'See <a href="/guides/is-it-a-seed-oil/">which cooking oils count as seed oils</a>.'),
+    ("zero-acre-cultured-oil-restaurants", "Zero Acre and Cultured Oil Restaurants in NYC", "Zero Acre, cultured or fera fruit oil",
+     re.compile(r"zero acre|cultured oil|fera fruit", re.I), ["coqodaq"],
+     'These are newer fryer oils that some kitchens use in place of canola or soybean oil. Coqodaq told us its fryer uses a cultured oil derived from fera fruit oil, but a few of its dishes contain seed oil, so it is listed as partial. '
+     '<a href="/chains/shake-shack/">Shake Shack</a> said in 2023 that it was testing Zero Acre oil at two NYC Shacks. We do not know whether that test is still running.'),
+]
+
+
+def fat_items(rx, extra):
+    return [r for r in nyc if (r["status"] == "clean" and rx.search(r["fat"])) or r["id"] in extra]
+
+
 bt_ids = ["4-charles-prime-rib", "daddies", "hearth", "burgerhead", "saffron-indian-cuisine", "massis", "smasha", "springy-burgers", "the-buttery",
           "pubkey", "dynamo-room", "balthazar", "popeyes-upper-east-side", "the-binc"]
 
@@ -618,6 +650,7 @@ def also_on(r):
              for slug, title, _, ids in CATEGORIES if r["id"] in ids]
     if r["id"] in bt_ids:
         links.append(("/nyc/beef-tallow-restaurants/", "Beef tallow restaurants in NYC"))
+    links += [(f"/nyc/{slug}/", h1) for slug, h1, _, rx, extra, _ in FAT_PAGES if r in fat_items(rx, extra)]
     if r["verified"]:
         links.append(("/nyc/verified-seed-oil-free-restaurants/", "Restaurants we verified in person"))
     if not links:
@@ -706,11 +739,11 @@ for r in nyc:
 # ---------- chain pages ----------
 # (group name, matching NYC topic page, its link text, chain ids)
 CHAIN_GROUPS = [
-    ("Burger chains", "/nyc/burgers/", "NYC burger spots", ["elevation-burger", "steak-n-shake", "hopdoddy-burger-bar", "culver-s", "five-guys", "shake-shack", "in-n-out"]),
-    ("Bowls, salads and burritos", "/nyc/healthy-bowls/", "NYC bowl and salad spots", ["true-food-kitchen", "sweetgreen", "crisp-green", "corelife-eatery", "chipotle"]),
+    ("Burger chains", "/nyc/burgers/", "NYC burger spots", ["elevation-burger", "steak-n-shake", "hopdoddy-burger-bar", "culver-s", "five-guys", "shake-shack", "in-n-out", "mcdonalds"]),
+    ("Bowls, salads and burritos", "/nyc/healthy-bowls/", "NYC bowl and salad spots", ["true-food-kitchen", "sweetgreen", "crisp-green", "corelife-eatery", "chipotle", "cava", "dig"]),
     ("Chicken and wings", "/nyc/fryer-oil-nyc-restaurants/", "What NYC restaurants fry in", ["popeyes", "el-pollo-loco", "buffalo-wild-wings", "chick-fil-a"]),
     ("Steakhouse chains", "/nyc/steakhouses/", "NYC steakhouses", ["texas-roadhouse", "outback-steakhouse"]),
-    ("Pizza, subs and donuts", "/nyc/pizza-and-italian/", "NYC pizza and Italian spots", ["blaze-pizza", "penn-station-east-coast-subs", "dunkin-krispy-kreme"]),
+    ("Pizza, subs and donuts", "/nyc/pizza-and-italian/", "NYC pizza and Italian spots", ["blaze-pizza", "penn-station-east-coast-subs", "jersey-mikes", "dunkin-krispy-kreme"]),
 ]
 chain_by_id = {r["id"]: r for r in chains}
 _grouped = [i for g in CHAIN_GROUPS for i in g[3]]
@@ -723,7 +756,12 @@ def chain_oil(r):
     return r["fat"].split(". Source:")[0].rstrip(".")
 
 
+CHAIN_VERDICT = {"cava": "No, it blends sunflower oil into many recipes."}  # we cannot yet say which items avoid it
+
+
 def chain_verdict(r):
+    if r["id"] in CHAIN_VERDICT:
+        return CHAIN_VERDICT[r["id"]]
     if "unconfirmed" in r["fat"].lower():
         return "Not confirmed."
     if r["status"] == "clean":
@@ -916,6 +954,37 @@ GUIDES = [
    ("Is a butter-basted steak seed oil free?", "Not always. A steak can be seared in a neutral oil and finished with butter, so ask what it is seared in."),
    ("What should I order at a steakhouse to avoid seed oils?", "Ask for the steak cooked in butter if possible, choose baked, steamed or roasted sides, and ask what is in the fryer and sauces."),
    ("Is the fryer at a steakhouse shared?", "It often is. Ask what oil is in the fryer and which items share it.")]),
+ ("is-it-a-seed-oil", "Is It a Seed Oil? Avocado, Peanut, Palm, Rice Bran and More",
+  "Which cooking oils are seed oils and which are not: canola, soybean, peanut, sesame, rice bran, palm, coconut, avocado and olive oil, sorted.",
+  "Is It a Seed Oil? Common Cooking Oils, Sorted",
+  "Canola, soybean, sunflower, corn, cottonseed, safflower and grapeseed oil are seed oils. Olive and avocado oil come from fruit, and butter, tallow and lard are animal fats. A few, like peanut and rice bran, depend on whose list you use.",
+  """<section class="info-section"><h2>Oils people mean by "seed oils"</h2>
+<ul>
+<li><strong>Canola oil</strong> (rapeseed)</li><li><strong>Soybean oil</strong></li><li><strong>Sunflower oil</strong></li><li><strong>Safflower oil</strong></li>
+<li><strong>Corn oil</strong></li><li><strong>Cottonseed oil</strong></li><li><strong>Grapeseed oil</strong></li>
+</ul>
+<p>"Vegetable oil" is usually one of these or a blend of them, so ask which one.</p></section>
+<section class="info-section"><h2>Oils that depend on whose list you use</h2>
+<ul>
+<li><strong>Rice bran oil</strong> comes from the outer layer of the rice grain. Many seed oil lists include it, and so do our listings.</li>
+<li><strong>Peanut oil</strong> comes from a legume. Some people avoid it with the seed oils and some do not, so our listings name it and you can decide.</li>
+<li><strong>Sesame oil</strong> is pressed from seeds. It is often used in small amounts for flavor, and people differ on whether they avoid it.</li>
+</ul></section>
+<section class="info-section"><h2>Fats that are not seed oils</h2>
+<ul>
+<li><strong>Olive oil</strong> is pressed from the fruit. See <a href="/nyc/olive-oil-restaurants/">NYC restaurants that cook with olive oil</a>.</li>
+<li><strong>Avocado oil</strong> is pressed from the fruit. See <a href="/nyc/avocado-oil-restaurants/">NYC restaurants that cook with avocado oil</a>.</li>
+<li><strong>Coconut oil</strong> comes from the white flesh, and <strong>palm oil</strong> from the fruit. Neither is usually counted as a seed oil.</li>
+<li><strong>Beef tallow, duck fat, lard, butter and ghee</strong> are animal fats. See <a href="/nyc/beef-tallow-restaurants/">beef tallow restaurants in NYC</a>.</li>
+<li><strong>Cultured oil</strong>, such as Zero Acre, is made by fermentation. See <a href="/nyc/zero-acre-cultured-oil-restaurants/">where NYC kitchens use it</a>.</li>
+</ul></section>
+<section class="info-section"><h2>Why the name on the menu is not enough</h2>
+<p>An "olive oil blend" can be mostly another oil. <a href="/chains/cava/">CAVA</a> says it blends sunflower oil with its olive oil in many recipes. Ask whether the oil is pure, and ask about the fryer separately. Whether to avoid any of these is a personal choice, and we do not make health claims.</p></section>""",
+  [("Is avocado oil a seed oil?", "No. Avocado oil is pressed from the fruit of the avocado, not the seed."),
+   ("Is peanut oil a seed oil?", "It depends on whose list you use. Peanuts are legumes, and some people avoid peanut oil along with the seed oils while others do not."),
+   ("Is rice bran oil a seed oil?", "Many seed oil lists include it. It comes from the outer layer of the rice grain, and our listings treat it as one to know about."),
+   ("Is palm oil a seed oil?", "Not usually. Palm oil comes from the fruit of the oil palm. Palm kernel oil is a separate oil that comes from the kernel."),
+   ("Is olive oil a seed oil?", "No. Olive oil is pressed from the olive fruit. Ask whether a restaurant uses pure olive oil or a blend.")]),
 ]
 guide_links = []
 for slug, title, desc, h1, intro, body_html, faqs in GUIDES:
@@ -1287,6 +1356,34 @@ if len(bt) >= 3:
          extra_html=glance_html(bt, "this list") + labels_html() + '<p><a href="/nyc/tallow-and-duck-fat-fries/">Tallow and duck fat fries</a> · <a href="/nyc/burgers/">Burgers</a> · <a href="/nyc/no-seed-oil-restaurants/">No seed oil restaurants</a> · <a href="/how-we-verify/">How we verify</a></p>')
     urls.append((path, "0.8"))
     cat_links.append(("beef-tallow-restaurants", "Beef tallow restaurants"))
+
+# ---------- one page per cooking fat (from listing data) ----------
+for slug, h1, fat, rx, extra, para in FAT_PAGES:
+    items = sorted(fat_items(rx, extra), key=rank)
+    if len(items) < 3:
+        continue
+    path = f"/nyc/{slug}/"
+    fv = [r for r in items if r["verified"]]
+    lead = f"{len(items)} NYC listings name {fat}: {', '.join(r['name'] for r in items[:4])}{' and more' if len(items) > 4 else ''}. "
+    page(path,
+         f"{h1} ({len(items)}) | SeedOilFree",
+         lead + "See which fat each one uses and how we know.",
+         h1,
+         f"{e(lead)}{e(mix(items))}. Last updated {TODAY}.",
+         "\n".join(card(r) for r in items),
+         clean_list_ld(h1, items),
+         [("Home", "/"), (h1, path)],
+         [(f"Which NYC restaurants cook with {fat}?",
+           f"Our listings name {fat} at " + "; ".join(f"{r['name']} ({r['hood']}): {r['fat']}" for r in items) + "."),
+          ("Which of these are verified in person?",
+           (", ".join(r["name"] for r in fv) + (" is" if len(fv) == 1 else " are") + " verified in person. The others are" if fv else "None yet. They are")
+           + " confirmed by the restaurant or reported by other sources, and each listing says which."),
+          ("Could the kitchen still use another oil?",
+           "Yes. A listing names the fats we have on record, and a sauce, dressing or fryer can differ. Ask the kitchen before you order.")],
+         extra_html=f'<section class="info-section"><h2>Before you go</h2><p>{para}</p></section>' + glance_html(items, "this list") + labels_html()
+         + '<p><a href="/nyc/beef-tallow-restaurants/">Beef tallow restaurants</a> · <a href="/nyc/no-seed-oil-restaurants/">No seed oil restaurants</a> · <a href="/nyc/fryer-oil-nyc-restaurants/">What NYC restaurants fry in</a></p>')
+    urls.append((path, "0.8"))
+    cat_links.append((slug, h1.replace(" in NYC", "")))
 
 # ---------- restaurants whose listings say they will work with a seed oil allergy (from listing data) ----------
 path = "/nyc/restaurants-that-accommodate-seed-oil-allergy/"
