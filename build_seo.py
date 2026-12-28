@@ -1490,7 +1490,7 @@ _intro = (IA + '\n  <section class="home-intro"><p><strong>Seed oil free restaur
           '<p class="hi-picks"><strong>Checked in person first:</strong> '
           + ", ".join(f'<a href="{url_for("restaurants", r["id"])}">{e(r["name"])}</a> ({e(r["hood"])})' for r in _top)
           + '. <a href="/nyc/verified-seed-oil-free-restaurants/">All verified spots</a> · <a href="/nyc/no-seed-oil-restaurants/">Full list with a comparison table</a> · '
-          f'<a href="/nyc/manhattan/">Manhattan</a> · <a href="/nyc/restaurants-we-asked/">What {EM_REPLIED} kitchens told us</a></p></section>\n  ' + IB)
+          f'<a href="/nyc/manhattan/">Manhattan</a> · <a href="/nyc/restaurants-we-asked/">What {len(asked)} kitchens told us</a></p></section>\n  ' + IB)
 if IA in src:
     src = re.sub(re.escape(IA) + ".*?" + re.escape(IB), _intro.replace("\\", "\\\\"), src, flags=re.S)
 else:
