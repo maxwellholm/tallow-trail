@@ -276,6 +276,7 @@ def explore_block():
              ("/chains/", "Chain restaurant guides"), ("/free-guide/", "Free eat-out cheat sheet"),
              ("/guides/what-are-seed-oils/", "What are seed oils?"),
              ("/guides/where-seed-oils-hide-in-restaurants/", "Where seed oils hide"),
+             ("/guides/steakhouse-seed-oils/", "What to ask a steakhouse"), ("/nyc/restaurants-that-accommodate-seed-oil-allergy/", "Seed oil allergy: who can help"),
              ("/newsletter/", "The Oil Report"), ("/for-restaurants/", "For restaurants"),
              ("/press/", "Press")]
     return '<section class="explore"><h2>Keep exploring</h2><p>' + "".join(f'<a href="{u}">{t}</a>' for u, t in links) + "</p></section>"
@@ -528,18 +529,21 @@ for b, label in BOROUGHS.items():
     mh_table = ""
     mh_faq = [(f"Are there seed oil free restaurants in {label}?",
                f"SeedOilFree covers {len(items)} restaurant{chr(115) if len(items) != 1 else str()} in {label}: {mix(items)}. Each listing shows its label and what the kitchen cooks in.")]
-    if b == "manhattan":
-        mc = [r for r in items if r["status"] == "clean" and not r["uses_seed_oil"] and not r["unknown"]]
+    mc = [r for r in items if r["status"] == "clean" and not r["uses_seed_oil"] and not r["unknown"]]
+    if len(mc) >= 3:
         mv = [r for r in mc if r["verified"]]
         mh_hoods = sorted({r["hood"] for r in mc})
-        mh_title = f"Seed Oil Free Restaurants in Manhattan: {len(mc)} Listed, {len(mv)} Verified | SeedOilFree"
-        mh_desc = f"{len(mc)} Manhattan restaurants listed as cooking without seed oils, {len(mv)} verified in person. Best first, with neighborhood, label and what each cooks in."
-        mh_intro = (f"Yes. SeedOilFree lists {len(mc)} Manhattan restaurants as cooking without seed oils, and we verified {len(mv)} of them in person "
+        mh_title = f"Seed Oil Free Restaurants in {label}: {len(mc)} Listed{f', {len(mv)} Verified' if mv else ''} | SeedOilFree"
+        mh_desc = (f"{len(mc)} {label} restaurants listed as cooking without seed oils, {len(mv)} verified in person. Best first, with neighborhood, label and what each cooks in." if mv
+                   else f"{len(mc)} {label} restaurants are listed as cooking without seed oils: {', '.join(r['name'] for r in mc)}. See what each cooks in and how we know.")
+        mh_intro = (f"Yes. SeedOilFree lists {len(mc)} {label} restaurants as cooking without seed oils, and we verified {len(mv)} of them in person "
                     f"({', '.join(r['name'] for r in mv[:4])} and more). The rest are confirmed by the restaurant or reported by public sources, and each says which. "
-                    f"All {len(items)} Manhattan listings: {mix(items)}.")
+                    f"All {len(items)} {label} listings: {mix(items)}.") if mv else (
+                    f"SeedOilFree lists {len(mc)} {label} restaurants as cooking without seed oils: {', '.join(r['name'] for r in mc)}. "
+                    f"We have not verified {'any' if len(mc) > 2 else 'either'} of them in person yet, so ask the kitchen before you go. All {len(items)} {label} listings: {mix(items)}.")
         top = sorted(mc, key=rank)[:10]
         lab = lambda r: "Verified in person" if r["verified"] else "Confirmed by the restaurant" if r["confirmed"] else "Reported, not yet verified"
-        mh_table = ('<section class="info-section"><h2>Top Manhattan picks by how well we know them</h2>'
+        mh_table = ('<section class="info-section"><h2>Top ' + label + ' picks by how well we know them</h2>'
                     '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px">'
                     '<thead><tr><th align="left">Restaurant</th><th align="left">Area</th><th align="left">How we know</th><th align="left">Cooks in</th></tr></thead><tbody>'
                     + "".join(f'<tr><td style="padding:6px 8px 6px 0"><a href="{url_for("restaurants", r["id"])}">{e(r["name"])}</a></td>'
@@ -547,12 +551,14 @@ for b, label in BOROUGHS.items():
                               f'<td style="padding:6px 0">{e(r["fat"])}</td></tr>' for r in top)
                     + '</tbody></table></div><p style="font-size:13px">Kitchens change suppliers, so confirm with the restaurant before you go. '
                       '<a href="/guides/questions-to-ask-restaurants/">Questions to ask</a> · <a href="/how-we-verify/">How we verify</a></p></section>')
-        mh_faq = [("What are the best seed oil free restaurants in Manhattan?",
-                   f"The ones we know best are the {len(mv)} verified in person: " + ", ".join(r["name"] for r in mv) + ". Each listing says what the kitchen cooks in."),
-                  ("Which Manhattan neighborhoods have seed oil free restaurants?",
-                   f"Listed as cooking without seed oils in: " + ", ".join(mh_hoods) + ". Neighborhood pages are linked below."),
-                  ("Are all Manhattan restaurants on this page seed oil free?",
-                   f"No. {mix(items)}. Partial, unconfirmed and seed-oil-using listings are labeled as such and ranked below the clean ones.")]
+        mh_faq = [(f"What are the best seed oil free restaurants in {label}?",
+                   f"The ones we know best are the {len(mv)} verified in person: " + ", ".join(r["name"] for r in mv) + ". Each listing says what the kitchen cooks in." if mv
+                   else f"Listed as cooking without seed oils: " + "; ".join(f"{r['name']} in {r['hood']} ({r['fat']})" for r in mc) + ". These are reported, not yet verified in person."),
+                  (f"Which {label} neighborhoods have seed oil free restaurants?",
+                   f"Listed as cooking without seed oils in: " + ", ".join(mh_hoods) + "."),
+                  (f"Are all {label} restaurants on this page seed oil free?",
+                   (f"No. {mix(items)}. Partial, unconfirmed and seed-oil-using listings are labeled as such and ranked below the clean ones." if len(mc) < len(items)
+                    else f"All {len(items)} are listed that way, but none is verified in person yet, and sauces and other items can differ. Ask the kitchen."))]
     page(path,
          mh_title,
          mh_desc,
@@ -1671,6 +1677,55 @@ for node in _g["@graph"]:
         node["itemListElement"] = [{"@type": "ListItem", "position": i + 1, "url": SITE + url_for("restaurants", r["id"]), "name": r["name"]}
                                    for i, r in enumerate(sorted((x for x in nyc if x["status"] == "clean"), key=rank))]
 src = src.replace(_ld.group(1), json.dumps(_g, ensure_ascii=False, indent=1))
+# homepage: every listing name links to its own page (idempotent)
+PAGE_OF = {r["id"]: url_for("chains" if r["type"] == "chain" else "restaurants", r["id"]) for r in nyc + chains}
+
+
+def _link_name(m):
+    rid = m.group(2)
+    if rid not in PAGE_OF or "<a " in m.group(4):
+        return m.group(0)
+    name, badge = re.match(r"(.*?)(\s*<span.*)?$", m.group(4), re.S).groups()
+    return f'{m.group(1)}{m.group(3)}<a href="{PAGE_OF[rid]}">{name}</a>{badge or ""}</h3>'
+
+
+src = re.sub(r'(<div class="row" id="([^"]+)")((?:(?!<h3).)*<h3 class="row-name">)(.*?)</h3>', _link_name, src, flags=re.S)
+if ".row-name a {" not in src:
+    src = src.replace("</style>", "  .row-name a { color: inherit; text-decoration: none; }\n  .row-name a:hover { text-decoration: underline; }\n</style>", 1)
+# homepage: neighborhood index, from the listing data
+_rl = lambda r: f'<a href="{PAGE_OF[r["id"]]}">{e(r["name"])}</a>' + (" (verified)" if r["verified"] else " (confirmed)" if r["confirmed"] else "")
+_hh = lambda h: f'<a href="/nyc/{slugify(h)}/">{e(h)}</a>' if h in hood_pages else e(h)
+_sec = ['<section class="info-section" id="by-neighborhood">', "    <h2>Seed oil free restaurants by neighborhood</h2>",
+        "    <p>Independent NYC restaurants listed as cooking without seed oils. Verified means we checked in person, confirmed means the restaurant told us, and the rest are reported.</p>"]
+for b, label in BOROUGHS.items():
+    hs = sorted({r["hood"] for r in nso if r["area"] == b})
+    if hs:
+        _sec.append(f'    <h3><a href="/nyc/{b}/">{label}</a></h3>')
+        _sec += [f'    <p class="hood"><strong>{_hh(h)}:</strong> {", ".join(_rl(r) for r in nso if r["hood"] == h and r["area"] == b)}</p>' for h in hs]
+src, _n = re.subn(r'<section class="info-section" id="by-neighborhood">.*?</section>', lambda m: "\n".join(_sec) + "\n  </section>", src, count=1, flags=re.S)
+assert _n == 1, "homepage neighborhood section not found"
+# homepage questions: two answers from the listing data, and a link from each chain question to its guide
+_bk = [r for r in nso if r["area"] == "brooklyn"]
+HOME_QA = {
+    "Which NYC restaurants are seed oil free?":
+        f"The restaurants we have verified in person as cooking without seed oils are {', '.join(r['name'] for r in nso if r['verified'])}. "
+        f"{nso_conf} more told us so directly, and {nso_rep} are reported but not verified yet. Each listing shows which.",
+    "Are there seed oil free restaurants in Brooklyn?":
+        f"Yes. {len(_bk)} Brooklyn restaurants are listed as cooking without seed oils: {', '.join(r['name'] + ' (' + r['hood'] + ')' for r in _bk)}. "
+        + (f"{sum(r['verified'] for r in _bk)} verified in person." if any(r["verified"] for r in _bk) else "None is verified in person yet, so ask the kitchen before you go."),
+}
+for q, a in HOME_QA.items():
+    src, _n = re.subn(rf"(<h3>{re.escape(q)}</h3>\s*<p>).*?</p>", lambda m: m.group(1) + e(a) + "</p>", src, count=1, flags=re.S)
+    assert _n == 1, q
+    for node in _g["@graph"]:
+        for item in node.get("mainEntity", []) if node.get("@type") == "FAQPage" else []:
+            if item["name"] == q:
+                item["acceptedAnswer"]["text"] = a
+src = re.sub(r'(<script type="application/ld\+json">\n).*?(\n</script>)', lambda m: m.group(1) + json.dumps(_g, ensure_ascii=False, indent=1) + m.group(2), src, count=1, flags=re.S)
+for r in chains:
+    more = f' <a href="{PAGE_OF[r["id"]]}">{e(r["name"])} guide</a>'
+    if more not in src:
+        src = re.sub(rf"(<h3>Does {re.escape(r['name'])} use seed oil\?</h3>\s*<p>.*?)</p>", lambda m: m.group(1) + more + "</p>", src, count=1, flags=re.S)
 src = re.sub(r"See \d+ chain guides", f"See {len(chains)} chain guides", src)
 (ROOT / "index.html").write_text(keep_date("/", src, OLD_HOME), encoding="utf-8")
 
