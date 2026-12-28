@@ -202,7 +202,7 @@ NL_CSS = """
 .nl-top button { padding: 9px 16px; border: 0; border-radius: 10px; font: inherit; font-weight: 700; background: var(--ink); color: var(--bg); cursor: pointer; }
 .explore { margin: 28px 0 8px; }
 .explore h2 { font-size: 18px; margin: 0 0 8px; }
-.explore a { display: inline-block; margin: 0 12px 8px 0; }
+.explore a { display: inline-block; margin: 0 12px 8px 0; color: var(--sage); }
 
   .nl-box { background: var(--sage-soft); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; margin: 28px 0; }
   .nl-box .title { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 18px; margin: 0 0 6px; }
@@ -269,8 +269,12 @@ def explore_block():
              ("/nyc/restaurant-week-seed-oils/", "Restaurant Week 2027"), ("/nyc/verified-seed-oil-free-restaurants/", "Verified in person"),
              ("/nyc/manhattan/", "Manhattan restaurants"), ("/nyc/upper-east-side/", "Upper East Side"),
              ("/nyc/west-village/", "West Village"), ("/nyc/midtown/", "Midtown"),
-             ("/nyc/steakhouses/", "Steakhouses"), ("/nyc/tallow-and-duck-fat-fries/", "Tallow and duck fat fries"),
+             ("/nyc/brooklyn/", "Brooklyn restaurants"), ("/nyc/seed-oil-free-food-near-me/", "Seed oil free food near me"),
+             ("/nyc/beef-tallow-restaurants/", "Beef tallow restaurants"), ("/nyc/tallow-and-duck-fat-fries/", "Beef tallow fries"),
+             ("/nyc/steakhouses/", "Steakhouses"), ("/nyc/burgers/", "Burgers"), ("/nyc/pizza-and-italian/", "Pizza and Italian"),
+             ("/nyc/mediterranean/", "Mediterranean and Greek"), ("/nyc/healthy-bowls/", "Healthy bowls"), ("/nyc/cafes-and-sweets/", "Cafes and sweets"),
              ("/chains/", "Chain restaurant guides"), ("/free-guide/", "Free eat-out cheat sheet"),
+             ("/guides/what-are-seed-oils/", "What are seed oils?"),
              ("/guides/where-seed-oils-hide-in-restaurants/", "Where seed oils hide"),
              ("/newsletter/", "The Oil Report"), ("/for-restaurants/", "For restaurants"),
              ("/press/", "Press")]
@@ -340,6 +344,8 @@ def page(path, title, desc, h1, intro, body, ld, crumb_items, extra_faq=None, ex
 <meta property="og:description" content="{e(desc)}">
 <meta property="og:image" content="{SITE}/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False)}</script>
 {FONTS}
 <style>{CSS}
@@ -411,8 +417,13 @@ def rest_ld(r):
     if street and " and " not in street.group(1):
         d["address"]["streetAddress"] = street.group(1)
         d["address"]["addressLocality"] = {"brooklyn": "Brooklyn", "queens": "Queens", "staten-island": "Staten Island"}.get(r["area"], "New York")
-    if r["ig_url"]:
-        d["sameAs"] = [r["ig_url"]]
+    tel = re.search(r'href="tel:([+\d]+)"', r["actions"])
+    if tel:
+        d["telephone"] = tel.group(1)
+    site = re.search(r'href="(https?://[^"]+)"[^>]*>Website<', r["actions"])
+    same = ([H.unescape(site.group(1))] if site else []) + ([r["ig_url"]] if r["ig_url"] else [])
+    if same:
+        d["sameAs"] = same
     return d
 
 
@@ -490,6 +501,10 @@ def nearby_html(h, b):
     if others:
         out.append("<p>Other verified spots in " + e(BOROUGHS[b]) + ": " + ", ".join(
             f'<a href="{url_for("restaurants", r["id"])}">{e(r["name"])}</a> ({e(r["hood"])})' for r in others) + ".</p>")
+    extra = {"Upper East Side": ("/nyc/upper-east-side-cafes-and-sweets/", "Upper East Side cafes and sweets"),
+             "Midtown": ("/nyc/midtown-steakhouses/", "What Midtown steakhouses told us")}.get(h)
+    if extra:
+        out.append(f'<p><a href="{extra[0]}">{extra[1]}</a></p>')
     out.append(f'<p><a href="/nyc/{b}/">Seed oil free restaurants in {e(BOROUGHS[b])}</a> · <a href="/chains/">Chain ordering guides</a></p>')
     return '<section class="info-section"><h2>Keep exploring</h2>' + "".join(out) + "</section>"
 
@@ -557,7 +572,7 @@ for h, items in sorted(hood_pages.items()):
     b = hood_borough[h]
     path = f"/nyc/{slugify(h)}/"
     page(path,
-         f"Seed Oil Free Restaurants {in_area(h)}: {hc} Listed{f', {ver} Verified' if ver else ''} | SeedOilFree" if hc >= 3 else f"Seed Oil Free Restaurants {in_area(h)}, NYC | SeedOilFree" if hc else f"What {h} Restaurants Cook In | SeedOilFree",
+         f"Seed Oil Free Restaurants {in_area(h)}: {hc} Listed" if hc >= 3 and len(f"Seed Oil Free Restaurants {in_area(h)}: {hc} Listed, {ver} Verified") > 62 else f"Seed Oil Free Restaurants {in_area(h)}: {hc} Listed{f', {ver} Verified' if ver else ''} | SeedOilFree" if hc >= 3 else f"Seed Oil Free Restaurants {in_area(h)}, NYC | SeedOilFree" if hc else f"What {h} Restaurants Cook In | SeedOilFree",
          f"{hc} {h} restaurants listed as cooking without seed oils{f', {ver} verified in person' if ver else ''}. Best checked first, with the label and what each one cooks in." if hc >= 3 else f"What {len(items)} {h} restaurants cook in: {mix(items)}.",
          f"Seed Oil Free Restaurants {in_area(h)}" if hc else f"What {h} Restaurants Cook In",
          f"What {len(items)} {h} restaurants cook in: {mix(items)}. {'The cleanest are first. ' if hc else ''}Page updated {TODAY}.",
@@ -569,6 +584,41 @@ for h, items in sorted(hood_pages.items()):
          extra_html=glance_html(items, h) + labels_html() + nearby_html(h, b))
     urls.append((path, "0.8"))
     n_hood += 1
+
+# ---------- topic lists (used by the restaurant pages for links, and by the topic pages further down) ----------
+CATEGORIES = [
+    ("steakhouses", "Steakhouses", "steakhouse",
+     ["4-charles-prime-rib", "cote-korean-steakhouse", "wolfgangs-steakhouse-park-ave", "hawksmoor-nyc"]),
+    ("burgers", "Burgers", "burger spot",
+     ["burgerhead", "smasha", "creamline", "springy-burgers", "the-buttery", "nadc-burger", "pubkey", "7th-street-burger"]),
+    ("tallow-and-duck-fat-fries", "Beef Tallow and Duck Fat Fries", "beef tallow or duck fat fries spot",
+     ["burgerhead", "springy-burgers", "smasha", "dynamo-room", "raouls", "berks-bar", "balthazar"]),
+    ("pizza-and-italian", "Pizza and Italian", "pizza or Italian restaurant",
+     ["ecce", "lucali", "juliana-s", "daddies", "lil-frankie-s", "hearth", "savo", "malaparte", "fermento-pizza", "the-pizza-box", "travelers-poets-and-friends", "bar-pitti"]),
+    ("mediterranean", "Mediterranean and Greek", "Mediterranean or Greek restaurant",
+     ["frena", "motek", "loi-estiatorio", "king-souvlaki"]),
+    ("healthy-bowls", "Bowls and Healthy", "healthy bowl spot",
+     ["blue-park-kitchen", "matter", "rooted", "springbone-kitchen", "impact-kitchen", "isle-of-us", "daily-sprouts-cafe", "fuel-fever", "spring-cafe-aspen", "the-protein-shop", "pura-vida-nolita", "metro-marche"]),
+    ("cafes-and-sweets", "Cafes and Sweets", "cafe or sweets shop",
+     ["goodsugar", "crema-gourmet", "isle-of-us", "daily-sprouts-cafe", "pi-bakerie", "sunday-morning", "francesco-soho", "ground-support-cafe", "agavi-juice-bar"]),
+]
+bt_ids = ["4-charles-prime-rib", "daddies", "hearth", "burgerhead", "saffron-indian-cuisine", "massis", "smasha", "springy-burgers", "the-buttery",
+          "pubkey", "dynamo-room", "balthazar", "popeyes-upper-east-side", "the-binc"]
+
+
+def also_on(r):
+    """Links from a restaurant to every topic page that lists it."""
+    links = [(f"/nyc/{slug}/", "Beef tallow and duck fat fries in NYC" if slug == "tallow-and-duck-fat-fries" else f"{title} in NYC")
+             for slug, title, _, ids in CATEGORIES if r["id"] in ids]
+    if r["id"] in bt_ids:
+        links.append(("/nyc/beef-tallow-restaurants/", "Beef tallow restaurants in NYC"))
+    if r["verified"]:
+        links.append(("/nyc/verified-seed-oil-free-restaurants/", "Restaurants we verified in person"))
+    if not links:
+        return ""
+    return ('<section class="info-section"><h2>See it next to similar places</h2><p class="navlinks">'
+            + "".join(f'<a href="{u}">{e(t)}</a>' for u, t in links) + "</p></section>")
+
 
 # ---------- restaurant pages ----------
 SEED = re.compile(r"canola|soy|sunflower|vegetable oil|seed oils? used|grapeseed|corn oil|rapeseed|rice (bran )?oil|avoid (the )?fryer|seed oil in", re.I)
@@ -629,7 +679,8 @@ for r in nyc:
         status_line = "Not yet verified in person. See the listing note for what is known."
     else:
         status_line = "Reported as seed-oil-free but not yet verified in person."
-    body = card(r, link=False) + next_picks(r)
+    body = card(r, link=False) + next_picks(r) + also_on(r)
+    hood_crumb = [(r["hood"], f'/nyc/{slugify(r["hood"])}/')] if r["hood"] in hood_pages else []
     page(path,
          (lambda a, b: a + b if len(a + b) <= 62 else a)(f"Is {r['name']} Seed Oil Free?", f" {'What It Fries In' if re.search('fr(y|ies)', r['fat'], re.I) else 'What It Cooks In'}"),
          (lambda a, b: a + b if len(a + b) <= 160 else a)(f"{verdict(r)} {r['name']}, {r['hood']}, NYC: {r['fat'].rstrip('.')}.", f" {how_line(r)}"),
@@ -637,29 +688,72 @@ for r in nyc:
          f"<strong>{e(verdict(r))}</strong> On record for {e(r['name'])} in {e(r['hood'])}: {e(r['fat'].rstrip('.'))}. {e(how_line(r))}",
          body,
          [rest_ld(r)],
-         [("Home", "/"), (BOROUGHS.get(b, "NYC"), f"/nyc/{b}/"), (r["name"], path)],
+         [("Home", "/"), (BOROUGHS.get(b, "NYC"), f"/nyc/{b}/")] + hood_crumb + [(r["name"], path)],
          [(f"What oil does {r['name']} cook with?", f"{r['fat']}. {status_line}"),
-          (f"Is {r['name']} seed oil free?", f"{verdict(r)} {r['note']}"),
-          (f"Does {r['name']} use peanut oil?",
-           (f"The oil on record for {r['name']} is: {r['fat']}. " if "peanut" in r["fat"].lower()
-            else f"Our listing for {r['name']} does not mention peanut oil. The oil on record is: {r['fat']}. ") + status_line)])
+          (f"Is {r['name']} seed oil free?", f"{verdict(r)} {r['note']}")]
+         # a question people really search for this one place (Search Console, #42)
+         + ([(f"Does {r['name']} use peanut oil?", f"Our listing for {r['name']} does not mention peanut oil. The oil on record is: {r['fat']}. {status_line}")]
+            if r["id"] == "7th-street-burger" else []))
     urls.append((path, "0.6"))
     n_rest += 1
 
 # ---------- chain pages ----------
+# (group name, matching NYC topic page, its link text, chain ids)
+CHAIN_GROUPS = [
+    ("Burger chains", "/nyc/burgers/", "NYC burger spots", ["elevation-burger", "steak-n-shake", "hopdoddy-burger-bar", "culver-s", "five-guys", "shake-shack", "in-n-out"]),
+    ("Bowls, salads and burritos", "/nyc/healthy-bowls/", "NYC bowl and salad spots", ["true-food-kitchen", "sweetgreen", "crisp-green", "corelife-eatery", "chipotle"]),
+    ("Chicken and wings", "/nyc/fryer-oil-nyc-restaurants/", "What NYC restaurants fry in", ["popeyes", "el-pollo-loco", "buffalo-wild-wings", "chick-fil-a"]),
+    ("Steakhouse chains", "/nyc/steakhouses/", "NYC steakhouses", ["texas-roadhouse", "outback-steakhouse"]),
+    ("Pizza, subs and donuts", "/nyc/pizza-and-italian/", "NYC pizza and Italian spots", ["blaze-pizza", "penn-station-east-coast-subs", "dunkin-krispy-kreme"]),
+]
+chain_by_id = {r["id"]: r for r in chains}
+_grouped = [i for g in CHAIN_GROUPS for i in g[3]]
+assert sorted(_grouped) == sorted(chain_by_id), "put every chain in exactly one CHAIN_GROUPS entry"
+CH_LABEL = {"clean": "Listed as seed-oil-free", "partial": "Partial", "hack": "Order-around only"}
+
+
+def chain_oil(r):
+    """The oil on record without its source link, for one-line answers."""
+    return r["fat"].split(". Source:")[0].rstrip(".")
+
+
+def chain_verdict(r):
+    if "unconfirmed" in r["fat"].lower():
+        return "Not confirmed."
+    if r["status"] == "clean":
+        return "Yes, verified in person." if r["verified"] else "Reportedly yes."
+    if r["status"] == "hack" and not SEED.search(r["fat"]):  # peanut or palm: the label stands, the oil speaks for itself
+        return "Listed as order-around only."
+    return "Only partly." if r["status"] == "partial" else "Not fully, but you can order around it."
+
+
+def chain_related(r):
+    gname, nyc_url, nyc_text, ids = next(g for g in CHAIN_GROUPS if r["id"] in g[3])
+    same = [chain_by_id[i] for i in ids if i != r["id"]]
+    clean = [x for x in chains if x["status"] == "clean" and x["id"] != r["id"] and x not in same]
+    li = lambda x: f'<li><a href="{url_for("chains", x["id"])}">{e(x["name"])}</a> ({e(CH_LABEL[x["status"]].lower())}): {e(chain_oil(x))}</li>'
+    out = f'<section class="info-section"><h2>How it compares: {e(gname.lower())}</h2><ul>{"".join(map(li, same))}</ul></section>'
+    if clean:
+        out += f'<section class="info-section"><h2>Chains listed as seed-oil-free</h2><ul>{"".join(map(li, clean))}</ul></section>'
+    local = '<a href="/restaurants/popeyes-upper-east-side/">What the Upper East Side Popeyes told us</a> ' if r["id"] == "popeyes" else ""
+    return out + (f'<section class="info-section"><h2>Eating in New York?</h2><p class="navlinks">{local}<a href="{nyc_url}">{e(nyc_text)}</a> '
+                  '<a href="/nyc/no-seed-oil-restaurants/">No seed oil restaurants in NYC</a> <a href="/chains/">All chain restaurant guides</a></p></section>')
+
+
 for r in chains:
     path = url_for("chains", r["id"])
+    oil = chain_oil(r)
     page(path,
-         f"Is {r['name']} Seed Oil Free? What to Order | SeedOilFree",
-         f"{r['name']} cooking oils and how to order around seed oils. {r['fat']}.",
+         (lambda a, b: a + b if len(a + b) <= 62 else a)(f"Is {r['name']} Seed Oil Free?", " What Oil It Uses"),
+         f"{chain_verdict(r)} {r['name']}: {oil}. {r['note']}",
          f"Is {r['name']} Seed Oil Free?",
-         f"{e(r['name'])} {STATUS_TXT[r['status']]}. Ingredients and practices change by location, so confirm with your store.",
-         card(r, link=False) + '<p><a href="/chains/">All chain restaurant guides →</a></p>',
+         f"<strong>{e(chain_verdict(r))}</strong> Oil on record for {e(r['name'])}: {e(oil)}. Ingredients and practices change by location, so confirm with your store.",
+         card(r, link=False) + chain_related(r),
          [{"@type": "Article", "headline": f"Is {r['name']} seed oil free?", "dateModified": TODAY,
-           "author": {"@type": "Organization", "name": "SeedOilFree"}, "mainEntityOfPage": SITE + path}],
+           "author": {"@type": "Organization", "name": "SeedOilFree", "url": SITE + "/"}, "mainEntityOfPage": SITE + path}],
          [("Home", "/"), ("Chains", "/chains/"), (r["name"], path)],
-         [(f"What oil does {r['name']} use?", r["fat"] + "."),
-          (f"How do I order seed oil free at {r['name']}?", r["note"])])
+         [(f"What oil does {r['name']} use?", f"{oil}."),
+          (f"How do I order seed oil free at {r['name']}?" if r["status"] != "clean" else f"Is everything at {r['name']} seed oil free?", r["note"])])
     urls.append((path, "0.7"))
     n_chain += 1
 
@@ -669,25 +763,33 @@ ch_ver = [r for r in chains if r["verified"]]
 ch_part = [r for r in chains if r["status"] == "partial" and not r["uses_seed_oil"]]
 ch_hack = [r for r in chains if r["status"] == "hack"]
 names = lambda L: ", ".join(r["name"] for r in L)
-CH_LABEL = {"clean": "Listed as seed-oil-free", "partial": "Partial", "hack": "Order-around only"}
+ch_tallow = [r for r in chains if "tallow" in r["fat"].lower()]
+ch_groups = "".join(f'<section class="info-section"><h2>{e(g)}</h2><ul>' + "".join(
+    f'<li><a href="{url_for("chains", i)}">{e(chain_by_id[i]["name"])}</a>: {e(chain_verdict(chain_by_id[i]))} {e(chain_oil(chain_by_id[i]))}</li>' for i in ids) + "</ul></section>"
+    for g, _, _, ids in CHAIN_GROUPS)
 ch_table = ('<section class="info-section"><h2>Chain comparison</h2><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px">'
             '<thead><tr><th align="left">Chain</th><th align="left">Status</th><th align="left">Oil on record</th></tr></thead><tbody>'
             + "".join(f'<tr><td style="padding:6px 8px 6px 0"><a href="{url_for("chains", r["id"])}">{e(r["name"])}</a></td>'
                       f'<td style="padding:6px 8px 6px 0">{e(CH_LABEL[r["status"]] + (", verified in person" if r["verified"] else ""))}</td><td style="padding:6px 0">{e(r["fat"])}</td></tr>' for r in ch_sorted)
             + '</tbody></table></div><p style="font-size:13px">At chains marked verified in person, we visited and asked what they cook in. The other statuses come from public information and reports. Practices can vary by location, so ask your store.</p></section>')
 page("/chains/",
-     "Seed Oil Free Chain Restaurants: Which Chains Are Clean? | SeedOilFree",
-     f"{len(ch_clean)} of {len(chains)} chains are listed as cooking without seed oils. See which, plus partial chains and how to order around the rest.",
-     "Which Chain Restaurants Are Seed Oil Free?",
+     f"Seed Oil Free Fast Food and Chain Restaurants: {len(chains)} Compared",
+     f"{len(ch_clean)} of {len(chains)} chains are listed as seed-oil-free: {names(ch_clean[:4])} and more. See who fries in beef tallow and how to order at the rest.",
+     "Seed Oil Free Fast Food and Chain Restaurants",
      f"{len(ch_clean)} of the {len(chains)} chains we list are listed as cooking without seed oils: {e(names(ch_clean))}. {len(ch_part)} are partial and {len(ch_hack)} are order-around only. We visited {len(ch_ver)} and asked what they cook in; the rest come from public information.",
      ch_table + "\n".join(card(r) for r in ch_sorted),
-     [], [("Home", "/"), ("Chains", "/chains/")],
-     [("Which chain restaurants cook without seed oils?",
+     [{"@type": "ItemList", "name": "Chain restaurants listed as seed-oil-free", "itemListElement": [
+         {"@type": "ListItem", "position": i + 1, "name": r["name"], "url": SITE + url_for("chains", r["id"])} for i, r in enumerate(ch_clean)]}],
+     [("Home", "/"), ("Chains", "/chains/")],
+     [("Which fast food and restaurant chains cook with beef tallow?",
+       "Our listings name tallow at " + "; ".join(f"{r['name']}: {chain_oil(r)}" for r in ch_tallow) + ". These are partial listings, so check the rest of the menu."),
+      ("Which chain restaurants cook without seed oils?",
        f"Listed as cooking without seed oils: {names(ch_clean)}. Practices can vary by location, so confirm with your store."),
       ("Which chains are only partly seed-oil-free?",
        (f"{names(ch_part)}. " if ch_part else "None are listed as partial right now. ") + "Check each guide for which items still use seed oil."),
       ("Which chains can I order around seed oils at?",
-       (f"{names(ch_hack)}. " if ch_hack else "None right now. ") + "These use seed oils in some items, so each guide says what to order and what to skip.")])
+       (f"{names(ch_hack)}. " if ch_hack else "None right now. ") + "These use seed oils in some items, so each guide says what to order and what to skip.")],
+     extra_html=ch_groups)
 urls.append(("/chains/", "0.8"))
 
 
@@ -898,22 +1000,6 @@ page(fg_path,
 urls.append((fg_path, "0.7"))
 
 # ---------- cuisine pages (match how people search: "seed oil free steakhouse nyc") ----------
-CATEGORIES = [
-    ("steakhouses", "Steakhouses", "steakhouse",
-     ["4-charles-prime-rib", "cote-korean-steakhouse", "wolfgangs-steakhouse-park-ave", "hawksmoor-nyc"]),
-    ("burgers", "Burgers", "burger",
-     ["burgerhead", "smasha", "creamline", "springy-burgers", "the-buttery", "nadc-burger", "pubkey", "7th-street-burger"]),
-    ("tallow-and-duck-fat-fries", "Beef Tallow and Duck Fat Fries", "beef tallow or duck fat fries spot",
-     ["burgerhead", "springy-burgers", "smasha", "dynamo-room", "raouls", "berks-bar", "balthazar"]),
-    ("pizza-and-italian", "Pizza and Italian", "pizza or Italian restaurant",
-     ["ecce", "lucali", "juliana-s", "daddies", "lil-frankie-s", "hearth", "savo", "malaparte", "fermento-pizza", "the-pizza-box", "travelers-poets-and-friends", "bar-pitti"]),
-    ("mediterranean", "Mediterranean and Greek", "Mediterranean or Greek restaurant",
-     ["frena", "motek", "loi-estiatorio", "king-souvlaki"]),
-    ("healthy-bowls", "Bowls and Healthy", "healthy bowl spot",
-     ["blue-park-kitchen", "matter", "rooted", "springbone-kitchen", "impact-kitchen", "isle-of-us", "daily-sprouts-cafe", "fuel-fever", "spring-cafe-aspen", "the-protein-shop", "pura-vida-nolita", "metro-marche"]),
-    ("cafes-and-sweets", "Cafes and Sweets", "cafe or sweets shop",
-     ["goodsugar", "crema-gourmet", "isle-of-us", "daily-sprouts-cafe", "pi-bakerie", "sunday-morning", "francesco-soho", "ground-support-cafe", "agavi-juice-bar"]),
-]
 cat_links = []
 by_id = {r["id"]: r for r in nyc}
 for slug, title, noun, ids in CATEGORIES:
@@ -923,19 +1009,28 @@ for slug, title, noun, ids in CATEGORIES:
     ver = sum(r["verified"] for r in items)
     path = f"/nyc/{slug}/"
     cat_links.append((slug, title))
+    cc = [r for r in sorted(items, key=rank) if r["status"] == "clean"]
+    rest = [r for r in sorted(items, key=rank) if r["status"] != "clean"]
+    fries = slug == "tallow-and-duck-fat-fries"  # about the fryer fat, so it never claims the place is seed-oil-free
+    heading = "Beef Tallow Fries and Duck Fat Fries in NYC" if fries else f"Seed Oil Free {title} in NYC"
+    cat_title = (f"Beef Tallow Fries in NYC (and Duck Fat): {len(items)} Places" if fries
+                 else f"{heading}: {len(cc)} Listed{f', {ver} Verified' if ver else ''}")
+    lead = (f"Fries listed as cooked in beef tallow, beef fat or duck fat: {', '.join(r['name'] for r in items)}. " if fries
+            else f"Listed as cooking without seed oils: {', '.join(r['name'] for r in cc[:4])}{' and more' if len(cc) > 4 else ''}. ")
     page(path,
-         f"Seed Oil Free {title} in NYC ({len(items)} listings) | SeedOilFree",
-         f"{len(items)} NYC {noun}s and what each cooks in: {mix(items)}. Each is labeled by how we know. Updated {TODAY}.",
-         f"Seed Oil Free {title} in NYC",
-         f"{len(items)} NYC {noun}s and what they cook in: {mix(items)}. Each is labeled by how we know. Last updated {TODAY}.",
+         cat_title + " | SeedOilFree",
+         (lead if fries else f"{len(items)} NYC {noun}s and what each cooks in: {mix(items)}. ") + "Each is labeled by how we know.",
+         heading,
+         f"{e(lead)}{len(items)} NYC {noun}s and what they cook in: {mix(items)}. Each is labeled by how we know. Last updated {TODAY}.",
          "\n".join(card(r) for r in sorted(items, key=rank)),
          clean_list_ld(f"Seed oil free {title.lower()} in NYC", items),
          [("Home", "/"), (f"{title} in NYC", path)],
-         [(f"Where can I find a seed oil free {noun} in NYC?",
-           f"SeedOilFree lists {len(items)}: " + ", ".join(r["name"] for r in items) + ". Each listing shows the cooking fat and whether we verified it in person, confirmed it with the restaurant, or only have a report."),
+         [(f"Where can I find {'beef tallow or duck fat fries' if fries else 'a seed oil free ' + noun} in NYC?",
+           (lead if fries else f"Listed as cooking without seed oils: {', '.join(r['name'] for r in cc)}. "
+            + (f"We also cover {', '.join(r['name'] for r in rest)}, which {'is' if len(rest) == 1 else 'are'} not listed as seed-oil-free. " if rest else "")) + "Each listing shows the cooking fat and whether we verified it in person, confirmed it with the restaurant, or only have a report."),
           ("How do you know what they cook with?",
            "Each listing carries a label. Verified in person means we visited. Confirmed by the restaurant means they told us directly. Reported means other sources say so and we have not confirmed it yet.")],
-         extra_html=glance_html(items, title) + labels_html() + '<p><a href="/nyc/manhattan/">Manhattan</a> · <a href="/nyc/brooklyn/">Brooklyn</a> · <a href="/nyc/queens/">Queens</a> · <a href="/how-we-verify/">How we verify</a></p>')
+         extra_html=glance_html(items, 'this list') + labels_html() + '<p><a href="/nyc/manhattan/">Manhattan</a> · <a href="/nyc/brooklyn/">Brooklyn</a> · <a href="/nyc/queens/">Queens</a> · <a href="/how-we-verify/">How we verify</a></p>')
     urls.append((path, "0.8"))
 
 # ---------- high-intent search pages ----------
@@ -1159,8 +1254,6 @@ if len(wt) >= 3:
 
 # ---------- beef tallow restaurants citywide (from listing data) ----------
 path = "/nyc/beef-tallow-restaurants/"
-bt_ids = ["4-charles-prime-rib", "daddies", "hearth", "burgerhead", "saffron-indian-cuisine", "massis", "smasha", "springy-burgers", "the-buttery",
-          "pubkey", "dynamo-room", "balthazar", "popeyes-upper-east-side", "the-binc"]
 bt = [by_id[i] for i in bt_ids if i in by_id]
 if len(bt) >= 3:
     bt_ver = [r for r in bt if r["verified"]]
@@ -1434,6 +1527,34 @@ cat_links = [c for c in cat_links if f"/nyc/{c[0]}/" not in MERGED]
 for _p in MERGED:
     shutil.rmtree(ROOT / _p.strip("/"), ignore_errors=True)
 
+# ---------- not-found page (Vercel serves 404.html for unknown addresses) ----------
+(ROOT / "404.html").write_text(f'''<!DOCTYPE html>
+<html lang="en">
+<head>
+{GTAG}
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Page not found | SeedOilFree</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+{FONTS}
+<style>{CSS}
+  .explore a, .sub a {{ color: var(--sage); }}
+  .explore a {{ display: inline-block; margin: 0 12px 12px 0; }}</style>
+</head>
+<body>
+<div class="page">
+  <header><div class="brand"><a href="/" style="text-decoration:none;color:inherit"><p class="wordmark">Seedoilfree</p></a></div></header>
+  <main>
+  <h1 class="page-title">We could not find that page</h1>
+  <p class="sub">It may have moved. <a href="/">Search every NYC listing</a> or start with one of these.</p>
+  {explore_block()}
+  </main>
+</div>
+</body>
+</html>
+''', encoding="utf-8")
+
 # ---------- Pinterest feed (pins/pins.json -> /pins.xml, auto-published by Pinterest) ----------
 def write_pins():
     import json as _j
@@ -1464,7 +1585,7 @@ for b, label in BOROUGHS.items():
 blk.append("</p><p class=\"navlinks\">")
 for h in sorted(hood_pages):
     blk.append(f'<a href="/nyc/{slugify(h)}/">{e(h)}</a>')
-blk.append('</p><p class="navlinks">' + ''.join(f'<a href="/nyc/{sl}/">{e(t)}</a>' for sl, t in cat_links) + '</p><p class="navlinks"><a href="/chains/">Chain restaurant guides</a> <a href="/guides/">Guides</a> <a href="/how-we-verify/">How we verify</a> <a href="/newsletter/">Newsletter</a></p></section>')
+blk.append('</p><p class="navlinks">' + ''.join(f'<a href="{sl[2:] if sl.startswith("../") else "/nyc/" + sl}/">{e(t)}</a>' for sl, t in cat_links) + '</p><p class="navlinks"><a href="/chains/">Chain restaurant guides</a> <a href="/guides/">Guides</a> <a href="/how-we-verify/">How we verify</a> <a href="/newsletter/">Newsletter</a></p></section>')
 blk.append(B)
 block = "\n".join(blk)
 if A in src:

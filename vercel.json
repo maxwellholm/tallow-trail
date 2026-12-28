@@ -1,4 +1,5 @@
 {
+  "trailingSlash": true,
   "redirects": [
     {"source": "/nyc/west-village-beef-tallow", "destination": "/nyc/beef-tallow-restaurants/", "permanent": true},
     {"source": "/nyc/west-village-beef-tallow/", "destination": "/nyc/beef-tallow-restaurants/", "permanent": true},
