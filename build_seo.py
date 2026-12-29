@@ -40,6 +40,14 @@ BOROUGHS = {"manhattan": "Manhattan", "brooklyn": "Brooklyn", "queens": "Queens"
 src = (ROOT / "index.html").read_text(encoding="utf-8")
 CSS = re.search(r"<style>(.*?)</style>", src, re.S).group(1)
 GTAG = re.search(r"<!-- Google tag.*?</script>\s*<script>.*?</script>", src, re.S).group(0)
+# top bar shared by every generated page: logo and menu come from the homepage
+LOGO = re.search(r'<svg class="logo-mark".*?</svg>', src, re.S).group(0)
+NAV = re.search(r'<nav class="topnav".*?</nav>', src, re.S).group(0)
+HEADER = f'''<header>
+    <div class="brand"><a href="/" style="text-decoration:none;color:inherit"><div class="brand-in">{LOGO}<p class="wordmark">Seedoilfree</p></div></a></div>
+    {NAV}
+    <div class="header-right"><a class="top-submit-link" href="{FORM}" target="_blank" rel="noopener">Suggest a spot</a></div>
+  </header>'''
 FONTS = re.search(r'<link href="https://fonts.googleapis.com[^>]+>', src).group(0)
 
 
@@ -53,7 +61,9 @@ OLD_HOME = src
 def keep_date(path, new, old):
     """Return the page with its previous date if only dates or styles changed, else stamped today."""
     def bare(t):
-        return re.sub(r"\d{4}-\d{2}-\d{2}", "", re.sub(r"<style>.*?</style>", "", t, flags=re.S))
+        # the look (styles, fonts, top bar, heading wrapper) is not content
+        t = re.sub(r"<style>.*?</style>|<header>.*?</header>|<link href=\"https://fonts[^>]+>|<meta name=\"theme-color\"[^>]+>|<div class=\"hero\">|</div><!-- /hero -->", "", t, flags=re.S)
+        return re.sub(r"\s+", " ", re.sub(r"\d{4}-\d{2}-\d{2}", "", t))
     if path in LASTMOD and old is not None and bare(new) == bare(old):
         return new.replace(TODAY, LASTMOD[path])
     LASTMOD[path] = TODAY
@@ -195,34 +205,6 @@ def card(r, link=True):
 </div>'''
 
 
-NL_CSS = """
-.nl-top { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; background: var(--sage-soft); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 0 0 16px; }
-.nl-top .nl-top-label { flex: 1 1 100%; font-size: 13px; font-weight: 700; color: var(--ink); }
-.nl-top input[type=email] { flex: 1 1 180px; min-width: 0; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 16px; background: var(--bg); color: var(--ink); }
-.nl-top button { padding: 9px 16px; border: 0; border-radius: 10px; font: inherit; font-weight: 700; background: var(--ink); color: var(--bg); cursor: pointer; }
-.explore { margin: 28px 0 8px; }
-.explore h2 { font-size: 18px; margin: 0 0 8px; }
-.explore a { display: inline-block; margin: 0 12px 8px 0; color: var(--sage); }
-
-  .nl-box { background: var(--sage-soft); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; margin: 28px 0; }
-  .nl-box .title { font-family: 'Manrope', sans-serif; font-weight: 800; font-size: 18px; margin: 0 0 6px; }
-  .nl-box p { font-size: 13.5px; color: var(--ink-soft); margin: 0 0 12px; line-height: 1.5; }
-  .nl-form { display: flex; gap: 8px; flex-wrap: wrap; }
-  .nl-form input[type=email] { flex: 1 1 220px; min-width: 0; padding: 11px 13px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 16px; background: var(--bg); color: var(--ink); }
-  .nl-form button { padding: 11px 18px; border: 0; border-radius: 10px; background: var(--sage); color: #fff; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; }
-  .nl-fine { font-size: 12px !important; margin: 10px 0 0 !important; }
-  .nl-fine a { color: var(--sage); font-weight: 600; }
-  .post-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin: 14px 0 0; padding: 0; list-style: none; }
-  .post-grid li { margin: 0; }
-  .post-grid a { display: block; text-decoration: none; color: inherit; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--bg); }
-  .post-grid img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
-  .post-grid .cap { padding: 8px 10px 10px; font-size: 12.5px; line-height: 1.35; color: var(--ink-soft); }
-  .post-grid .cap b { display: block; color: var(--ink); font-size: 13px; margin-bottom: 2px; }
-  .issue-list { display: grid; gap: 12px; margin: 14px 0 0; padding: 0; list-style: none; }
-  .issue-list a { display: block; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: inherit; background: var(--bg); }
-"""
-
-
 def newsletter_box(where="site"):
     """Signup form. Posts to Substack when NEWSLETTER_URL is set, else a mailto fallback."""
     if NEWSLETTER_URL:
@@ -339,7 +321,7 @@ def page(path, title, desc, h1, intro, body, ld, crumb_items, extra_faq=None, ex
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{canon}">
 <meta name="robots" content="index, follow, max-image-preview:large">
-<meta name="theme-color" content="#4F7A5A">
+<meta name="theme-color" content="#123524">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-192.png" sizes="192x192" type="image/png">
 <meta property="og:site_name" content="SeedOilFree">
@@ -353,42 +335,18 @@ def page(path, title, desc, h1, intro, body, ld, crumb_items, extra_faq=None, ex
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False)}</script>
 {FONTS}
-<style>{CSS}
-  .crumbs {{ font-size: 13px; color: var(--ink-soft); margin: 0 0 14px; }}
-  .crumbs a, .row-name a {{ color: inherit; }}
-  .pill.reported {{ background: var(--amber-soft); color: var(--amber); }}
-  .pill.confirmed {{ background: var(--sage-soft); color: var(--sage); }}
-  .sub {{ margin-bottom: 16px; }}
-  .navlinks a {{ display: inline-block; margin: 0 10px 8px 0; }}
-  html {{ -webkit-text-size-adjust: 100%; }}
-  a, button {{ touch-action: manipulation; }}
-  @media (max-width: 560px) {{
-    .row-actions .act {{ font-size: 14px; padding: 11px 16px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }}
-    .row-loc, .row-fat {{ font-size: 12.5px; }}
-    .pill, .verified-tag {{ font-size: 11.5px; }}
-    .row {{ position: relative; }}
-    .row .pill {{ position: absolute; top: 12px; right: 12px; margin: 0; }}
-    .row-main .row-name {{ padding-right: 116px; }}
-    .row-name a, .navlinks a, .crumbs a {{ display: inline-block; padding: 8px 0; }}
-    .top-submit-link {{ min-height: 40px; display: inline-flex; align-items: center; }}
-    .page {{ padding-top: 14px; }}
-    header {{ display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; margin: 0 0 8px; padding: 0; }}
-    header .wordmark {{ font-size: 25px; margin: 0; }}
-    main {{ padding-top: 0; }}
-  }}
-{NL_CSS}</style>
+<style>{CSS}</style>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
 <div class="page">
-  <header>
-    <div class="brand"><a href="/" style="text-decoration:none;color:inherit"><p class="wordmark">Seedoilfree</p></a></div>
-    <div class="header-right"><a class="top-submit-link" href="{FORM}" target="_blank" rel="noopener">Suggest a spot</a></div>
-  </header>
+  {HEADER}
   <main>
+  <div class="hero">
   <p class="crumbs">{crumb_html}</p>
   <h1 class="page-title">{e(h1)}</h1>
   <p class="sub">{intro}</p>
+  </div><!-- /hero -->
   {top_signup(path) if nl else ""}
   <div class="rows">
 {body}
@@ -1693,7 +1651,7 @@ look += [dict(n=r["name"], h="Chain", u=url_for("chains", r["id"]), v=chain_verd
               s="Checked in person by SeedOilFree" if r["verified"] else "Public information, not checked in person", d="") for r in sorted(chains, key=lambda r: r["name"])]
 look_json = json.dumps(look, ensure_ascii=False).replace("<", "\\u003c")
 look_html = """<style>
-  .lk input { width: 100%; box-sizing: border-box; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; font: inherit; font-size: 17px; background: var(--bg); color: var(--ink); }
+  .lk input { width: 100%; box-sizing: border-box; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; font: inherit; font-size: 17px; background: var(--card); color: var(--ink); }
   .lk label { display: block; font-weight: 700; margin: 0 0 8px; }
   .lk-hit { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 12px 0 0; }
   .lk-hit p { margin: 0 0 6px; }
@@ -1824,16 +1782,16 @@ for _p in MERGED:
 <meta name="robots" content="noindex">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 {FONTS}
-<style>{CSS}
-  .explore a, .sub a {{ color: var(--sage); }}
-  .explore a {{ display: inline-block; margin: 0 12px 12px 0; }}</style>
+<style>{CSS}</style>
 </head>
 <body>
 <div class="page">
-  <header><div class="brand"><a href="/" style="text-decoration:none;color:inherit"><p class="wordmark">Seedoilfree</p></a></div></header>
+  {HEADER}
   <main>
+  <div class="hero">
   <h1 class="page-title">We could not find that page</h1>
   <p class="sub">It may have moved. <a href="/">Search every NYC listing</a> or start with one of these.</p>
+  </div><!-- /hero -->
   {explore_block()}
   </main>
 </div>
@@ -1894,12 +1852,6 @@ if NA in src:
     src = re.sub(re.escape(NA) + ".*?" + re.escape(NB), nl_block.replace("\\", "\\\\"), src, flags=re.S)
 else:
     src = src.replace('<section class="submit-box">', nl_block + '\n\n  <section class="submit-box">', 1)
-if ".nl-box {" not in src:
-    src = src.replace("</style>", NL_CSS + "</style>", 1)
-if ".pill.confirmed" not in src:
-    src = src.replace("  .pill.hack {", "  .pill.confirmed { background: var(--sage-soft); color: var(--sage); }\n  .pill.hack {", 1)
-if ".pill.reported" not in src:
-    src = src.replace("  .pill.hack {", "  .pill.reported { background: var(--amber-soft); color: var(--amber); }\n  .pill.hack {", 1)
 # compact top-of-page signup strip (idempotent)
 TA, TB = "<!-- nl-top:start -->", "<!-- nl-top:end -->"
 nl_top = TA + """
@@ -1913,12 +1865,6 @@ if TA in src:
     src = re.sub(re.escape(TA) + ".*?" + re.escape(TB), nl_top.replace("\\", "\\\\"), src, flags=re.S)
 else:
     src = src.replace('\n  <h2 class="sr-only">Restaurant listings</h2>', "\n  " + nl_top + '\n\n  <h2 class="sr-only">Restaurant listings</h2>', 1)
-if ".nl-top {" not in src:
-    src = src.replace("</style>", """  .nl-top { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; background: var(--sage-soft); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 0 0 16px; }
-  .nl-top .nl-top-label { flex: 1 1 100%; font-size: 13px; font-weight: 700; color: var(--ink); }
-  .nl-top input[type=email] { flex: 1 1 180px; min-width: 0; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 16px; background: var(--bg); color: var(--ink); }
-  .nl-top button { padding: 9px 16px; border: 0; border-radius: 10px; font: inherit; font-weight: 700; background: var(--ink); color: var(--bg); cursor: pointer; }
-</style>""", 1)
 # answer-first homepage intro (idempotent): top picks from data-status clean listings only
 IA, IB = "<!-- home-intro:start -->", "<!-- home-intro:end -->"
 _top = [r for r in sorted(nso, key=rank) if r["verified"]][:5]
@@ -1933,8 +1879,6 @@ if IA in src:
     src = re.sub(re.escape(IA) + ".*?" + re.escape(IB), _intro.replace("\\", "\\\\"), src, flags=re.S)
 else:
     src = src.replace('\n  <h2 class="sr-only">Restaurant listings</h2>', "\n  " + _intro + '\n\n  <h2 class="sr-only">Restaurant listings</h2>', 1)
-if ".home-intro {" not in src:
-    src = src.replace("</style>", "  .home-intro { margin: 0 0 14px; font-size: 14px; line-height: 1.5; }\n  .home-intro p { margin: 0 0 6px; }\n  .home-intro a { color: var(--ink); text-decoration: underline; }\n</style>", 1)
 # homepage title/description: keep the listing count current and within length limits
 _c = sum(1 for r in nyc if r["status"] == "clean")
 _title = f"Seed Oil Free Restaurants Near Me, NYC: {_c} Listed, {n_ver} Verified"
