@@ -1727,8 +1727,12 @@ cat_links.insert(0, ("restaurants-we-asked", "Restaurants we asked"))
 
 # ---------- free oil lookup: any listed restaurant or chain, or a ready-made message to ask one we do not have ----------
 path = "/what-oil/"
-look = [dict(n=r["name"], h=r["hood"] or "", u=url_for("restaurants", r["id"]), v=verdict(r), o=r["fat"].rstrip("."), s=evidence(r)[0], d=evidence(r)[1]) for r in sorted(nyc, key=rank)]
-look += [dict(n=r["name"], h="Chain", u=url_for("chains", r["id"]), v=chain_verdict(r), o=chain_oil(r),
+PLACES = json.loads((ROOT / "what-oil" / "places.json").read_text(encoding="utf-8"))["places"]  # made by build_places.py
+assert {p[4] for p in PLACES if p[4]} <= set(chain_by_id), "places.json names a chain we have no guide for"
+n_places, n_chain_loc = len(PLACES) // 1000 * 1000, sum(bool(p[4]) for p in PLACES) // 100 * 100
+_street = lambda r: (re.search(r"\((\d+ [^)]*)\)", r["loc"]) or [0, ""])[1]
+look = [dict(a=_street(r), n=r["name"], h=r["hood"] or "", u=url_for("restaurants", r["id"]), v=verdict(r), o=r["fat"].rstrip("."), s=evidence(r)[0], d=evidence(r)[1]) for r in sorted(nyc, key=rank)]
+look += [dict(c=r["id"], n=r["name"], h="Chain", u=url_for("chains", r["id"]), v=chain_verdict(r), o=chain_oil(r),
               s="Checked in person by SeedOilFree" if r["verified"] else "Public information, not checked in person", d="") for r in sorted(chains, key=lambda r: r["name"])]
 look_json = json.dumps(look, ensure_ascii=False).replace("<", "\\u003c")
 look_html = """<style>
@@ -1747,7 +1751,18 @@ look_html = """<style>
 (function () {
   var D = JSON.parse(document.getElementById('lk-data').textContent), q = document.getElementById('lk-q'), out = document.getElementById('lk-out'), timer;
   function norm(t) { return t.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/&/g, ' and ').replace(/['\\u2019`]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
-  D.forEach(function (r) { r.k = norm(r.n); r.w = norm(r.n + ' ' + r.h); });
+  var P = null, asked = false, BY = {};
+  D.forEach(function (r) { r.k = norm(r.n); r.w = norm(r.n + ' ' + r.h); if (r.c) BY[r.c] = r; });
+  function loadPlaces() {
+    if (asked) return; asked = true;
+    fetch('/what-oil/places.json').then(function (x) { if (!x.ok) throw 0; return x.json(); }).then(function (j) {
+      P = j.places.map(function (p) { return { n: p[0], a: p[1], b: p[2], t: p[3], c: p[4], k: norm(p[0]), w: norm(p[0] + ' ' + p[1] + ' ' + p[2]) }; });
+      if (q.value) run();
+    }).catch(function () { P = []; if (q.value) run(); });
+  }
+  function twin(p) { return D.filter(function (r) { return !r.c && (p.k + ' ').indexOf(r.k + ' ') === 0; })[0]; }
+  function only(r) { if (r.solo === undefined) r.solo = P.filter(function (p) { return (p.k + ' ').indexOf(r.k + ' ') === 0; }).length < 2; return r.solo; }
+  function sameSpot(p, r) { return r.a ? norm(r.a).split(' ')[0] === norm(p.a).split(' ')[0] : only(r); }
   function el(tag, text, cls) { var x = document.createElement(tag); if (text) x.textContent = text; if (cls) x.className = cls; return x; }
   function track(n, p) { try { if (window.gtag) gtag('event', n, p); } catch (e) {} }
   function hit(r) {
@@ -1758,16 +1773,34 @@ look_html = """<style>
     b.appendChild(el('p', 'How we know: ' + r.s + (r.d ? ', ' + r.d : '')));
     return b;
   }
-  function ask(name) {
+  function place(p) {
+    var g = p.c && BY[p.c], b;
+    if (!g) return ask(p.n, p, twin(p));
+    b = el('div', '', 'lk-hit'); var h = el('p'), a = el('a', p.n); a.href = g.u;
+    h.appendChild(a); h.appendChild(document.createTextNode(' (' + p.a + ', ' + p.b + ')')); b.appendChild(h);
+    h = el('p'); h.appendChild(el('strong', g.v)); b.appendChild(h);
+    b.appendChild(el('p', 'Oil on record for the chain: ' + g.o));
+    b.appendChild(el('p', 'We have not checked this address.'));
+    return b;
+  }
+  function ask(name, p, T) {
     var b = el('div', '', 'lk-hit'), t = 'Hi! I am hoping to eat at ' + name + ' and I avoid seed oils like canola, soybean and vegetable oil. What do you use in the fryer, and what do you saut\\u00e9 with? Thank you!';
-    b.appendChild(el('p', 'We have nothing on record for \\u201c' + name + '\\u201d yet, so we will not guess. Ask them with this message:'));
-    b.appendChild(el('div', t, 'lk-msg'));
+    var lead = 'We have nothing on record for \\u201c' + name + '\\u201d yet, so we will not guess. Ask them with this message:';
+    if (p) {
+      var h = el('p'); h.appendChild(el('strong', p.n)); h.appendChild(document.createTextNode(' (' + p.a + ', ' + p.b + ')')); b.appendChild(h);
+      lead = 'No answer on record for this address yet. Be the first to ask:';
+    }
+    if (T) { var o = el('p', 'We do have an answer for '), l = el('a', T.n); l.href = T.u; o.appendChild(l); o.appendChild(document.createTextNode(' (' + T.h + '). Other locations can differ.')); b.appendChild(o); if (p && !T.a) lead = 'We did not record an address for that answer, so check with this location:'; }
+    b.appendChild(el('p', lead));
+    var box = el('div', t, 'lk-msg'); box.hidden = !!p; b.appendChild(box);
+    if (p && p.t) { var ph = el('a', 'Call', 'btn'); ph.href = 'tel:+1' + p.t; ph.addEventListener('click', function () { track('lookup_call', { restaurant: name.slice(0, 80) }); }); b.appendChild(ph); }
     var c = el('button', 'Copy message'); c.type = 'button';
     c.addEventListener('click', function () {
       track('lookup_copy', { restaurant: name.slice(0, 80) });
       function ok() { c.textContent = 'Copied'; setTimeout(function () { c.textContent = 'Copy message'; }, 1800); }
-      if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok, function () { c.textContent = 'Press and hold the text to copy'; });
-      else c.textContent = 'Press and hold the text to copy';
+      function hand() { box.hidden = false; c.textContent = 'Press and hold the text to copy'; }
+      if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok, hand);
+      else hand();
     });
     b.appendChild(c);
     var m = el('a', 'Open in email', 'btn'); m.href = 'mailto:?subject=' + encodeURIComponent('Cooking oil question') + '&body=' + encodeURIComponent(t); b.appendChild(m);
@@ -1781,10 +1814,22 @@ look_html = """<style>
     hits.sort(function (a, b) { return (b.k.indexOf(k) === 0) - (a.k.indexOf(k) === 0); });
     hits.slice(0, 6).forEach(function (r) { out.appendChild(hit(r)); });
     if (hits.length > 6) out.appendChild(el('p', (hits.length - 6) + ' more match. Keep typing to narrow it down.'));
-    if (!hits.length && k.length > 2) out.appendChild(ask(raw));
+    var more = [];
+    if (k.length > 2) {
+      loadPlaces();
+      if (!P) { if (!hits.length) out.appendChild(el('p', 'Looking through NYC restaurants\\u2026')); }
+      else {
+        more = P.filter(function (p) { return words.every(function (w) { return (' ' + p.w).indexOf(' ' + w) > -1; }) && !hits.some(function (r) { return !r.c && (p.k + ' ').indexOf(r.k + ' ') === 0 && sameSpot(p, r); }); });
+        more.sort(function (a, b) { return (b.k.indexOf(k) === 0) - (a.k.indexOf(k) === 0) || (b.c ? 1 : 0) - (a.c ? 1 : 0); });
+        more.slice(0, 5).forEach(function (p) { out.appendChild(place(p)); });
+        if (more.length > 5) out.appendChild(el('p', (more.length - 5) + ' more places match. Add the street or borough to narrow it down.'));
+        if (!hits.length && !more.length) out.appendChild(ask(raw));
+      }
+    }
     clearTimeout(timer);
-    timer = setTimeout(function () { if (k.length > 2) track('oil_lookup', { search_term: raw, found: hits.length ? 'yes' : 'no' }); }, 1200);
+    timer = setTimeout(function () { if (k.length > 2) track('oil_lookup', { search_term: raw, found: hits.length ? 'yes' : more.length ? 'place only' : 'no' }); }, 1200);
   }
+  q.addEventListener('focus', loadPlaces);
   q.addEventListener('input', run);
   var start = new URLSearchParams(location.search).get('q'); if (start) { q.value = start; run(); }
 })();
@@ -1796,14 +1841,16 @@ page(path,
      "What Oil Does a Restaurant Use? Free Lookup, No App",
      f"Type a restaurant and see what oil it cooks with, who told us and when. {len(nyc)} NYC restaurants and {len(chains)} chains. Free, with no app and no account.",
      "What Oil Does This Restaurant Use?",
-     f"Type a name to see the oil on record, who said so and, where we have it, the date. It covers {len(nyc)} NYC restaurants and {len(chains)} chains, free, with no app or account. If we have no answer, you get a message to send the restaurant.",
+     f"Type a name to see the oil on record, who said so and, where we have it, the date. It covers {len(nyc)} NYC restaurants and {len(chains)} chains, free, with no app or account. It also finds {n_places:,}+ other NYC places to eat. We have no answer for most of those yet, and it helps you ask.",
      "", [], [("Home", "/"), ("Oil lookup", path)],
      [("How do I find out what oil a restaurant uses?",
        "Look it up here first. If it is not listed, ask the restaurant two things: what is in the fryer, and what they sauté with. The lookup writes that message for you."),
       ("Is this free?", "Yes. There is no app, no account and no paid placement."),
       ("Where do the answers come from?",
-       "Some we checked in person, some the restaurants told us by email or phone, and some come from public sources we have not confirmed. Every result says which.")],
-     extra_html=look_html + newsletter_box("page") + look_all + explore_block(), nl=False)  # lookup first, signup after
+       "Some we checked in person, some the restaurants told us by email or phone, and some come from public sources we have not confirmed. Every result says which."),
+      ("Do you have an answer for every NYC restaurant?",
+       f"No. We have answers for most of our {len(nyc)} NYC listings and {len(chains)} chains, whose guides also cover about {n_chain_loc:,} NYC locations. For everywhere else the lookup says we have no answer yet and helps you ask.")],
+     extra_html=look_html + newsletter_box("page") + look_all + '<p style="font-size:13px">Names, addresses and phone numbers of places we have not listed come from <a href="https://overturemaps.org/" target="_blank" rel="noopener">Overture Maps Foundation</a> (<a href="https://cdla.dev/permissive-2-0/" target="_blank" rel="noopener">CDLA-Permissive-2.0</a>). Some may have closed or moved.</p>' + explore_block(), nl=False)  # lookup first, signup after
 urls.append((path, "0.9"))
 cat_links.insert(0, ("../what-oil", "Look up a restaurant's oil"))
 
