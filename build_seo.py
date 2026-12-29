@@ -575,23 +575,23 @@ CATEGORIES = [
     ("steakhouses", "Steakhouses", "steakhouse",
      ["4-charles-prime-rib", "cote-korean-steakhouse", "wolfgangs-steakhouse-park-ave", "hawksmoor-nyc"]),
     ("burgers", "Burgers", "burger spot",
-     ["burgerhead", "smasha", "creamline", "springy-burgers", "the-buttery", "nadc-burger", "pubkey", "7th-street-burger"]),
+     ["burgerhead", "smasha", "creamline", "springy-burgers", "the-buttery", "nadc-burger", "pubkey", "7th-street-burger", "au-cheval", "smash-restrobar", "smash-daddies", "minetta-tavern", "burger-village"]),
     ("tallow-and-duck-fat-fries", "Beef Tallow and Duck Fat Fries", "beef tallow or duck fat fries spot",
-     ["burgerhead", "springy-burgers", "smasha", "dynamo-room", "raouls", "berks-bar", "balthazar"]),
+     ["burgerhead", "springy-burgers", "smasha", "dynamo-room", "raouls", "berks-bar", "balthazar", "au-cheval", "gyro-city", "bobwhite-counter", "beef-fat-fry-guys"]),
     ("pizza-and-italian", "Pizza and Italian", "pizza or Italian restaurant",
-     ["ecce", "lucali", "juliana-s", "daddies", "lil-frankie-s", "hearth", "savo", "malaparte", "fermento-pizza", "the-pizza-box", "travelers-poets-and-friends", "bar-pitti"]),
+     ["ecce", "lucali", "juliana-s", "daddies", "lil-frankie-s", "hearth", "savo", "malaparte", "fermento-pizza", "the-pizza-box", "travelers-poets-and-friends", "bar-pitti", "una-pizza-napoletana", "lindustrie-pizzeria", "upside-pizza", "f-and-f-pizzeria", "nolita-pizza", "two-boots", "albas-pizza-and-restaurant", "jax-pizza-joint", "supper", "frank", "don-angie", "rafele", "roscioli", "song-e-napule", "patsys-pizzeria"]),
     ("mediterranean", "Mediterranean and Greek", "Mediterranean or Greek restaurant",
-     ["frena", "motek", "loi-estiatorio", "king-souvlaki"]),
+     ["frena", "motek", "loi-estiatorio", "king-souvlaki", "greca", "oresh", "kikis", "village-taverna", "shuka", "shukette", "estiatorio-milos", "tziki", "basta-middle-eastern-grill", "molyvos"]),
     ("healthy-bowls", "Healthy Bowls", "healthy bowl spot",
-     ["blue-park-kitchen", "matter", "rooted", "springbone-kitchen", "impact-kitchen", "isle-of-us", "daily-sprouts-cafe", "fuel-fever", "spring-cafe-aspen", "the-protein-shop", "pura-vida-nolita", "metro-marche"]),
+     ["blue-park-kitchen", "matter", "rooted", "springbone-kitchen", "impact-kitchen", "isle-of-us", "daily-sprouts-cafe", "fuel-fever", "spring-cafe-aspen", "the-protein-shop", "pura-vida-nolita", "metro-marche", "soma-salads", "locanut", "thisbowl"]),
     ("cafes-and-sweets", "Cafes and Bakeries", "cafe, bakery or sweets shop",
-     ["goodsugar", "crema-gourmet", "isle-of-us", "daily-sprouts-cafe", "pi-bakerie", "sunday-morning", "francesco-soho", "ground-support-cafe", "agavi-juice-bar"]),
+     ["goodsugar", "crema-gourmet", "isle-of-us", "daily-sprouts-cafe", "pi-bakerie", "sunday-morning", "francesco-soho", "ground-support-cafe", "agavi-juice-bar", "oldays", "the-love-bakery", "crispy-heaven-bakery", "pause-cafe", "sixteen-mill-bakeshop", "black-seed-bagels"]),
     ("asian", "Asian Restaurants", "Asian restaurant",
-     ["cote-korean-steakhouse", "glaze-teriyaki", "coqodaq", "win-son", "sushi-noz", "genesis-house"]),
+     ["cote-korean-steakhouse", "glaze-teriyaki", "coqodaq", "win-son", "sushi-noz", "genesis-house", "sushi-noon", "meju", "wenwen", "dravida"]),
     ("fried-chicken", "Fried Chicken", "fried chicken spot",
-     ["burgerhead", "creamline", "coqodaq", "popeyes-upper-east-side"]),
+     ["burgerhead", "creamline", "coqodaq", "popeyes-upper-east-side", "lucky-chix"]),
     ("tacos-and-mexican", "Tacos and Mexican Food", "taco or Mexican spot",
-     ["santo-taco", "taqueria-ramirez", "oxomoco"]),
+     ["santo-taco", "taqueria-ramirez", "oxomoco", "carnitas-ramirez"]),
 ]
 # Pages about one cooking fat, filled from each listing's fat line. Only listings labeled seed-oil-free,
 # plus any partial ids named here because the fat is what their fryer runs on.
@@ -616,7 +616,8 @@ def fat_items(rx, extra):
 
 
 bt_ids = ["4-charles-prime-rib", "daddies", "hearth", "burgerhead", "saffron-indian-cuisine", "massis", "smasha", "springy-burgers", "the-buttery",
-          "pubkey", "dynamo-room", "balthazar", "popeyes-upper-east-side", "the-binc"]
+          "pubkey", "dynamo-room", "balthazar", "popeyes-upper-east-side", "the-binc",
+          "meju", "albas-pizza-and-restaurant", "jax-pizza-joint", "au-cheval", "lucky-chix", "gyro-city", "bobwhite-counter", "smash-restrobar", "biltong-bar", "beef-fat-fry-guys"]
 
 
 def also_on(r):
