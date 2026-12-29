@@ -8,7 +8,14 @@
     '.list-banner{background:var(--sage-soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 14px}' +
     '.list-banner p{margin:0 0 10px;font-weight:700;font-size:15px}' +
     '.list-banner button{font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:8px 14px;margin:0 8px 0 0;border-radius:999px;border:1px solid var(--sage);background:transparent;color:var(--sage);cursor:pointer}';
+  css.textContent += '@media(max-width:859px){.list-bar{bottom:calc(70px + env(safe-area-inset-bottom,0px))}}';
   document.head.appendChild(css);
+  // mark the menu tab for the section this page is in
+  var tab = (location.pathname.match(/^\/(chains|what-oil|guides)\//) || [])[1];
+  if (tab || /^\/($|index|nyc\/|restaurants\/)/.test(location.pathname)) {
+    var cur = document.querySelector('.topnav a[href="' + (tab ? '/' + tab + '/' : '/') + '"]');
+    if (cur) cur.setAttribute('aria-current', location.pathname === cur.getAttribute('href') ? 'page' : 'true');
+  }
 
   function track(name, params) { try { if (window.gtag) window.gtag('event', name, params || {}); } catch (e) {} }
 
