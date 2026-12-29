@@ -265,7 +265,7 @@ def top_signup(path):
 
 
 def explore_block():
-    links = [("/nyc/restaurants-we-asked/", "What restaurants told us"), ("/nyc/fryer-oil-nyc-restaurants/", "What they fry in"),
+    links = [("/what-oil/", "Look up a restaurant's oil"), ("/nyc/restaurants-we-asked/", "What restaurants told us"), ("/nyc/fryer-oil-nyc-restaurants/", "What they fry in"),
              ("/nyc/restaurant-week-seed-oils/", "Restaurant Week 2027"), ("/nyc/verified-seed-oil-free-restaurants/", "Verified in person"),
              ("/nyc/manhattan/", "Manhattan restaurants"), ("/nyc/upper-east-side/", "Upper East Side"),
              ("/nyc/west-village/", "West Village"), ("/nyc/midtown/", "Midtown"),
@@ -710,6 +710,42 @@ def how_line(r):
     return "We have not confirmed this with the restaurant yet."
 
 
+MON = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.? (?:\d{1,2}, )?20\d\d"
+
+
+def evidence(r):
+    """Where a listing's answer came from and when, read only from the listing's own words. No date on record means no date shown."""
+    loc, note = r["loc"], r["note"]
+    when = None
+    if r["verified"]:
+        src_txt = "Checked in person by SeedOilFree"
+        m = re.search(rf"verified in person \(({MON})\)", note, re.I)
+        when = m and m.group(1)
+    elif told_us(r):
+        how = ("email" if re.search(r"by email|email reply|\(email", note + " " + r["fat"], re.I) else "phone" if re.search(r"by phone", note + " " + r["fat"], re.I)
+               else "a diner who asked in person" if re.search(r"told a diner", note, re.I) else "")
+        src_txt = "The restaurant told a diner in person" if how.startswith("a diner") else "The restaurant itself" + (f", by {how}" if how else "")
+        m = re.search(rf"(?:by email|told us|email)[^.]{{0,12}}?({MON})", note, re.I) or re.search(rf"({MON})", loc)
+        when = m and m.group(1)
+    elif r["unknown"]:
+        src_txt = "No clear answer yet"
+    else:
+        src_txt = "Reported. We have not confirmed it with the restaurant"
+        m = re.search(rf"(?:updated|reported)[^·]*?({MON})", loc, re.I)
+        when = m and m.group(1)
+    return src_txt, when or ""
+
+
+def evidence_html(r):
+    src_txt, when = evidence(r)
+    rows_ = [("Oil on record", r["fat"]), ("Who says so", src_txt)] + ([("When", when)] if when else []) + [
+        ("Seen in person by us", "Yes" if r["verified"] else "Not yet")]
+    return ('<section class="info-section"><h2>How we know</h2><table style="width:100%;border-collapse:collapse;font-size:14px"><tbody>'
+            + "".join(f'<tr><th align="left" scope="row" style="padding:6px 12px 6px 0;vertical-align:top;white-space:nowrap">{e(k)}</th><td style="padding:6px 0">{e(v)}</td></tr>' for k, v in rows_)
+            + f'</tbody></table><p style="font-size:13px">Heard something different at {e(r["name"])}? <a href="{FORM}" target="_blank" rel="noopener">Tell us what they said</a> and we will check it. '
+              '<a href="/what-oil/">Look up another restaurant</a></p></section>')
+
+
 def next_picks(r):
     pool = sorted((x for x in by_hood[r["hood"]] if x["id"] != r["id"] and x["status"] == "clean"), key=rank)[:4]
     where = r["hood"]
@@ -735,7 +771,7 @@ for r in nyc:
         status_line = "Not yet verified in person. See the listing note for what is known."
     else:
         status_line = "Reported as seed-oil-free but not yet verified in person."
-    body = card(r, link=False) + next_picks(r) + also_on(r)
+    body = card(r, link=False) + evidence_html(r) + next_picks(r) + also_on(r)
     hood_crumb = [(r["hood"], f'/nyc/{slugify(r["hood"])}/')] if r["hood"] in hood_pages else []
     page(path,
          (lambda a, b: a + b if len(a + b) <= 62 else a)(f"Is {r['name']} Seed Oil Free?", f" {'What It Fries In' if re.search('fr(y|ies)', r['fat'], re.I) else 'What It Cooks In'}"),
@@ -1688,6 +1724,126 @@ page(path,
      + '<section class="info-section"><h2>Places we checked ourselves</h2><p><a href="/nyc/verified-seed-oil-free-restaurants/">See the restaurants we verified in person</a>, or <a href="/guides/questions-to-ask-restaurants/">copy the questions to ask</a>.</p></section>')
 urls.append((path, "0.9"))
 cat_links.insert(0, ("restaurants-we-asked", "Restaurants we asked"))
+
+# ---------- free oil lookup: any listed restaurant or chain, or a ready-made message to ask one we do not have ----------
+path = "/what-oil/"
+look = [dict(n=r["name"], h=r["hood"] or "", u=url_for("restaurants", r["id"]), v=verdict(r), o=r["fat"].rstrip("."), s=evidence(r)[0], d=evidence(r)[1]) for r in sorted(nyc, key=rank)]
+look += [dict(n=r["name"], h="Chain", u=url_for("chains", r["id"]), v=chain_verdict(r), o=chain_oil(r),
+              s="Checked in person by SeedOilFree" if r["verified"] else "Public information, not checked in person", d="") for r in sorted(chains, key=lambda r: r["name"])]
+look_json = json.dumps(look, ensure_ascii=False).replace("<", "\\u003c")
+look_html = """<style>
+  .lk input { width: 100%; box-sizing: border-box; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; font: inherit; font-size: 17px; background: var(--bg); color: var(--ink); }
+  .lk label { display: block; font-weight: 700; margin: 0 0 8px; }
+  .lk-hit { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin: 12px 0 0; }
+  .lk-hit p { margin: 0 0 6px; }
+  .lk-msg { white-space: pre-wrap; background: var(--sage-soft); border-radius: 10px; padding: 12px 14px; margin: 8px 0; }
+  .lk button, .lk a.btn { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 16px; margin: 4px 8px 4px 0; border: 1px solid var(--sage); border-radius: 11px; background: transparent; color: var(--sage); font: inherit; font-size: 15px; font-weight: 700; text-decoration: none; cursor: pointer; }
+</style>
+<section class="info-section lk"><label for="lk-q">Restaurant name</label>
+<input id="lk-q" type="search" autocomplete="off" placeholder="Try Balthazar, Keens or Chipotle">
+<div id="lk-out" aria-live="polite"></div></section>
+<script type="application/json" id="lk-data">@@DATA@@</script>
+<script>
+(function () {
+  var D = JSON.parse(document.getElementById('lk-data').textContent), q = document.getElementById('lk-q'), out = document.getElementById('lk-out'), timer;
+  function norm(t) { return t.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/&/g, ' and ').replace(/['\\u2019`]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
+  D.forEach(function (r) { r.k = norm(r.n); r.w = norm(r.n + ' ' + r.h); });
+  function el(tag, text, cls) { var x = document.createElement(tag); if (text) x.textContent = text; if (cls) x.className = cls; return x; }
+  function track(n, p) { try { if (window.gtag) gtag('event', n, p); } catch (e) {} }
+  function hit(r) {
+    var b = el('div', '', 'lk-hit'), p = el('p'), a = el('a', r.n); a.href = r.u;
+    p.appendChild(a); p.appendChild(document.createTextNode(' (' + r.h + ')')); b.appendChild(p);
+    p = el('p'); p.appendChild(el('strong', r.v)); b.appendChild(p);
+    b.appendChild(el('p', 'Oil on record: ' + r.o));
+    b.appendChild(el('p', 'How we know: ' + r.s + (r.d ? ', ' + r.d : '')));
+    return b;
+  }
+  function ask(name) {
+    var b = el('div', '', 'lk-hit'), t = 'Hi! I am hoping to eat at ' + name + ' and I avoid seed oils like canola, soybean and vegetable oil. What do you use in the fryer, and what do you saut\\u00e9 with? Thank you!';
+    b.appendChild(el('p', 'We have nothing on record for \\u201c' + name + '\\u201d yet, so we will not guess. Ask them with this message:'));
+    b.appendChild(el('div', t, 'lk-msg'));
+    var c = el('button', 'Copy message'); c.type = 'button';
+    c.addEventListener('click', function () {
+      track('lookup_copy', { restaurant: name.slice(0, 80) });
+      function ok() { c.textContent = 'Copied'; setTimeout(function () { c.textContent = 'Copy message'; }, 1800); }
+      if (navigator.clipboard) navigator.clipboard.writeText(t).then(ok, function () { c.textContent = 'Press and hold the text to copy'; });
+      else c.textContent = 'Press and hold the text to copy';
+    });
+    b.appendChild(c);
+    var m = el('a', 'Open in email', 'btn'); m.href = 'mailto:?subject=' + encodeURIComponent('Cooking oil question') + '&body=' + encodeURIComponent(t); b.appendChild(m);
+    var f = el('a', 'Send us their answer', 'btn'); f.href = '@@FORM@@'; f.target = '_blank'; f.rel = 'noopener'; b.appendChild(f);
+    return b;
+  }
+  function run() {
+    var raw = q.value.trim().slice(0, 80), k = norm(raw); out.textContent = '';
+    if (k.length < 2) return;
+    var words = k.split(' '), hits = D.filter(function (r) { return words.every(function (w) { return (' ' + r.w).indexOf(' ' + w) > -1; }); });
+    hits.sort(function (a, b) { return (b.k.indexOf(k) === 0) - (a.k.indexOf(k) === 0); });
+    hits.slice(0, 6).forEach(function (r) { out.appendChild(hit(r)); });
+    if (hits.length > 6) out.appendChild(el('p', (hits.length - 6) + ' more match. Keep typing to narrow it down.'));
+    if (!hits.length && k.length > 2) out.appendChild(ask(raw));
+    clearTimeout(timer);
+    timer = setTimeout(function () { if (k.length > 2) track('oil_lookup', { search_term: raw, found: hits.length ? 'yes' : 'no' }); }, 1200);
+  }
+  q.addEventListener('input', run);
+  var start = new URLSearchParams(location.search).get('q'); if (start) { q.value = start; run(); }
+})();
+</script>""".replace("@@DATA@@", look_json).replace("@@FORM@@", FORM)
+look_all = ('<section class="info-section"><h2>Every restaurant with an answer on record</h2><p class="navlinks">'
+            + "".join(f'<a href="{url_for("restaurants", r["id"])}">{e(r["name"])}</a>' for r in sorted(nyc, key=lambda r: r["name"]) if not r["unknown"])
+            + '</p><h2>Chains</h2><p class="navlinks">' + "".join(f'<a href="{url_for("chains", r["id"])}">{e(r["name"])}</a>' for r in sorted(chains, key=lambda r: r["name"])) + "</p></section>")
+page(path,
+     "What Oil Does a Restaurant Use? Free Lookup, No App",
+     f"Type a restaurant and see what oil it cooks with, who told us and when. {len(nyc)} NYC restaurants and {len(chains)} chains. Free, with no app and no account.",
+     "What Oil Does This Restaurant Use?",
+     f"Type a name to see the oil on record, who said so and, where we have it, the date. It covers {len(nyc)} NYC restaurants and {len(chains)} chains, free, with no app or account. If we have no answer, you get a message to send the restaurant.",
+     "", [], [("Home", "/"), ("Oil lookup", path)],
+     [("How do I find out what oil a restaurant uses?",
+       "Look it up here first. If it is not listed, ask the restaurant two things: what is in the fryer, and what they sauté with. The lookup writes that message for you."),
+      ("Is this free?", "Yes. There is no app, no account and no paid placement."),
+      ("Where do the answers come from?",
+       "Some we checked in person, some the restaurants told us by email or phone, and some come from public sources we have not confirmed. Every result says which.")],
+     extra_html=look_html + newsletter_box("page") + look_all + explore_block(), nl=False)  # lookup first, signup after
+urls.append((path, "0.9"))
+cat_links.insert(0, ("../what-oil", "Look up a restaurant's oil"))
+
+# ---------- comparison with Seed Oil Scout (their facts: their own pages and App Store listing, website read on SOS_READ, App Store copy from Nov 2026) ----------
+SOS_READ = "December 28, 2026"
+path = "/compare/seed-oil-scout/"
+n_dated = sum(1 for r in nyc if evidence(r)[1])
+cmp_rows = [
+    ("Price", "Free to download with a 3-day trial of every feature. Its App Store page lists SOS Pro at $5.99 a month or $29.99 a year, among other plans.", "Free. There is nothing to buy."),
+    ("How you use it", "iPhone and Android app, plus a public blog.", "Website. No download or account."),
+    ("Coverage", "National. It says 44,000+ restaurants.", f"New York City only: {len(nyc)} restaurants, plus {len(chains)} chain guides."),
+    ("Where answers come from", "Reports from diners who asked the kitchen, reviewed by its team. Restaurants can also apply to be verified.",
+     f"{n_ver} checked in person by us, {len(asked)} answered by the restaurant, and the rest reported or unconfirmed, each labeled."),
+    ("Restaurants that use seed oil", "Rated on a scale, with notes such as avoiding the fryer.", "Listed by name with the oil on record."),
+    ("Grocery scanner", "Yes.", "No."),
+    ("Paid programs", "Certifies packaged products for brands. Restaurant verification is described as free to start.", "None. No paid placement, and the restaurant badge is free."),
+]
+cmp_table = ('<section class="info-section"><h2>Side by side</h2><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px">'
+             '<thead><tr><th align="left"></th><th align="left">Seed Oil Scout</th><th align="left">SeedOilFree.io</th></tr></thead><tbody>'
+             + "".join(f'<tr><th align="left" scope="row" style="padding:8px 10px 8px 0;vertical-align:top">{e(a)}</th><td style="padding:8px 10px 8px 0;vertical-align:top">{e(b)}</td><td style="padding:8px 0;vertical-align:top">{e(c)}</td></tr>' for a, b, c in cmp_rows)
+             + f'</tbody></table></div><p style="font-size:13px">Seed Oil Scout details come from <a href="https://www.seedoilscout.com/" rel="nofollow noopener" target="_blank">its website</a> and <a href="https://apps.apple.com/app/id1627514527" rel="nofollow noopener" target="_blank">App Store page</a>. We read the website on {SOS_READ} and used a November 2026 copy of the App Store page. Prices and features change, so check with them. SeedOilFree.io is not affiliated with Seed Oil Scout, and its name is its own trademark. Something out of date? <a href="mailto:{NEWSLETTER_FALLBACK_EMAIL}">Tell us</a> and we will fix it.</p></section>')
+cmp_pick = f"""<section class="info-section"><h2>Which one should you use?</h2>
+<p><strong>Use Seed Oil Scout</strong> if you travel, eat outside New York or want to scan groceries. We do not cover any of that.</p>
+<p><strong>Use SeedOilFree.io</strong> if you are eating in New York and want to see who said what about the oil before you book, without paying or installing anything. {n_dated} of our {len(nyc)} NYC listings also show when the answer was given.</p>
+<p class="navlinks"><a href="/what-oil/">Look up a restaurant</a> <a href="/nyc/restaurants-we-asked/">What {len(asked)} kitchens told us</a> <a href="/nyc/verified-seed-oil-free-restaurants/">Checked in person</a> <a href="/how-we-verify/">How we verify</a></p></section>"""
+page(path,
+     "Free Seed Oil Scout Alternative for NYC: How They Compare",
+     f"Seed Oil Scout is a national app with a paid plan. SeedOilFree.io is a free NYC website that shows who told us what each kitchen cooks in. Compared side by side.",
+     "Seed Oil Scout vs SeedOilFree.io",
+     "Seed Oil Scout is a national app with a free trial and a paid plan. SeedOilFree.io is a free website for New York City that shows where each answer came from. We run SeedOilFree.io, so here is where each one is the better pick, including where they beat us.",
+     "", [], [("Home", "/"), ("Compared with Seed Oil Scout", path)],
+     [("Is there a free alternative to Seed Oil Scout?",
+       "For New York City, yes: SeedOilFree.io is free and needs no app or account. It does not cover other cities, apart from its chain guides."),
+      ("Is Seed Oil Scout free?",
+       f"It is free to download and advertises a 3-day free trial. Its App Store page lists paid plans, including $5.99 a month and $29.99 a year. Those prices are from November 2026, so check before you subscribe."),
+      ("Which has more restaurants?",
+       f"Seed Oil Scout, by a wide margin. It says it has 44,000+ restaurants nationwide. SeedOilFree.io lists {len(nyc)} in New York City.")],
+     extra_html=cmp_table + cmp_pick)
+urls.append((path, "0.6"))
+cat_links.append(("../compare/seed-oil-scout", "Compared with Seed Oil Scout"))
 
 # ---------- merged pages (301s live in vercel.json) ----------
 MERGED = {"/nyc/west-village-beef-tallow/"}
