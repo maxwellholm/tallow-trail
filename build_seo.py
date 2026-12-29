@@ -62,7 +62,7 @@ def keep_date(path, new, old):
     """Return the page with its previous date if only dates or styles changed, else stamped today."""
     def bare(t):
         # the look (styles, fonts, top bar, heading wrapper) is not content
-        t = re.sub(r"<style>.*?</style>|<header>.*?</header>|<link href=\"https://fonts[^>]+>|<meta name=\"theme-color\"[^>]+>|<div class=\"hero\">|</div><!-- /hero -->", "", t, flags=re.S)
+        t = re.sub(r"<style>.*?</style>|<header>.*?</header>|<link href=\"https://fonts[^>]+>|<meta name=\"theme-color\"[^>]+>|<div class=\"hero\">|</div><!-- /hero -->| class=\"t3\"", "", t, flags=re.S)
         return re.sub(r"\s+", " ", re.sub(r"\d{4}-\d{2}-\d{2}", "", t))
     if path in LASTMOD and old is not None and bare(new) == bare(old):
         return new.replace(TODAY, LASTMOD[path])
@@ -405,7 +405,7 @@ def picks_table(label, top, area=True):
     lab = lambda r: "Verified in person" if r["verified"] else "Confirmed by the restaurant" if r["confirmed"] else "Reported, not yet verified"
     cell = '<td style="padding:6px 8px 6px 0">'
     return ('<section class="info-section"><h2>Top ' + e(label) + ' picks by how well we know them</h2>'
-            '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px">'
+            '<div style="overflow-x:auto"><table' + ('' if area else ' class="t3"') + ' style="width:100%;border-collapse:collapse;font-size:14px">'
             '<thead><tr><th align="left">Restaurant</th>' + ('<th align="left">Area</th>' if area else '') + '<th align="left">How we know</th><th align="left">Cooks in</th></tr></thead><tbody>'
             + "".join(f'<tr>{cell}<a href="{url_for("restaurants", r["id"])}">{e(r["name"])}</a></td>'
                       + (f'{cell}{e(r["hood"])}</td>' if area else "") + f'{cell}{e(lab(r))}</td><td style="padding:6px 0">{e(r["fat"])}</td></tr>' for r in top)
@@ -843,7 +843,7 @@ ch_tallow = [r for r in chains if "tallow" in r["fat"].lower()]
 ch_groups = "".join(f'<section class="info-section"><h2>{e(g)}</h2><ul>' + "".join(
     f'<li><a href="{url_for("chains", i)}">{e(chain_by_id[i]["name"])}</a>: {e(chain_verdict(chain_by_id[i]))} {e(chain_oil(chain_by_id[i]))}</li>' for i in ids) + "</ul></section>"
     for g, _, _, ids in CHAIN_GROUPS)
-ch_table = ('<section class="info-section"><h2>Chain comparison</h2><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px">'
+ch_table = ('<section class="info-section"><h2>Chain comparison</h2><div style="overflow-x:auto"><table class="t3" style="width:100%;border-collapse:collapse;font-size:14px">'
             '<thead><tr><th align="left">Chain</th><th align="left">Status</th><th align="left">Oil on record</th></tr></thead><tbody>'
             + "".join(f'<tr><td style="padding:6px 8px 6px 0"><a href="{url_for("chains", r["id"])}">{e(r["name"])}</a></td>'
                       f'<td style="padding:6px 8px 6px 0">{e(CH_LABEL[r["status"]] + (", verified in person" if r["verified"] else ""))}</td><td style="padding:6px 0">{e(r["fat"])}</td></tr>' for r in ch_sorted)

@@ -76,6 +76,8 @@
   .wordmark { font-weight: 800; font-size: 23px; letter-spacing: -.03em; line-height: 1; margin: 0; color: var(--hero-ink); }
   .topnav { display: flex; gap: 4px; margin-right: auto; }
   .topnav a { color: var(--hero-soft); font-size: 15px; font-weight: 600; text-decoration: none; padding: 10px 12px; border-radius: 999px; white-space: nowrap; }
+  .topnav svg { display: none; }
+  .topnav a[aria-current] { color: var(--hero-ink); }
   .topnav a:hover { color: var(--hero-ink); background: rgba(255, 255, 255, .1); }
   .header-right, .header-right-top { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
   .top-submit-link, .share-btn { display: inline-flex; align-items: center; min-height: 42px; padding: 8px 18px; border: 0; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 700; text-decoration: none; white-space: pre; cursor: pointer; }
@@ -183,26 +185,58 @@
   }
   @media (max-width: 859px) {
     .page { padding-left: 16px; padding-right: 16px; }
-    header { flex-wrap: wrap; justify-content: space-between; gap: 6px 8px; padding-bottom: 4px; }
-    .topnav { order: 3; flex: 1 0 100%; margin: 0 -10px; justify-content: space-between; }
-    .topnav a { padding: 12px 10px; }
+    .page { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+    header { z-index: 20; justify-content: space-between; gap: 8px; padding: calc(10px + env(safe-area-inset-top, 0px)) 0 6px; }
+    /* menu becomes a tab bar in thumb reach */
+    .topnav { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; gap: 0; padding: 0 max(8px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(8px, env(safe-area-inset-left, 0px)); background: var(--card); border-top: 1px solid var(--line); }
+    .topnav a { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 60px; padding: 6px 2px; border-radius: 0; font-size: 12.5px; line-height: 1.2; color: var(--ink-soft); }
+    .topnav a:hover { background: none; color: var(--ink); }
+    .topnav a[aria-current] { color: var(--sage); font-weight: 800; }
+    .topnav svg { display: block; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
     .top-submit-link, .share-btn { padding: 8px 14px; }
     .hero { padding: 17px 0 28px; margin-bottom: 20px; }
     .sub { font-size: 17px; }
     .crumbs a { display: inline-block; padding: 6px 0; }
-    .row { grid-template-columns: 46px minmax(0, 1fr); gap: 0 12px; padding: 16px; }
-    .row-icon { width: 46px; height: 46px; border-radius: 13px; font-size: 23px; }
-    .row-name { padding-right: 0; }
-    .row > .pill { position: static; grid-column: 2; grid-row: 1; justify-self: start; margin-bottom: 8px; }
-    .row-icon { grid-row: 1 / span 2; }
-    .row-main { grid-column: 2; }
-    .row-actions .act { min-height: 44px; }
-    .ig-link { padding: 8px 0; margin-top: 2px; }
+    .rows { gap: 12px; }
+    /* icon and label sit beside the name; everything below uses the full card width */
+    .row { display: block; padding: 16px; }
+    .row-icon { position: absolute; left: 16px; top: 16px; width: 48px; height: 48px; border-radius: 14px; font-size: 24px; }
+    .row > .pill { top: 16px; left: 76px; right: auto; padding: 5px 10px; }
+    .row-main { height: auto; }
+    .row-name { padding: 30px 0 0 60px; }
+    .row-loc { padding-left: 60px; }
+    .row-name a { display: block; }
+    .row-name:has(.new-badge) a { display: inline; }
+    .row-fat { margin-top: 10px; }
+    .row-actions { padding-top: 12px; }
+    .row-actions .act { flex: 1 1 auto; min-height: 44px; padding: 7px 12px; }
+    .row-actions .act:only-child { flex: 0 0 auto; padding: 7px 20px; }
+    .ig-link { padding: 11px 0; margin: 0 0 -6px; }
+    .page-title { font-size: clamp(31px, 8.8vw, 48px); }
+    .info-section th[scope="row"] { width: 34%; white-space: normal !important; }
+    /* label on its own line, then the two things being compared side by side */
+    table:has(th[scope="row"] ~ td ~ td) tr { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+    table:has(th[scope="row"] ~ td ~ td) th[scope="row"] { grid-column: 1 / -1; width: auto; padding-bottom: 0 !important; }
+    table:has(th[scope="row"] ~ td ~ td) thead th:empty { display: none; }
+    /* name and status on one line, oil below */
+    .t3 thead { display: none; }
+    .t3 tr { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 0 14px; padding: 6px 0; }
+    .t3 td { min-width: 0 !important; padding: 3px 0 !important; font-size: 15px; overflow-wrap: anywhere !important; }
+    .t3 td:first-child { font-size: 16px; }
+    .t3 td:nth-child(2) { text-align: right; color: var(--ink-soft); font-size: 14px; }
+    .t3 td:nth-child(3) { grid-column: 1 / -1; }
+    /* long link lists: three rows that swipe sideways */
+    .explore p, #browse .navlinks { display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, auto); justify-content: start; overflow-x: auto; scrollbar-width: none; margin: 0 -16px 8px; padding: 2px 16px; }
+    #browse .navlinks:first-of-type, #browse .navlinks:last-child { grid-template-rows: auto; }
+    .explore a, #browse .navlinks a { justify-content: center; white-space: nowrap; }
+    .explore p::-webkit-scrollbar, #browse .navlinks::-webkit-scrollbar { display: none; }
+    .info-section .navlinks a, .explore a { min-height: 44px; }
     .info-section, .explore, .nl-box { margin-top: 44px; }
     .nl-top input[type=email], .nl-form input[type=email] { flex-basis: 180px; }
     .nl-box, .submit-box { border-radius: 24px; }
   }
-  @media (max-width: 370px) { .topnav a { padding: 12px 6px; font-size: 14px; } .wordmark { font-size: 20px; } }
+  @media (hover: none) { .row:hover { border-color: var(--line); } }
+  @media (max-width: 370px) { header { gap: 4px; } .header-right, .header-right-top { gap: 5px; } .wordmark { font-size: 18px; } .brand-in, .brand { gap: 7px; } .logo-mark { width: 30px; height: 30px; } .top-submit-link, .share-btn { padding: 8px 11px; font-size: 14px; } .pan { display: none; } }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 <script defer src="/_vercel/insights/script.js"></script>
@@ -216,7 +250,7 @@
         <path d="M20 30C20 26 20.5 20 25 15" stroke="var(--butter)" stroke-width="1.6" stroke-linecap="round" fill="none"/>
         <path d="M21.5 22.5L23.5 24.5L27.5 19.5" stroke="var(--butter)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
       </svg><p class="wordmark">Seedoilfree</p></div></a></div>
-    <nav class="topnav" aria-label="Main"><a href="/">Restaurants</a><a href="/chains/">Chains</a><a href="/what-oil/">Oil lookup</a><a href="/guides/">Guides</a></nav>
+    <nav class="topnav" aria-label="Main"><a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21ZM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/></svg>Restaurants</a><a href="/chains/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 5.5 0 0 1 16 0ZM3.5 13.5h17M4 17h16v.5a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5Z"/></svg>Chains</a><a href="/what-oil/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3s6.5 7 6.5 11.5a6.5 6.5 0 0 1-13 0C5.5 10 12 3 12 3ZM9 15a3 3 0 0 0 3 3"/></svg>Oil lookup</a><a href="/guides/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 4 5v13c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5V5c-3-.5-6 0-8 1.5ZM12 6.5v13"/></svg>Guides</a></nav>
     <div class="header-right"><a class="top-submit-link" href="https://docs.google.com/forms/d/e/1FAIpQLScsp772u4Dn8vuZAyEnDB0y6Jvti7MJqHUeB5YC0RHwp_Le4Q/viewform?usp=sharing" target="_blank" rel="noopener">Suggest a spot</a></div>
   </header>
   <main>
@@ -231,7 +265,7 @@
     <button type="submit">Subscribe</button>
   </form>
   <div class="rows">
-<section class="info-section"><h2>Top SoHo picks by how well we know them</h2><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr><th align="left">Restaurant</th><th align="left">How we know</th><th align="left">Cooks in</th></tr></thead><tbody><tr><td style="padding:6px 8px 6px 0"><a href="/restaurants/francesco-soho/">Francesco SoHo</a></td><td style="padding:6px 8px 6px 0">Reported, not yet verified</td><td style="padding:6px 0">No seed oils (reported)</td></tr><tr><td style="padding:6px 8px 6px 0"><a href="/restaurants/ground-support-cafe/">Ground Support Cafe</a></td><td style="padding:6px 8px 6px 0">Reported, not yet verified</td><td style="padding:6px 0">No seed oils (reported)</td></tr><tr><td style="padding:6px 8px 6px 0"><a href="/restaurants/pi-bakerie/">Pi Bakerie</a></td><td style="padding:6px 8px 6px 0">Reported, not yet verified</td><td style="padding:6px 0">Extra virgin olive oil, butter (reported)</td></tr></tbody></table></div><p style="font-size:13px">Kitchens change suppliers, so confirm with the restaurant before you go. <a href="/guides/questions-to-ask-restaurants/">Questions to ask</a> · <a href="/how-we-verify/">How we verify</a></p></section><div class="row">
+<section class="info-section"><h2>Top SoHo picks by how well we know them</h2><div style="overflow-x:auto"><table class="t3" style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr><th align="left">Restaurant</th><th align="left">How we know</th><th align="left">Cooks in</th></tr></thead><tbody><tr><td style="padding:6px 8px 6px 0"><a href="/restaurants/francesco-soho/">Francesco SoHo</a></td><td style="padding:6px 8px 6px 0">Reported, not yet verified</td><td style="padding:6px 0">No seed oils (reported)</td></tr><tr><td style="padding:6px 8px 6px 0"><a href="/restaurants/ground-support-cafe/">Ground Support Cafe</a></td><td style="padding:6px 8px 6px 0">Reported, not yet verified</td><td style="padding:6px 0">No seed oils (reported)</td></tr><tr><td style="padding:6px 8px 6px 0"><a href="/restaurants/pi-bakerie/">Pi Bakerie</a></td><td style="padding:6px 8px 6px 0">Reported, not yet verified</td><td style="padding:6px 0">Extra virgin olive oil, butter (reported)</td></tr></tbody></table></div><p style="font-size:13px">Kitchens change suppliers, so confirm with the restaurant before you go. <a href="/guides/questions-to-ask-restaurants/">Questions to ask</a> · <a href="/how-we-verify/">How we verify</a></p></section><div class="row">
   <div class="row-icon">☕</div>
   <div class="row-main">
     <h3 class="row-name"><a href="/restaurants/francesco-soho/">Francesco SoHo</a></h3>
