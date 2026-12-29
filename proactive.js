@@ -2,15 +2,12 @@
 (function () {
   var FORM = 'https://docs.google.com/forms/d/e/1FAIpQLScsp772u4Dn8vuZAyEnDB0y6Jvti7MJqHUeB5YC0RHwp_Le4Q/viewform?usp=sharing';
   var css = document.createElement('style');
-  css.textContent = '.row-actions button.act{font:inherit;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;border:1px solid var(--sage);color:var(--sage);background:transparent;cursor:pointer}' +
-    '.row-actions a.act.verify{border-style:dashed}' +
-    '.row-actions button.act.save.on{background:var(--sage-soft)}' +
-    '.list-bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:50;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-radius:16px;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}' +
+  css.textContent = '.list-bar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:50;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-radius:16px;background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.25)}' +
     '.list-bar[hidden]{display:none}.list-bar span{flex:1}.list-bar a{color:var(--bg);padding:12px 8px}' +
-    '.list-bar button{font:inherit;border:0;border-radius:11px;padding:12px 14px;min-height:44px;background:var(--bg);color:var(--ink);cursor:pointer}' +
+    '.list-bar button{font:inherit;border:0;border-radius:999px;padding:12px 14px;min-height:44px;background:var(--bg);color:var(--ink);cursor:pointer}' +
     '.list-banner{background:var(--sage-soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 14px}' +
     '.list-banner p{margin:0 0 10px;font-weight:700;font-size:15px}' +
-    '.list-banner button{font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:8px 14px;margin:0 8px 0 0;border-radius:11px;border:1px solid var(--sage);background:transparent;color:var(--sage);cursor:pointer}';
+    '.list-banner button{font:inherit;font-size:14px;font-weight:700;min-height:44px;padding:8px 14px;margin:0 8px 0 0;border-radius:999px;border:1px solid var(--sage);background:transparent;color:var(--sage);cursor:pointer}';
   document.head.appendChild(css);
 
   function track(name, params) { try { if (window.gtag) window.gtag('event', name, params || {}); } catch (e) {} }
