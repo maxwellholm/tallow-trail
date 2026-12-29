@@ -272,7 +272,7 @@ def explore_block():
              ("/nyc/brooklyn/", "Brooklyn restaurants"), ("/nyc/queens/", "Queens restaurants"), ("/nyc/staten-island/", "Staten Island"), ("/nyc/seed-oil-free-food-near-me/", "Seed oil free food near me"),
              ("/nyc/beef-tallow-restaurants/", "Beef tallow restaurants"), ("/nyc/tallow-and-duck-fat-fries/", "Beef tallow fries"),
              ("/nyc/steakhouses/", "Steakhouses"), ("/nyc/burgers/", "Burgers"), ("/nyc/pizza-and-italian/", "Pizza and Italian"),
-             ("/nyc/mediterranean/", "Mediterranean and Greek"), ("/nyc/healthy-bowls/", "Healthy bowls"), ("/nyc/cafes-and-sweets/", "Cafes and sweets"),
+             ("/nyc/mediterranean/", "Mediterranean and Greek"), ("/nyc/healthy-bowls/", "Healthy bowls"), ("/nyc/cafes-and-sweets/", "Cafes and bakeries"),
              ("/nyc/asian/", "Asian restaurants"), ("/nyc/fried-chicken/", "Fried chicken"), ("/nyc/tacos-and-mexican/", "Tacos and Mexican"),
              ("/nyc/olive-oil-restaurants/", "Cooks with olive oil"), ("/nyc/avocado-oil-restaurants/", "Cooks with avocado oil"),
              ("/nyc/zero-acre-cultured-oil-restaurants/", "Zero Acre and cultured oil"),
@@ -442,6 +442,19 @@ def plural(n, one, many=None):
     return f"{n} {one if n == 1 else (many or one + 's')}"
 
 
+def picks_table(label, top, area=True):
+    """Comparison table of the seed-oil-free listings, best known first. Used by borough and neighborhood pages."""
+    lab = lambda r: "Verified in person" if r["verified"] else "Confirmed by the restaurant" if r["confirmed"] else "Reported, not yet verified"
+    cell = '<td style="padding:6px 8px 6px 0">'
+    return ('<section class="info-section"><h2>Top ' + e(label) + ' picks by how well we know them</h2>'
+            '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px">'
+            '<thead><tr><th align="left">Restaurant</th>' + ('<th align="left">Area</th>' if area else '') + '<th align="left">How we know</th><th align="left">Cooks in</th></tr></thead><tbody>'
+            + "".join(f'<tr>{cell}<a href="{url_for("restaurants", r["id"])}">{e(r["name"])}</a></td>'
+                      + (f'{cell}{e(r["hood"])}</td>' if area else "") + f'{cell}{e(lab(r))}</td><td style="padding:6px 0">{e(r["fat"])}</td></tr>' for r in top)
+            + '</tbody></table></div><p style="font-size:13px">Kitchens change suppliers, so confirm with the restaurant before you go. '
+              '<a href="/guides/questions-to-ask-restaurants/">Questions to ask</a> · <a href="/how-we-verify/">How we verify</a></p></section>')
+
+
 def glance_html(items, where):
     place = "on this list" if where == "this list" else in_area(where)
     n = len(items)
@@ -546,15 +559,7 @@ for b, label in BOROUGHS.items():
                     f"SeedOilFree lists {len(mc)} {label} restaurants as cooking without seed oils: {', '.join(r['name'] for r in mc)}. "
                     f"We have not verified {'any' if len(mc) > 2 else 'either'} of them in person yet, so ask the kitchen before you go. All {len(items)} {label} listings: {mix(items)}.")
         top = sorted(mc, key=rank)[:10]
-        lab = lambda r: "Verified in person" if r["verified"] else "Confirmed by the restaurant" if r["confirmed"] else "Reported, not yet verified"
-        mh_table = ('<section class="info-section"><h2>Top ' + label + ' picks by how well we know them</h2>'
-                    '<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px">'
-                    '<thead><tr><th align="left">Restaurant</th><th align="left">Area</th><th align="left">How we know</th><th align="left">Cooks in</th></tr></thead><tbody>'
-                    + "".join(f'<tr><td style="padding:6px 8px 6px 0"><a href="{url_for("restaurants", r["id"])}">{e(r["name"])}</a></td>'
-                              f'<td style="padding:6px 8px 6px 0">{e(r["hood"])}</td><td style="padding:6px 8px 6px 0">{e(lab(r))}</td>'
-                              f'<td style="padding:6px 0">{e(r["fat"])}</td></tr>' for r in top)
-                    + '</tbody></table></div><p style="font-size:13px">Kitchens change suppliers, so confirm with the restaurant before you go. '
-                      '<a href="/guides/questions-to-ask-restaurants/">Questions to ask</a> · <a href="/how-we-verify/">How we verify</a></p></section>')
+        mh_table = picks_table(label, top)
         mh_faq = [(f"What are the best seed oil free restaurants in {label}?",
                    f"The ones we know best are the {len(mv)} verified in person: " + ", ".join(r["name"] for r in mv) + ". Each listing says what the kitchen cooks in." if mv
                    else f"Listed as cooking without seed oils: " + "; ".join(f"{r['name']} in {r['hood']} ({r['fat']})" for r in mc) + ". These are reported, not yet verified in person."),
@@ -581,16 +586,28 @@ for h, items in sorted(hood_pages.items()):
     hc = sum(1 for r in items if r["status"] == "clean")
     b = hood_borough[h]
     path = f"/nyc/{slugify(h)}/"
+    hcl = [r for r in sorted(items, key=rank) if r["status"] == "clean"]
+    hv = [r for r in hcl if r["verified"]]
+    ho = [r for r in sorted(items, key=rank) if r["status"] != "clean"]
+    h_names = ", ".join(r["name"] for r in hcl[:4]) + (" and more" if hc > 4 else "")
+    h_intro = (f"{hc} restaurants {in_area(h)} are listed as cooking without seed oils: {h_names}. "
+               + (f"We verified {len(hv)} in person. " if hv else "None is verified in person yet, so ask the kitchen. ")
+               + (f"{len(ho)} more {'is' if len(ho) == 1 else 'are'} partial, unconfirmed or use seed oil, and each says which. " if ho else "")
+               + f"Page updated {TODAY}.") if hc >= 3 else f"What {len(items)} {h} restaurants cook in: {mix(items)}. {'The cleanest are first. ' if hc else ''}Page updated {TODAY}."
+    h_desc = f"{h_names}: {hc} {h} restaurants listed as cooking without seed oils{f', {ver} verified in person' if ver else ''}. See what each cooks in."
+    h_faq = [(f"Which restaurants {in_area(h)} did you verify in person?", ", ".join(r["name"] for r in hv) + ". The others are confirmed by the restaurant or reported, and each says which.")] if hc >= 3 and hv else []
+    if hc >= 3 and ho:
+        h_faq.append((f"Which places {in_area(h)} are not listed as seed-oil-free?", "; ".join(f"{r['name']}: {r['fat']}" for r in ho) + "."))
     page(path,
          f"Seed Oil Free Restaurants {in_area(h)}: {hc} Listed" if hc >= 3 and len(f"Seed Oil Free Restaurants {in_area(h)}: {hc} Listed, {ver} Verified") > 62 else f"Seed Oil Free Restaurants {in_area(h)}: {hc} Listed{f', {ver} Verified' if ver else ''} | SeedOilFree" if hc >= 3 else f"Seed Oil Free Restaurants {in_area(h)}, NYC | SeedOilFree" if hc else f"What {h} Restaurants Cook In | SeedOilFree",
-         f"{hc} {h} restaurants listed as cooking without seed oils{f', {ver} verified in person' if ver else ''}. Best checked first, with the label and what each one cooks in." if hc >= 3 else f"What {len(items)} {h} restaurants cook in: {mix(items)}.",
+         h_desc if hc >= 3 else f"What {len(items)} {h} restaurants cook in: {mix(items)}.",
          f"Seed Oil Free Restaurants {in_area(h)}" if hc else f"What {h} Restaurants Cook In",
-         f"What {len(items)} {h} restaurants cook in: {mix(items)}. {'The cleanest are first. ' if hc else ''}Page updated {TODAY}.",
-         "\n".join(card(r) for r in sorted(items, key=rank)),
+         h_intro,
+         (picks_table(h, hcl, area=False) if hc >= 3 else "") + "\n".join(card(r) for r in sorted(items, key=rank)),
          clean_list_ld(f"Seed oil free restaurants {in_area(h)}", items),
          [("Home", "/"), (BOROUGHS[b], f"/nyc/{b}/"), (h, path)],
          [(f"What are the best seed oil free restaurants {in_area(h)}?" if hc else f"Are there seed oil free restaurants {in_area(h)}?",
-           (("Listed as cooking without seed oils " + in_area(h) + ": " + ", ".join(r["name"] for r in sorted(items, key=rank) if r["status"] == "clean") + ". ") if any(r["status"] == "clean" for r in items) else f"None that we list yet. ") + f"In total we cover {len(items)} there: {mix(items)}.")],
+           (("Listed as cooking without seed oils " + in_area(h) + ": " + ", ".join(r["name"] for r in sorted(items, key=rank) if r["status"] == "clean") + ". ") if any(r["status"] == "clean" for r in items) else f"None that we list yet. ") + f"In total we cover {len(items)} there: {mix(items)}.")] + h_faq,
          extra_html=glance_html(items, h) + labels_html() + nearby_html(h, b))
     urls.append((path, "0.8"))
     n_hood += 1
@@ -607,9 +624,9 @@ CATEGORIES = [
      ["ecce", "lucali", "juliana-s", "daddies", "lil-frankie-s", "hearth", "savo", "malaparte", "fermento-pizza", "the-pizza-box", "travelers-poets-and-friends", "bar-pitti"]),
     ("mediterranean", "Mediterranean and Greek", "Mediterranean or Greek restaurant",
      ["frena", "motek", "loi-estiatorio", "king-souvlaki"]),
-    ("healthy-bowls", "Bowls and Healthy", "healthy bowl spot",
+    ("healthy-bowls", "Healthy Bowls", "healthy bowl spot",
      ["blue-park-kitchen", "matter", "rooted", "springbone-kitchen", "impact-kitchen", "isle-of-us", "daily-sprouts-cafe", "fuel-fever", "spring-cafe-aspen", "the-protein-shop", "pura-vida-nolita", "metro-marche"]),
-    ("cafes-and-sweets", "Cafes and Sweets", "cafe or sweets shop",
+    ("cafes-and-sweets", "Cafes and Bakeries", "cafe, bakery or sweets shop",
      ["goodsugar", "crema-gourmet", "isle-of-us", "daily-sprouts-cafe", "pi-bakerie", "sunday-morning", "francesco-soho", "ground-support-cafe", "agavi-juice-bar"]),
     ("asian", "Asian Restaurants", "Asian restaurant",
      ["cote-korean-steakhouse", "glaze-teriyaki", "coqodaq", "win-son", "sushi-noz", "genesis-house"]),
@@ -808,6 +825,25 @@ def chain_verdict(r):
     return "Only partly." if r["status"] == "partial" else "Not fully, but you can order around it."
 
 
+CHAIN_USES = {"cava": "Yes, it blends sunflower oil into many recipes.", "naya": "Yes, canola oil in most recipes.",
+              "five-guys": "It fries in peanut oil, which some people count as a seed oil.",
+              "penn-station-east-coast-subs": "It fries in a peanut oil blend, which some people count as a seed oil.",
+              "dunkin-krispy-kreme": "The fryers usually run palm shortening, which is not a seed oil."}
+
+
+def chain_uses(r):
+    """Short answer to 'does it use seed oils?', the way people search (Search Console, Dec 2026)."""
+    if r["id"] in CHAIN_USES:
+        return CHAIN_USES[r["id"]]
+    if "unconfirmed" in r["fat"].lower():
+        return "Not confirmed."
+    if r["status"] == "clean":
+        return "No, verified in person." if r["verified"] else "Reportedly no."
+    if r["status"] == "partial":
+        return "Yes, for part of the menu." if re.search(r"seed.oil", r["fat"] + r["note"], re.I) else "Not in the items on record, but the rest of the menu is unchecked."
+    return "Yes, but you can order around it." if SEED.search(r["fat"]) else "Listed as order-around only."
+
+
 def chain_related(r):
     gname, nyc_url, nyc_text, ids = next(g for g in CHAIN_GROUPS if r["id"] in g[3])
     same = [chain_by_id[i] for i in ids if i != r["id"]]
@@ -825,15 +861,16 @@ for r in chains:
     path = url_for("chains", r["id"])
     oil = chain_oil(r)
     page(path,
-         (lambda a, b: a + b if len(a + b) <= 62 else a)(f"Is {r['name']} Seed Oil Free?", " What Oil It Uses"),
-         f"{chain_verdict(r)} {r['name']}: {oil}. {r['note']}",
-         f"Is {r['name']} Seed Oil Free?",
-         f"<strong>{e(chain_verdict(r))}</strong> Oil on record for {e(r['name'])}: {e(oil)}. Ingredients and practices change by location, so confirm with your store.",
+         (lambda a, b: a + b if len(a + b) <= 62 else a)(f"Does {r['name']} Use Seed Oils?", " What It Cooks In"),
+         f"{chain_uses(r)} {r['name']}: {oil}. {r['note']}",
+         f"Does {r['name']} Use Seed Oils?",
+         f"<strong>{e(chain_uses(r))}</strong> Oil on record for {e(r['name'])}: {e(oil)}. Ingredients and practices change by location, so confirm with your store.",
          card(r, link=False) + chain_related(r),
-         [{"@type": "Article", "headline": f"Is {r['name']} seed oil free?", "dateModified": TODAY,
+         [{"@type": "Article", "headline": f"Does {r['name']} use seed oils?", "dateModified": TODAY,
            "author": {"@type": "Organization", "name": "SeedOilFree", "url": SITE + "/"}, "mainEntityOfPage": SITE + path}],
          [("Home", "/"), ("Chains", "/chains/"), (r["name"], path)],
-         [(f"What oil does {r['name']} use?", f"{oil}."),
+         [(f"Is {r['name']} seed oil free?", f"{chain_verdict(r)} Oil on record: {oil}."),
+          (f"What oil does {r['name']} use?", f"{oil}."),
           (f"How do I order seed oil free at {r['name']}?" if r["status"] != "clean" else f"Is everything at {r['name']} seed oil free?", r["note"])])
     urls.append((path, "0.7"))
     n_chain += 1
@@ -855,7 +892,7 @@ ch_table = ('<section class="info-section"><h2>Chain comparison</h2><div style="
             + '</tbody></table></div><p style="font-size:13px">At chains marked verified in person, we visited and asked what they cook in. The other statuses come from public information and reports. Practices can vary by location, so ask your store.</p></section>')
 page("/chains/",
      f"Seed Oil Free Fast Food and Chain Restaurants: {len(chains)} Compared",
-     f"{len(ch_clean)} of {len(chains)} chains are listed as seed-oil-free: {names(ch_clean[:4])} and more. See who fries in beef tallow and how to order at the rest.",
+     f"{names(ch_clean[:3])} and {len(ch_clean) - 3} more cook without seed oils. See who fries in beef tallow and what to order at {len(chains) - len(ch_clean)} other chains.",
      "Seed Oil Free Fast Food and Chain Restaurants",
      f"{len(ch_clean)} of the {len(chains)} chains we list are listed as cooking without seed oils: {e(names(ch_clean))}. {len(ch_part)} are partial and {len(ch_hack)} are order-around only. We visited {len(ch_ver)} and asked what they cook in; the rest come from public information.",
      ch_table + "\n".join(card(r) for r in ch_sorted),
@@ -864,8 +901,10 @@ page("/chains/",
      [("Home", "/"), ("Chains", "/chains/")],
      [("Which fast food and restaurant chains cook with beef tallow?",
        "Our listings name tallow at " + "; ".join(f"{r['name']}: {chain_oil(r)}" for r in ch_tallow) + ". These are partial listings, so check the rest of the menu."),
-      ("Which chain restaurants cook without seed oils?",
+      ("What fast food and chain restaurants don't use seed oils?",
        f"Listed as cooking without seed oils: {names(ch_clean)}. Practices can vary by location, so confirm with your store."),
+      ("Which chains cook their fries without seed oils?",
+       "Our listings name the fries at " + "; ".join(f"{r['name']}: {chain_oil(r)}" for r in chains if "fries" in r["fat"].lower() and re.search("tallow|olive", r["fat"], re.I) and not SEED.search(r["fat"])) + ". Ask your store, because fryer oil can change by location."),
       ("Which chains are only partly seed-oil-free?",
        (f"{names(ch_part)}. " if ch_part else "None are listed as partial right now. ") + "Check each guide for which items still use seed oil."),
       ("Which chains can I order around seed oils at?",
@@ -1133,7 +1172,7 @@ for slug, title, noun, ids in CATEGORIES:
             else f"Listed as cooking without seed oils: {', '.join(r['name'] for r in cc[:4])}{' and more' if len(cc) > 4 else ''}. ")
     page(path,
          cat_title + " | SeedOilFree",
-         (lead if fries else f"{len(items)} NYC {noun}s and what each cooks in: {mix(items)}. ") + "Each is labeled by how we know.",
+         lead + ("Each is labeled by how we know." if fries else f"{len(cc)} listed{f', {ver} verified in person' if ver else ''}. See what each cooks in."),
          heading,
          f"{e(lead)}{len(items)} NYC {noun}s and what they cook in: {mix(items)}. Each is labeled by how we know. Last updated {TODAY}.",
          "\n".join(card(r) for r in sorted(items, key=rank)),
@@ -1258,7 +1297,7 @@ if len(uc) >= 3:
          "\n".join(card(r) for r in sorted(uc, key=lambda r: (not r["verified"], r["name"]))),
          [{"@type": "ItemList", "name": "Seed oil free cafes and sweets on the Upper East Side",
            "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": rest_ld(r)} for i, r in enumerate(uc)]}],
-         [("Home", "/"), ("Upper East Side", "/nyc/upper-east-side/"), ("Cafes and sweets", path)],
+         [("Home", "/"), ("Upper East Side", "/nyc/upper-east-side/"), ("Cafes and bakeries", path)],
          [("Where can I find a seed oil free cafe on the Upper East Side?",
            "SeedOilFree lists three: goodsugar and Isle of Us, both verified in person, and Daily Sprouts Cafe, which we confirmed by phone but have not yet verified in person."),
           ("Which Upper East Side sweets spot is listed as seed-oil-free?",
