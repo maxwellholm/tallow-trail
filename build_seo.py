@@ -215,7 +215,7 @@ def newsletter_box(where="site"):
                  'method="post" enctype="text/plain"')
     return f"""<section class="nl-box" id="newsletter-signup" aria-labelledby="nl-title-{where}">
   <div class="title" id="nl-title-{where}">The Oil Report: what NYC kitchens told us this week</div>
-  <p>One short email a week: a restaurant we checked, one question to ask the kitchen, and a place to double-check. Every listing carries its label: verified in person, confirmed by the restaurant, or reported.</p>
+  <p>One short email a week: a restaurant we checked, one question to ask the kitchen, and a place to double-check. Every listing carries a label that says how we know, or that we do not know yet.</p>
   <p class="nl-fine">New: the free <a href="/free-guide/">eat-out cheat sheet</a> (one printable page).</p>
   <form class="nl-form" {attrs} onsubmit="if(window.gtag)gtag('event','newsletter_signup',{{location:'{where}'}})">
     <input type="email" name="email" required autocomplete="email" placeholder="you@email.com" aria-label="Email address">
@@ -1214,7 +1214,7 @@ page(path,
      [("How do I find seed oil free food near me?",
        "Open the home page and tap Near me to sort the listings by distance, or choose your neighborhood on this page. Each listing shows the cooking fat and how we know."),
       ("Can I trust the listings?",
-       "Every listing is labeled verified in person, confirmed by the restaurant, or reported. Reported means we have not confirmed it yet, so ask the kitchen when you order.")],
+       "Every listing carries a label: verified in person, confirmed by the restaurant, reported, partial, uses seed oil or unconfirmed. Only the first three count as seed-oil-free, and reported means we have not confirmed it yet, so ask the kitchen when you order.")],
      extra_html=labels_html() + '<p><a href="/nyc/no-seed-oil-restaurants/">See the full list of no seed oil restaurants →</a></p>')
 urls.append((path, "0.9"))
 cat_links.append(("seed-oil-free-food-near-me", "Seed oil free food near me"))
@@ -1645,7 +1645,7 @@ page(path,
      "Facts and numbers for journalists and bloggers covering SeedOilFree.io, a free NYC directory with no paid placement.",
      press_body, [], [("Home", "/"), ("Press", path)],
      [("Is SeedOilFree.io free?", "Yes. The directory is free and has no paid placement. Money never affects a label."),
-      ("How do you label restaurants?", "Verified in person, confirmed by the restaurant, or reported. Each listing shows which one applies."),
+      ("How do you label restaurants?", "Verified in person, confirmed by the restaurant, or reported for seed-oil-free listings. Partial, uses seed oil and unconfirmed labels are never counted as seed-oil-free. Each listing shows which one applies."),
       ("How do I contact SeedOilFree.io?", "Email maxholm21@gmail.com.")])
 urls.append((path, "0.5"))
 cat_links.append(("../press", "Press"))
@@ -1969,8 +1969,8 @@ else:
 # homepage title/description: keep the listing count current and within length limits
 _c = sum(1 for r in nyc if r["status"] == "clean")
 _title = f"Seed Oil Free Restaurants Near Me, NYC: {_c} Listed, {n_ver} Verified"
-_desc = (f"{_c} NYC restaurants listed as cooking without seed oils, {n_ver} verified in person, plus what "
-         f"{len(nyc) - _c} more told us or are reported to use. Sort by Near me.")
+_desc = (f"{_c} NYC restaurants listed as cooking without seed oils, {n_ver} verified in person, plus "
+         f"{len(nyc) - _c} more that are partial, use seed oil or are unconfirmed.")
 _share = f"What {len(nyc)} NYC restaurants actually cook in. {n_ver} verified in person, every one labeled by how we know."
 _alt = "SeedOilFree logo with the text: What NYC restaurants actually cook in."
 src = re.sub(r"<title>.*?</title>", f"<title>{_title}</title>", src, count=1)
