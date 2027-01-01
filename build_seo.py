@@ -247,7 +247,7 @@ def top_signup(path):
 
 
 def explore_block():
-    links = [("/what-oil/", "Look up a restaurant's oil"), ("/nyc/restaurants-we-asked/", "What restaurants told us"), ("/nyc/fryer-oil-nyc-restaurants/", "What they fry in"),
+    links = [("/what-oil/", "Look up a restaurant's oil"), ("/nyc/restaurants-we-asked/", "What restaurants told us"), ("/nyc/what-nyc-kitchens-told-us-january-2027/", "What kitchens told us, Jan 2027"), ("/nyc/fryer-oil-nyc-restaurants/", "What they fry in"),
              ("/nyc/restaurant-week-seed-oils/", "Restaurant Week 2027"), ("/nyc/verified-seed-oil-free-restaurants/", "Verified in person"),
              ("/nyc/manhattan/", "Manhattan restaurants"), ("/nyc/upper-east-side/", "Upper East Side"),
              ("/nyc/west-village/", "West Village"), ("/nyc/midtown/", "Midtown"),
@@ -1683,6 +1683,71 @@ page(path,
      + '<section class="info-section"><h2>Places we checked ourselves</h2><p><a href="/nyc/verified-seed-oil-free-restaurants/">See the restaurants we verified in person</a>, or <a href="/guides/questions-to-ask-restaurants/">copy the questions to ask</a>.</p></section>')
 urls.append((path, "0.9"))
 cat_links.insert(0, ("restaurants-we-asked", "Restaurants we asked"))
+
+# ---------- monthly data story (numbers counted from the outreach inbox on 2027-01-01; fixed snapshot, update monthly) ----------
+ds_path = "/nyc/what-nyc-kitchens-told-us-january-2027/"
+_td = 'style="padding:6px 8px 6px 0"'
+def _ds_table(head, rows_, note=""):
+    return ('<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:14px"><thead><tr>'
+            + "".join(f'<th align="left" style="padding:6px 8px 6px 0">{h}</th>' for h in head) + '</tr></thead><tbody>'
+            + "".join("<tr>" + "".join(f'<td {_td}>{c}</td>' for c in r_) + "</tr>" for r_ in rows_)
+            + "</tbody></table></div>" + (f'<p style="font-size:13px">{note}</p>' if note else ""))
+ds_html = (
+ '<section class="info-section"><h2>The short version</h2>'
+ '<p>Of 34 NYC kitchens that answered us, 4 said they cook without seed oils, 2 said the fryer is the only place they use them, and 18 said they use them beyond the fryer. Another 4 said they could not accommodate a seed oil request and 6 did not name an oil. These are the restaurants\' own answers. We have not checked them in the kitchen unless a listing says <a href="/how-we-verify/">verified in person</a>.</p></section>'
+ '<section class="info-section"><h2>How many we asked and how many answered</h2>'
+ + _ds_table(["", "Emails sent", "Delivered", "Answered", "Share answered"],
+     [["Everyone, Nov 21 to Dec 31, 2026", "153", "149", "34", "23%"],
+      ["Sent Dec 24 or earlier (at least a week old)", "71", "69", "34", "49%"],
+      ["Sent Dec 25 to Dec 31 (under a week old)", "82", "80", "0", "0% so far"]],
+     "Four addresses bounced. Automatic replies, reservation auto-answers and messages that named no oil are not counted as answers. The newest emails have had little time to be answered, so the overall 23% understates how many kitchens reply.")
+ + '</section>'
+ '<section class="info-section"><h2>What the 34 answers said</h2>'
+ + _ds_table(["What the kitchen told us", "Kitchens", "Share"],
+     [["No seed oils named (one answer covers only its pizzas and salads)", "4", "12%"],
+      ["Seed oil in the fryer only", "2", "6%"],
+      ["Seed oil in the fryer and beyond it, sometimes with an offer to adjust some dishes", "18", "53%"],
+      ["Said they could not accommodate, or do not recommend their menu", "4", "12%"],
+      ["Did not name an oil, or answered for part of the menu", "6", "18%"]],
+     "Shares are rounded. Labels are ours, based on the wording of each reply. Each restaurant\'s wording is on <a href=\"/nyc/restaurants-we-asked/\">its listing</a>.")
+ + '</section>'
+ '<section class="info-section"><h2>By borough</h2>'
+ + _ds_table(["Where", "Answers", "No seed oils", "Fryer only", "Uses seed oil", "Could not accommodate", "Unclear"],
+     [["Manhattan", "25", "4", "2", "12", "3", "4"],
+      ["Brooklyn", "4", "0", "0", "4", "0", "0"],
+      ["Queens, Bronx, Staten Island", "0", "0", "0", "0", "0", "0"],
+      ["Not tagged in the directory", "5", "0", "0", "2", "1", "2"]],
+     "Boroughs come from our directory listings. Five answering restaurants are not in the directory yet, so we did not tag them. Brooklyn is only 4 answers and we have no answers at all from the other three boroughs, so read this as a description of who replied and not as a comparison of boroughs. We did not tag every unanswered email by borough, so we cannot give reply rates by borough.")
+ + '</section>'
+ '<section class="info-section"><h2>By cuisine</h2>'
+ '<p>Only one group reached 5 answers. Of 5 French-style brasseries and bistros that answered (our label, from the restaurant\'s name and menu), all 5 said they use seed oils. Every other cuisine group had fewer than 5 answers, so we do not split them out.</p></section>'
+ '<section class="info-section"><h2>What to take from it</h2><ul>'
+ '<li>Asking works. Roughly half the kitchens we emailed at least a week ago wrote back.</li>'
+ '<li>Seed oil beyond the fryer was the most common answer (18 of 34). A kitchen that says the fryer is fine may still use canola or soybean oil in the sauté pan or dressings, so ask about each separately.</li>'
+ '<li>Only 2 kitchens told us the fryer was the only place. Ask about the fryer, the sauté pan and the dressings one at a time.</li>'
+ '<li>About 1 in 8 answers was a clear no seed oils. Those are the listings you can <a href="/nyc/no-seed-oil-restaurants/">browse here</a>, each labeled by how we know.</li>'
+ '<li>Almost all the answers came from Manhattan. We have none from Queens, the Bronx or Staten Island, so this data says nothing about them.</li></ul></section>'
+ '<section class="info-section"><h2>How we counted (methodology)</h2><ul>'
+ '<li>Source: our outreach inbox, counted on January 1, 2027. We counted the first email to each restaurant address, Nov 21 to Dec 31, 2026. We left out non-restaurant addresses and one restaurant outside NYC.</li>'
+ '<li>Two wordings were used. From Nov 21 to Dec 22 the email asked as a diner with a seed oil allergy. Since Dec 22 it says we run SeedOilFree.io and asks what the kitchen cooks in. The newer wording has 1 answer so far, and most of those emails are under a week old, so we cannot yet compare the two.</li>'
+ '<li>A follow-up is sent once if there is no answer. An answer after the follow-up counts as one answer.</li>'
+ '<li>Answers are self-reported, in the kitchen\'s or staff\'s own words, and we did not verify them unless a listing says so. Replies from a reservations team may not reflect every dish.</li>'
+ '<li>This is a small sample of restaurants that chose to reply, found in our outreach. It is not a survey of NYC restaurants and we make no claim about all NYC kitchens.</li>'
+ '<li>Replies that arrived outside the original email thread may be missed, so 34 is a minimum.</li>'
+ '<li>The <a href="/nyc/restaurants-we-asked/">restaurants we asked</a> page counts only answers already listed in the directory, so its numbers are smaller.</li></ul></section>'
+ '<section class="info-section"><p><a href="/nyc/restaurants-we-asked/">Every answer, by restaurant</a> <a href="/guides/questions-to-ask-restaurants/">Questions to ask</a> <a href="/how-we-verify/">How we verify</a> <a href="/press/">Press</a></p></section>')
+page(ds_path,
+     "What NYC Kitchens Told Us About Seed Oils, January 2027",
+     "We emailed 153 NYC kitchens and 34 answered: 4 cook without seed oils, 2 use them only in the fryer, 18 beyond it. Counts, limits and methodology.",
+     "What NYC Kitchens Told Us About Seed Oils, January 2027",
+     "We emailed 153 NYC restaurants from Nov 21 to Dec 31, 2026 and asked what they cook in. 34 answered. Here is what they said, with the limits of the data. Counted January 1, 2027.",
+     "", [{"@type": "Article", "headline": "What NYC Kitchens Told Us About Seed Oils, January 2027", "url": SITE + ds_path, "dateModified": TODAY,
+           "author": {"@type": "Organization", "name": "SeedOilFree.io"}}],
+     [("Home", "/"), ("What NYC kitchens told us, January 2027", ds_path)],
+     [("How many NYC kitchens said they cook without seed oils?", "4 of the 34 that answered us by Dec 31, 2026 named no seed oils. 18 said they use them beyond the fryer. This is a small, self-reported sample and not a survey of all NYC restaurants."),
+      ("How did you collect this?", "We emailed restaurants a short question about the oil in their fryer, sauté pan and dressings, and counted the replies in our inbox. Answers are the restaurants' own and are not verified unless a listing says so.")],
+     extra_html=ds_html)
+urls.append((ds_path, "0.7"))
 
 # ---------- free oil lookup: any listed restaurant or chain, or a ready-made message to ask one we do not have ----------
 path = "/what-oil/"
