@@ -874,12 +874,20 @@ urls.append(("/chains/", "0.8"))
 
 # ---------- how we verify (facts: existing site copy + live counts) ----------
 n_ver = sum(r["verified"] for r in nyc)
+n_told = sum(told_us(r) and not r["verified"] for r in nyc)
+n_other = len(nyc) - n_ver - n_told
 vp = "/how-we-verify/"
 verify_body = f"""<section class="info-section"><h2>What the labels mean</h2>
 <p><strong>Verified in person.</strong> SeedOilFree confirmed the listing in person. These carry a verified tag. Right now that is {n_ver} of {len(nyc)} NYC independent listings.</p>
 <p><strong>CLEAN</strong> means the restaurant cooks without seed oils. <strong>PARTIAL</strong> means some items or the fryer still use seed oil. <strong>HACK ONLY</strong> means it uses seed oils, but you can order around them.</p>
 <p><strong>CONFIRMED</strong> means the restaurant told us directly, by phone or email, that it cooks without seed oils. We have not visited yet, so it is not verified in person.</p>
 <p><strong>REPORTED</strong> means the restaurant is listed as seed-oil-free by other sources but we have not confirmed it yet.</p></section>
+<section class="info-section"><h2>Who each answer comes from</h2>
+<p>Of our {len(nyc)} independent NYC listings:</p>
+<ul><li><strong>{n_ver}</strong> were <a href="/nyc/verified-seed-oil-free-restaurants/">checked in person</a>.</li>
+<li><strong>{n_told}</strong> rest on <a href="/nyc/restaurants-we-asked/">what the restaurant said</a> by email, by phone or face to face.</li>
+<li><strong>{n_other}</strong> come from other directories, press coverage, reviews and social media posts, or are still unconfirmed. We have not checked these with the restaurant yet.</li></ul>
+<p>We email and call kitchens to move listings out of that last group. Each restaurant page has a "How we know" box that says who gave the answer, and when if we have the date.</p></section>
 <section class="info-section"><h2>Where unverified listings come from</h2>
 <p>Reported listings come from other seed oil free directories, community posts, and press coverage. We show them because they can help you, and we label them so you know they are unconfirmed. Chain listings come from public databases and community reports unless they are marked verified in person, and they can change.</p></section>
 <section class="info-section"><h2>Corrections and new listings</h2>
@@ -1625,9 +1633,9 @@ def _ex(rid):
 press_body = f"""<section class="info-section"><h2>What SeedOilFree.io is</h2>
 <p>SeedOilFree.io is a free directory of New York City restaurants and what they cook in. There is no paid placement and no sponsored listings, and money never touches a label. Every listing says how we know what it says.</p></section>
 <section class="info-section"><h2>How the labels work</h2>
-<p><strong>Verified in person</strong>: we visited and checked. <strong>Confirmed by the restaurant</strong>: the restaurant told us directly by phone or email, and we have not visited. <strong>Reported</strong>: public sources say so and we have not confirmed it yet. Listings also carry CLEAN, PARTIAL or HACK ONLY, and restaurants that use seed oil are listed with exactly what they told us. <a href="/how-we-verify/">How we verify</a></p></section>
+<p><strong>Verified in person</strong>: we visited and checked. <strong>Confirmed by the restaurant</strong>: the restaurant told us directly by phone or email, and we have not visited. <strong>Reported</strong>: public sources say so and we have not confirmed it yet. Listings also carry CLEAN, PARTIAL or HACK ONLY, and restaurants that use seed oil are listed too, with who said so. <a href="/how-we-verify/">How we verify</a></p></section>
 <section class="info-section"><h2>The numbers</h2>
-<p>As of {TODAY}, the directory lists {len(nyc)} independent NYC restaurants: {n_ver} verified in person, {n_conf} confirmed by the restaurant as seed-oil-free, {n_rep} reported as seed-oil-free, and {len(nyc) - n_ver - n_conf - n_rep} that are partial or use seed oil, most in the restaurant's own words. It also has {len(chains)} chain restaurant guides.</p></section>
+<p>As of {TODAY}, the directory lists {len(nyc)} independent NYC restaurants: {n_ver} verified in person, {n_conf} confirmed by the restaurant as seed-oil-free, {n_rep} reported as seed-oil-free, and {len(nyc) - n_ver - n_conf - n_rep} that are partial, use seed oil or are unconfirmed. In all, {n_told} listings we have not visited rest on what the restaurant told us; {n_other} still rest on other sources. It also has {len(chains)} chain restaurant guides.</p></section>
 <section class="info-section"><h2>The headline finding: we asked NYC kitchens what is in the fryer</h2>
 <p>We emailed more than 40 NYC kitchens ({EM_KITCHENS} addresses, {EM_BOUNCED} of which bounced) with the same short question about seed oils like canola and vegetable oil: do you use them in the fryer, sauté or with your dishes? (Our early emails said we had an allergy to them. That was inaccurate and we no longer send it; newer emails say who we are.) Counted from our sent mail on December 16, 2026, {EM_REPLIED} gave an answer about their oils, a little under half. One more replied that it was checking with the kitchen.</p>
 <p>Of the {EM_REPLIED} that answered, {EM_CLEAN} (Pil Pil and Loi) cook without seed oils and {EM_NOT_CLEAN} were not clean: seed oil in the fryer or in some dishes, or cross-contamination they could not rule out. Replies we list appear with the kitchen's own wording, including the ones that use seed oil. The takeaway for diners: ask before you book, because the answer varies by kitchen.</p></section>
