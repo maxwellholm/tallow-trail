@@ -257,7 +257,6 @@ def explore_block():
              ("/nyc/mediterranean/", "Mediterranean and Greek"), ("/nyc/healthy-bowls/", "Healthy bowls"), ("/nyc/cafes-and-sweets/", "Cafes and bakeries"), ("/nyc/breakfast/", "Breakfast"),
              ("/nyc/asian/", "Asian restaurants"), ("/nyc/fried-chicken/", "Fried chicken"), ("/nyc/tacos-and-mexican/", "Tacos and Mexican"),
              ("/nyc/olive-oil-restaurants/", "Cooks with olive oil"), ("/nyc/avocado-oil-restaurants/", "Cooks with avocado oil"),
-             ("/nyc/zero-acre-cultured-oil-restaurants/", "Zero Acre and cultured oil"),
              ("/guides/is-it-a-seed-oil/", "Which oils are seed oils?"),
              ("/chains/", "Chain restaurant guides"), ("/free-guide/", "Free eat-out cheat sheet"),
              ("/guides/what-are-seed-oils/", "What are seed oils?"),
@@ -650,10 +649,6 @@ FAT_PAGES = [
     ("avocado-oil-restaurants", "Restaurants That Cook With Avocado Oil in NYC", "avocado oil", re.compile(r"avocado oil", re.I), [],
      'Avocado oil is pressed from the fruit, so most people who avoid seed oils are fine with it. Restaurants often use it next to other fats, so ask what the fryer and the dressings use. '
      'See <a href="/guides/is-it-a-seed-oil/">which cooking oils count as seed oils</a>.'),
-    ("zero-acre-cultured-oil-restaurants", "Zero Acre and Cultured Oil Restaurants in NYC", "Zero Acre, cultured or fera fruit oil",
-     re.compile(r"zero acre|cultured oil|fera fruit", re.I), ["coqodaq"],
-     'These are newer fryer oils that some kitchens use in place of canola or soybean oil. Coqodaq told us its fryer uses a cultured oil derived from fera fruit oil, but a few of its dishes contain seed oil, so it is listed as partial. '
-     '<a href="/chains/shake-shack/">Shake Shack</a> said in 2023 that it was testing Zero Acre oil at two NYC Shacks. We do not know whether that test is still running.'),
 ]
 
 
@@ -1085,7 +1080,8 @@ GUIDES = [
 <li><strong>Avocado oil</strong> is pressed from the fruit. See <a href="/nyc/avocado-oil-restaurants/">NYC restaurants that cook with avocado oil</a>.</li>
 <li><strong>Coconut oil</strong> comes from the white flesh, and <strong>palm oil</strong> from the fruit. Neither is usually counted as a seed oil.</li>
 <li><strong>Beef tallow, duck fat, lard, butter and ghee</strong> are animal fats. See <a href="/nyc/beef-tallow-restaurants/">beef tallow restaurants in NYC</a>.</li>
-<li><strong>Cultured oil</strong>, such as Zero Acre, is made by fermentation. See <a href="/nyc/zero-acre-cultured-oil-restaurants/">where NYC kitchens use it</a>.</li>
+<li><strong>Cultured oil</strong> is made by fermentation. Zero Acre, the brand our listings name, <a href="https://www.zeroacre.com/page/faq" target="_blank" rel="noopener">says</a> it stopped making and selling its Cultured Oil in December 2026.</li>
+<li><strong>Fera fruit oil</strong> is a different oil that Zero Acre now offers restaurants. It is pressed from the fruit of a palm tree.</li>
 </ul></section>
 <section class="info-section"><h2>Why the name on the menu is not enough</h2>
 <p>An "olive oil blend" can be mostly another oil. <a href="/chains/cava/">CAVA</a> says it blends sunflower oil with its olive oil in many recipes. Ask whether the oil is pure, and ask about the fryer separately. Whether to avoid any of these is a personal choice, and we do not make health claims.</p></section>""",
