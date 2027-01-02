@@ -254,7 +254,7 @@ def explore_block():
              ("/nyc/brooklyn/", "Brooklyn restaurants"), ("/nyc/queens/", "Queens restaurants"), ("/nyc/staten-island/", "Staten Island"), ("/nyc/seed-oil-free-food-near-me/", "Seed oil free food near me"),
              ("/nyc/beef-tallow-restaurants/", "Beef tallow restaurants"), ("/nyc/tallow-and-duck-fat-fries/", "Beef tallow fries"),
              ("/nyc/steakhouses/", "Steakhouses"), ("/nyc/burgers/", "Burgers"), ("/nyc/pizza-and-italian/", "Pizza and Italian"),
-             ("/nyc/mediterranean/", "Mediterranean and Greek"), ("/nyc/healthy-bowls/", "Healthy bowls"), ("/nyc/cafes-and-sweets/", "Cafes and bakeries"),
+             ("/nyc/mediterranean/", "Mediterranean and Greek"), ("/nyc/healthy-bowls/", "Healthy bowls"), ("/nyc/cafes-and-sweets/", "Cafes and bakeries"), ("/nyc/breakfast/", "Breakfast"),
              ("/nyc/asian/", "Asian restaurants"), ("/nyc/fried-chicken/", "Fried chicken"), ("/nyc/tacos-and-mexican/", "Tacos and Mexican"),
              ("/nyc/olive-oil-restaurants/", "Cooks with olive oil"), ("/nyc/avocado-oil-restaurants/", "Cooks with avocado oil"),
              ("/nyc/zero-acre-cultured-oil-restaurants/", "Zero Acre and cultured oil"),
@@ -539,6 +539,36 @@ for b, label in BOROUGHS.items():
     urls.append((path, "0.8"))
 
 # ---------- neighborhood pages ----------
+def told_us(r):
+    return bool(r["confirmed"] or re.search(r"confirmed with the restaurant", r["loc"], re.I) or re.search(r"told (to )?us", r["fat"], re.I))
+
+
+FRY = re.compile(r"fryer|fried|fries", re.I)
+
+
+def hood_fryers(h, items):
+    """What the fryers run on, only from listings that say so in their own fat line."""
+    named = [r for r in sorted(items, key=rank) if FRY.search(r["fat"]) and not re.search(r"not known", r["fat"], re.I)]
+    if len(named) < 3:
+        return ""
+    return (f'<section class="info-section"><h2>What {e(h)} fryers run on</h2><p>The fryer is where a kitchen that cooks in olive oil can still switch to seed oil. '
+            f'These are the {e(h)} listings that mention the fryer or fried food:</p><ul>'
+            + "".join(f'<li><a href="{url_for("restaurants", r["id"])}">{e(r["name"])}</a>: {e(r["fat"])}{" (checked in person)" if r["verified"] else " (from the restaurant)" if told_us(r) and not re.search(r"confirmed by|told to us", r["fat"], re.I) else "" if re.search(r"reported|per the menu|confirmed by|told to us", r["fat"], re.I) else " (reported)"}</li>' for r in named)
+            + '</ul><p><a href="/nyc/fryer-oil-nyc-restaurants/">Fryer oil across NYC</a></p></section>')
+
+
+HOOD_EXTRA = {
+    "Greenwich Village": (
+        '<section class="info-section"><h2>Where to eat in the Village, street by street</h2>'
+        '<p><strong>Around Washington Square and NYU.</strong> <a href="/restaurants/springbone-kitchen/">Springbone Kitchen</a> on West 3rd Street is the one we checked in person. '
+        '<a href="/restaurants/spring-cafe-aspen/">Spring Cafe Aspen</a> is on West 4th Street and <a href="/restaurants/blue-hill/">Blue Hill</a> is on Washington Place; both are reported, not confirmed.</p>'
+        '<p><strong>Bleecker and MacDougal Streets.</strong> <a href="/restaurants/the-pizza-box/">The Pizza Box</a> told us by email there are no seed oils in its pizzas or salads. '
+        '<a href="/restaurants/gyro-city/">Gyro City</a> is reported to fry in beef tallow, but its aioli, pita and grill are not stated.</p>'
+        '<p><strong>University Place and Broadway.</strong> <a href="/restaurants/santo-taco/">Santo Taco</a> and <a href="/restaurants/leons/">Leon\'s</a> are reported as cooking without seed oils. We have not confirmed either one.</p>'
+        '<p>Heading west of Sixth Avenue? See the <a href="/nyc/west-village/">West Village list</a>. NoHo is next door to the east, and so far both places we cover there, '
+        '<a href="/restaurants/lafayette/">Lafayette</a> and <a href="/restaurants/bubs-bakery/">Bub\'s Bakery</a>, are reported to use seed oil.</p></section>'),
+}
+
 for h, items in sorted(hood_pages.items()):
     ver = sum(r["verified"] for r in items)
     hc = sum(1 for r in items if r["status"] == "clean")
@@ -566,7 +596,7 @@ for h, items in sorted(hood_pages.items()):
          [("Home", "/"), (BOROUGHS[b], f"/nyc/{b}/"), (h, path)],
          [(f"What are the best seed oil free restaurants {in_area(h)}?" if hc else f"Are there seed oil free restaurants {in_area(h)}?",
            (("Listed as cooking without seed oils " + in_area(h) + ": " + ", ".join(r["name"] for r in sorted(items, key=rank) if r["status"] == "clean") + ". ") if any(r["status"] == "clean" for r in items) else f"None that we list yet. ") + f"In total we cover {len(items)} there: {mix(items)}.")] + h_faq,
-         extra_html=glance_html(items, h) + labels_html() + nearby_html(h, b))
+         extra_html=HOOD_EXTRA.get(h, "") + hood_fryers(h, items) + glance_html(items, h) + labels_html() + nearby_html(h, b))
     urls.append((path, "0.8"))
     n_hood += 1
 
@@ -586,6 +616,9 @@ CATEGORIES = [
      ["blue-park-kitchen", "matter", "rooted", "springbone-kitchen", "impact-kitchen", "isle-of-us", "daily-sprouts-cafe", "fuel-fever", "spring-cafe-aspen", "the-protein-shop", "pura-vida-nolita", "metro-marche", "soma-salads", "locanut", "thisbowl"]),
     ("cafes-and-sweets", "Cafes and Bakeries", "cafe, bakery or sweets shop",
      ["goodsugar", "crema-gourmet", "isle-of-us", "daily-sprouts-cafe", "pi-bakerie", "sunday-morning", "francesco-soho", "ground-support-cafe", "agavi-juice-bar", "oldays", "the-love-bakery", "crispy-heaven-bakery", "pause-cafe", "sixteen-mill-bakeshop", "black-seed-bagels"]),
+    ("breakfast", "Breakfast", "breakfast spot",
+     ["isle-of-us", "motek", "daily-sprouts-cafe", "crema-gourmet", "pi-bakerie", "sunday-morning", "francesco-soho", "ground-support-cafe", "pura-vida-nolita",
+      "crispy-heaven-bakery", "pause-cafe", "the-love-bakery", "black-seed-bagels", "sarabeths-central-park-south", "russ-and-daughters-cafe", "daily-provisions", "bubs-bakery"]),
     ("asian", "Asian Restaurants", "Asian restaurant",
      ["cote-korean-steakhouse", "glaze-teriyaki", "coqodaq", "win-son", "sushi-noz", "genesis-house", "sushi-noon", "meju", "wenwen", "dravida"]),
     ("fried-chicken", "Fried Chicken", "fried chicken spot",
@@ -593,6 +626,19 @@ CATEGORIES = [
     ("tacos-and-mexican", "Tacos and Mexican Food", "taco or Mexican spot",
      ["santo-taco", "taqueria-ramirez", "oxomoco", "carnitas-ramirez"]),
 ]
+# Written extras for topic pages. Every restaurant fact here repeats that restaurant's own listing; change both together.
+CAT_EXTRA = {
+    "breakfast": (
+        '<section class="info-section"><h2>Where seed oil shows up at breakfast</h2>'
+        '<p><strong>Eggs.</strong> Ask what goes on the griddle. <a href="/restaurants/daily-provisions/">Daily Provisions</a> is reported to fry its eggs in soybean oil.</p>'
+        '<p><strong>Bagels and spreads.</strong> <a href="/restaurants/black-seed-bagels/">Black Seed</a> says the bagels it bakes are made with olive oil, but that does not cover the spreads. '
+        '<a href="/restaurants/russ-and-daughters-cafe/">Russ &amp; Daughters Cafe</a> told us it uses canola in the fryers and olive and canola blends in many dishes.</p>'
+        '<p><strong>Pastries and cookies.</strong> A bakery can use butter and still put oil in the dough. Most baked goods at <a href="/restaurants/bubs-bakery/">Bub\'s Bakery</a> are reported to list canola or safflower oil.</p>'
+        '<p><strong>Potatoes.</strong> Home fries and hash browns often come out of the fryer, so ask about them separately.</p></section>'
+        '<section class="info-section"><h2>What to ask when you order</h2><ul><li>"What do you cook the eggs in? Can you use butter instead?"</li>'
+        '<li>"Is there any oil in the bread or the pastry?"</li><li>"Are the potatoes fried, and in what?"</li></ul>'
+        '<p>We list these places for what they cook in. Check their morning hours and menu before you go. <a href="/guides/questions-to-ask-restaurants/">More questions to ask a restaurant</a></p></section>'),
+}
 # Pages about one cooking fat, filled from each listing's fat line. Only listings labeled seed-oil-free,
 # plus any partial ids named here because the fat is what their fryer runs on.
 # (slug, page heading, fat in a sentence, pattern, partial ids, extra paragraph)
@@ -638,10 +684,6 @@ def also_on(r):
 # ---------- restaurant pages ----------
 SEED = re.compile(r"canola|soy|sunflower|vegetable oil|seed oils? used|grapeseed|corn oil|rapeseed|rice (bran )?oil|avoid (the )?fryer|seed oil in", re.I)
 VERDICT = {"the-pizza-box": "For the pizzas and salads, yes."}  # confirmations that cover only part of the menu
-
-
-def told_us(r):
-    return bool(r["confirmed"] or re.search(r"confirmed with the restaurant", r["loc"], re.I) or re.search(r"told (to )?us", r["fat"], re.I))
 
 
 def verdict(r):
@@ -695,6 +737,28 @@ def evidence(r):
     return src_txt, when or ""
 
 
+PROOF_DIR = Path(__file__).resolve().parent / "assets" / "proof"
+
+
+def proof_photos(r):
+    """Photos from our own visits. Save one as assets/proof/<listing id>_YYYY-MM-DD.jpg (add _2, _3 for more) and it shows here with its date."""
+    out = []
+    for f in sorted(x.name for x in PROOF_DIR.glob("*")):
+        m = re.fullmatch(rf"{re.escape(r['id'])}_(\d{{4}})-(\d\d)-(\d\d)(?:_\d+)?\.(?:jpe?g|png|webp)", f)
+        if m:
+            out.append((f, datetime(int(m[1]), int(m[2]), int(m[3])).strftime("%b %-d, %Y")))
+    return out
+
+
+def photos_html(r):
+    shots = proof_photos(r)
+    if not shots:
+        return ""
+    return '<section class="info-section"><h2>Photos from our visit</h2>' + "".join(
+        f'<figure style="margin:0 0 12px"><img src="/assets/proof/{f}" alt="{e(r["name"])}, photographed by SeedOilFree on {d}" loading="lazy" style="width:100%;max-width:560px;height:auto;border-radius:12px">'
+        f'<figcaption style="font-size:13px">Taken by us on {d}</figcaption></figure>' for f, d in shots) + "</section>"
+
+
 def evidence_html(r):
     src_txt, when = evidence(r)
     rows_ = [("Oil on record", r["fat"]), ("Who says so", src_txt)] + ([("When", when)] if when else []) + [
@@ -730,7 +794,7 @@ for r in nyc:
         status_line = "Not yet verified in person. See the listing note for what is known."
     else:
         status_line = "Reported as seed-oil-free but not yet verified in person."
-    body = card(r, link=False) + evidence_html(r) + next_picks(r) + also_on(r)
+    body = card(r, link=False) + evidence_html(r) + photos_html(r) + next_picks(r) + also_on(r)
     hood_crumb = [(r["hood"], f'/nyc/{slugify(r["hood"])}/')] if r["hood"] in hood_pages else []
     page(path,
          (lambda a, b: a + b if len(a + b) <= 62 else a)(f"Is {r['name']} Seed Oil Free?", f" {'What It Fries In' if re.search('fr(y|ies)', r['fat'], re.I) else 'What It Cooks In'}"),
@@ -1150,7 +1214,7 @@ for slug, title, noun, ids in CATEGORIES:
             + (f"We also cover {', '.join(r['name'] for r in rest)}, which {'is' if len(rest) == 1 else 'are'} not listed as seed-oil-free. " if rest else "")) + "Each listing shows the cooking fat and whether we verified it in person, confirmed it with the restaurant, or only have a report."),
           ("How do you know what they cook with?",
            "Each listing carries a label. Verified in person means we visited. Confirmed by the restaurant means they told us directly. Reported means other sources say so and we have not confirmed it yet.")],
-         extra_html=glance_html(items, 'this list') + labels_html() + '<p><a href="/nyc/manhattan/">Manhattan</a> · <a href="/nyc/brooklyn/">Brooklyn</a> · <a href="/nyc/queens/">Queens</a> · <a href="/how-we-verify/">How we verify</a></p>')
+         extra_html=CAT_EXTRA.get(slug, "") + glance_html(items, 'this list') + labels_html() + '<p><a href="/nyc/manhattan/">Manhattan</a> · <a href="/nyc/brooklyn/">Brooklyn</a> · <a href="/nyc/queens/">Queens</a> · <a href="/how-we-verify/">How we verify</a></p>')
     urls.append((path, "0.8"))
 
 # ---------- high-intent search pages ----------
@@ -1489,6 +1553,15 @@ if len(vf) >= 3:
     vf_names = ", ".join(r["name"] for r in vf)
     vf_tal = [r["name"] for r in vf if "tallow" in r["fat"].lower()]
     vf_olive = [r["name"] for r in vf if "olive oil" in r["fat"].lower()]
+    vf_site = [r for r in vf if re.search(r"own website also", r["note"], re.I)]
+    def vf_back(r):
+        """Anything on record beyond our visit, read from the listing's own note."""
+        when = evidence(r)[1]
+        return "; ".join(x for x in (f"We visited on {when}" if when else "", "Its own website says the same" if r in vf_site else "",
+                                     "Also listed on LocalFats.com" if "LocalFats" in r["note"] else "", "Also reported as certified seed-oil-free" if "certified" in r["note"] else "") if x)
+    vf_table = ('<section class="info-section"><h2>More than our word for it</h2><p>We visited every restaurant on this page. For these, you can check more than our visit:</p><ul>'
+                + "".join(f'<li><a href="{url_for("restaurants", r["id"])}">{e(r["name"])}</a>: {e(vf_back(r))}.</li>' for r in sorted(vf, key=lambda r: r["name"]) if vf_back(r))
+                + '</ul><p>Want to see for yourself? Ask the staff what the kitchen cooks with. <a href="/how-we-verify/">How we verify</a></p></section>')
     page(path,
          f"Verified Seed Oil Free Restaurants in NYC ({len(vf)} Visited) | SeedOilFree",
          f"{len(vf)} NYC restaurants we verified in person and list as seed-oil-free, across {len(vf_hoods)} neighborhoods. Each listing says what it cooks in. Updated {TODAY}.",
@@ -1503,11 +1576,14 @@ if len(vf) >= 3:
           ("What does verified in person mean?",
            "It means we visited and checked what the kitchen cooks in. It is stronger than Confirmed (the restaurant told us by phone or email) and Reported (public sources say so and we have not confirmed it). This page includes only verified listings."),
           ("Which neighborhoods are they in?", ", ".join(vf_hoods) + "."),
+          ("Which NYC restaurants genuinely cook without seed oils and can prove it?",
+           f"We visited all {len(vf)} on this page. " + (f"{' and '.join(r['name'] for r in vf_site)} also say so on their own websites. " if len(vf_site) == 2 else "")
+           + "The best proof is still asking to see what the kitchen cooks with. This page also shows which ones have a second source."),
           ("Which of these name beef tallow or olive oil?",
            "Beef tallow: " + ", ".join(vf_tal) + ". Olive oil: " + ", ".join(vf_olive) + ". Other listings name butter, ghee or say fully seed-oil-free; see each card."),
           ("Can a verified listing still change?",
            "Yes. Kitchens change suppliers and menus, so tell the staff about your preference when you order.")],
-         extra_html=glance_html(vf, "this list") + labels_html() + '<p><a href="/nyc/no-seed-oil-restaurants/">NYC restaurants listed as seed-oil-free</a> · <a href="/nyc/manhattan/">Manhattan</a> · <a href="/guides/questions-to-ask-restaurants/">Questions to ask a restaurant</a> · <a href="/how-we-verify/">How we verify</a></p>')
+         extra_html=vf_table + glance_html(vf, "this list") + labels_html() + '<p><a href="/nyc/no-seed-oil-restaurants/">NYC restaurants listed as seed-oil-free</a> · <a href="/nyc/manhattan/">Manhattan</a> · <a href="/guides/questions-to-ask-restaurants/">Questions to ask a restaurant</a> · <a href="/how-we-verify/">How we verify</a></p>')
     urls.append((path, "0.8"))
     cat_links.append(("verified-seed-oil-free-restaurants", "Verified seed oil free restaurants"))
 
