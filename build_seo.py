@@ -264,7 +264,7 @@ def explore_block():
              ("/guides/where-seed-oils-hide-in-restaurants/", "Where seed oils hide"),
              ("/guides/steakhouse-seed-oils/", "What to ask a steakhouse"), ("/nyc/restaurants-that-accommodate-seed-oil-allergy/", "Seed oil allergy: who can help"),
              ("/updates/", "New listings and corrections"), ("/newsletter/", "The Oil Report"), ("/for-restaurants/", "For restaurants"),
-             ("/press/", "Press")]
+             ("/about/", "About"), ("/press/", "Press")]
     return '<section class="explore"><h2>Keep exploring</h2><p>' + "".join(f'<a href="{u}">{t}</a>' for u, t in links) + "</p></section>"
 
 
@@ -1732,6 +1732,26 @@ page(path,
       ("How do you label restaurants?", "Verified in person, confirmed by the restaurant, or reported for seed-oil-free listings. Partial, uses seed oil and unconfirmed labels are never counted as seed-oil-free. Each listing shows which one applies."),
       ("How do I contact SeedOilFree.io?", "Email maxholm21@gmail.com.")])
 urls.append((path, "0.5"))
+
+path = "/about/"
+about_body = f"""<section class="info-section"><h2>How this started</h2>
+<p>I'm Max, and I run SeedOilFree.io.</p>
+<p>My wife was pregnant, seed oils were making her nauseous, and we needed restaurants where we could both eat. So we started a shared doc of places that cook with clean oils.</p>
+<p>Calling restaurants one by one got to be too much. I figured, why not build a website and let other people add what they know? That is what this is.</p>
+<p>That was our own experience, not medical advice.</p></section>
+<section class="info-section"><h2>Where it stands today</h2>
+<p>The site lists {len(nyc)} independent NYC restaurants. We checked {n_ver} in person. Another {n_told} rest on what the restaurant told us. The other {n_other} come from other sources or are still unconfirmed, and each listing says which. <a href="/how-we-verify/">How we verify</a></p></section>
+<section class="info-section"><h2>What I promise</h2><ul>
+<li>Nobody can pay to be listed or to change a label.</li>
+<li>Restaurants that use seed oil are listed too, so you know before you go.</li>
+<li>When we get one wrong, we fix it and say so on the <a href="/updates/">updates page</a>.</li></ul></section>
+<section class="info-section"><h2>Help add to it</h2>
+<p>Asked a restaurant what it cooks with? <a href="{FORM}" target="_blank" rel="noopener">Tell me what they said</a> and I will check it. Run a restaurant? <a href="/for-restaurants/">Start here</a>.</p></section>"""
+page(path, "About SeedOilFree.io: Who Runs It and Why", "SeedOilFree.io is run by Max, who started it as a shared doc of NYC restaurants he and his wife could eat at. Free, with no paid placement.",
+     "About SeedOilFree.io", "Who runs this site, why it exists, and how far you can trust it.",
+     about_body, [], [("Home", "/"), ("About", path)])
+urls.append((path, "0.5"))
+
 cat_links.append(("../press", "Press"))
 
 # ---------- restaurants we asked (the linkable answer list) ----------
